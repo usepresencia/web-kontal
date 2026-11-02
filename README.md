@@ -5,7 +5,7 @@ pequenas empresas do Simples Nacional e escritórios de contabilidade
 terceirizados. Next.js + React.
 
 Next.js 16 + React 19 sobre a [`api-kontal`](https://github.com/usepresencia/api-kontal), em
-`kontal.presencia.com.br` (a API fica em `api-kontal.presencia.com.br`). O acesso vem do Presencia por SSO.
+`kontal.web.presencia.com.br` (a API fica em `kontal.api.presencia.com.br`). O acesso vem do Presencia por SSO.
 
 ## Arquitetura de pastas
 
