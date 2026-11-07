@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 import { proxy } from './proxy';
 
-const request = (path: string) => new NextRequest(`https://kontal.presencia.com.br${path}`);
+const request = (path: string) => new NextRequest(`https://kontal.web.presencia.com.br${path}`);
 
 describe('proxy: rotas públicas sem sessão', () => {
     it.each(['/robots.txt', '/api/health', '/acesso-negado', '/sso-callback'])(
@@ -16,7 +16,7 @@ describe('proxy: rotas públicas sem sessão', () => {
         const response = proxy(request(path));
         expect(response.status).toBe(307);
         expect(response.headers.get('location')).toBe(
-            'https://kontal.presencia.com.br/api/session/expired',
+            'https://kontal.web.presencia.com.br/api/session/expired',
         );
     });
 });
