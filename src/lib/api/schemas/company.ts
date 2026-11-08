@@ -59,17 +59,3 @@ export const companyInputSchema = z.object({
         state: z.string().trim().length(2, 'Use a sigla da UF'),
     }),
 });
-
-export const signedLogoUploadSchema = z.object({
-    cloudName: z.string(),
-    apiKey: z.string(),
-    timestamp: z.number(),
-    publicId: z.string(),
-    allowedFormats: z.string(),
-    overwrite: z.boolean(),
-    invalidate: z.boolean(),
-    signature: z.string(),
-    uploadUrl: z.url(),
-});
-
-export type SignedLogoUpload = z.infer<typeof signedLogoUploadSchema>;

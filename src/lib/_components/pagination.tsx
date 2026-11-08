@@ -34,7 +34,7 @@ export function Pagination({
         <nav
             aria-label="Paginação"
             className={cn(
-                'flex items-center gap-3',
+                'flex flex-wrap items-center gap-3',
                 onPageSizeChange ? 'justify-between' : 'justify-end',
             )}
         >

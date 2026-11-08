@@ -3,22 +3,15 @@
 import { formDataToObject, stateFromZodError, type FormState } from '@/lib/_utils/form';
 import { SUCCESS } from '@/lib/_utils/toast-messages';
 import { apiFetch } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/errors';
 import { stateFromApiError } from '@/lib/api/form-state';
-import {
-    companyInputSchema,
-    companySchema,
-    signedLogoUploadSchema,
-    type Company,
-    type SignedLogoUpload,
-} from '@/lib/api/schemas/company';
+import { companyInputSchema, companySchema } from '@/lib/api/schemas/company';
 import { isPlatformAdmin, requireSession } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
-/** Atualiza as telas que mostram a empresa ativa: Minha empresa, a lista da plataforma e o layout (barra lateral). */
+/** O layout também é invalidado para atualizar o nome da empresa na sidebar. */
 function revalidateCompanyViews(): void {
-    revalidatePath('/configuracoes/minha-empresa');
+    revalidatePath('/meu-perfil');
     revalidatePath('/plataforma/empresas');
     revalidatePath('/', 'layout');
 }
@@ -82,27 +75,14 @@ export async function deactivateCompanyAction(companyId: string): Promise<FormSt
     return { ok: true };
 }
 
-/** Pede à api-kontal a assinatura para o envio direto do logo ao Cloudinary. */
-export async function signLogoUploadAction(): Promise<SignedLogoUpload | null> {
+export async function uploadLogoAction(data: FormData): Promise<FormState> {
+    const file = data.get('file');
+    if (!(file instanceof File) || !file.size || file.size > 2 * 1024 * 1024)
+        return { ok: false, message: 'A imagem deve ter no máximo 2 MB.' };
     try {
-        return await apiFetch('/company/logo/signature', signedLogoUploadSchema, {
+        await apiFetch('/company/logo/upload', companySchema, {
             method: 'POST',
-        });
-    } catch (error) {
-        if (error instanceof ApiError && error.status < 500) return null;
-        throw error;
-    }
-}
-
-/** Grava a URL do logo enviado ao Cloudinary; a API confere que ela pertence à empresa. */
-export async function saveLogoAction(url: string): Promise<FormState> {
-    const parsed = z.url().max(2048).safeParse(url);
-    if (!parsed.success) return { ok: false, message: 'URL do logo inválida.' };
-
-    try {
-        await apiFetch('/company/logo', companySchema, {
-            method: 'PUT',
-            body: { url: parsed.data },
+            body: { data: Buffer.from(await file.arrayBuffer()).toString('base64') },
         });
     } catch (error) {
         return stateFromApiError(error);
@@ -120,14 +100,4 @@ export async function removeLogoAction(): Promise<FormState> {
     }
     revalidateCompanyViews();
     return { ok: true };
-}
-
-/** Empresa ativa, para o modal de edição; `null` se não puder ser lida. */
-export async function getCurrentCompanyAction(): Promise<Company | null> {
-    try {
-        return await apiFetch('/company', companySchema);
-    } catch (error) {
-        if (error instanceof ApiError && error.status < 500) return null;
-        throw error;
-    }
 }

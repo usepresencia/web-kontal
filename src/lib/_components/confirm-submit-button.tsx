@@ -8,6 +8,7 @@ type ConfirmSubmitButtonProps = Omit<ComponentProps<typeof Button>, 'type' | 'on
     confirmTitle: string;
     confirmDescription: string;
     confirmLabel?: string;
+    appearance?: 'default' | 'save';
 };
 
 /** Botão de envio que, depois de validar o formulário, pede confirmação e só então o envia. */
@@ -15,6 +16,7 @@ export function ConfirmSubmitButton({
     confirmTitle,
     confirmDescription,
     confirmLabel = 'Confirmar',
+    appearance = 'default',
     ...props
 }: ConfirmSubmitButtonProps) {
     const ref = useRef<HTMLButtonElement>(null);
@@ -23,6 +25,8 @@ export function ConfirmSubmitButton({
     return (
         <>
             <Button
+                variant={appearance === 'save' ? 'save' : 'default'}
+                size={appearance === 'save' ? 'action' : 'default'}
                 {...props}
                 ref={ref}
                 type="button"
@@ -36,6 +40,7 @@ export function ConfirmSubmitButton({
                 title={confirmTitle}
                 description={confirmDescription}
                 confirmLabel={confirmLabel}
+                appearance={appearance}
                 onConfirm={() => ref.current?.form?.requestSubmit()}
             />
         </>

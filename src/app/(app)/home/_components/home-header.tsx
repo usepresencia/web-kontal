@@ -1,8 +1,10 @@
 'use client';
 
+import { NotificationBell } from '@/lib/_components/notifications/notification-bell';
 import { monthAbbreviation } from '@/lib/_utils/dates';
 import { getGreeting } from '@/lib/_utils/greeting';
-import { Bell, Search } from 'lucide-react';
+import type { NotificationPage } from '@/lib/api/schemas/notification';
+import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const WEEKDAYS = [
@@ -15,10 +17,10 @@ const WEEKDAYS = [
     'Sábado',
 ];
 
-type HomeHeaderProps = { name: string; query: string };
+type HomeHeaderProps = { name: string; query: string; notifications: NotificationPage };
 
 /** Cabeçalho da home: saudação, busca de transações, notificações e a data de hoje. */
-export function HomeHeader({ name, query }: HomeHeaderProps) {
+export function HomeHeader({ name, query, notifications }: HomeHeaderProps) {
     const [now, setNow] = useState<Date | null>(null);
 
     // A data só existe no cliente, para o HTML do servidor não divergir do navegador.
@@ -37,7 +39,7 @@ export function HomeHeader({ name, query }: HomeHeaderProps) {
                 <p className="text-muted-foreground mt-0.5 text-sm">Rigor sem peso.</p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex max-w-full flex-wrap items-center gap-3">
                 <form action="/home" method="get" role="search" className="relative">
                     <Search
                         className="text-muted-foreground absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
@@ -49,19 +51,11 @@ export function HomeHeader({ name, query }: HomeHeaderProps) {
                         defaultValue={query}
                         placeholder="Buscar transações…"
                         aria-label="Buscar transações"
-                        className="bg-card placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-64 rounded-full pr-4 pl-10 text-sm shadow-sm outline-none focus-visible:ring-2"
+                        className="bg-card placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-full max-w-64 min-w-0 rounded-full pr-4 pl-10 text-sm shadow-sm outline-none focus-visible:ring-2"
                     />
                 </form>
 
-                <button
-                    type="button"
-                    disabled
-                    title="Notificações em breve"
-                    aria-label="Notificações"
-                    className="bg-card text-foreground flex size-10 items-center justify-center rounded-full shadow-sm disabled:cursor-not-allowed"
-                >
-                    <Bell className="size-4" aria-hidden="true" />
-                </button>
+                <NotificationBell notifications={notifications} />
 
                 <div className="bg-card min-w-32 rounded-2xl px-4 py-2 text-center shadow-sm">
                     <p className="text-muted-foreground text-[10px] font-medium tracking-widest uppercase">

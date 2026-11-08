@@ -14,21 +14,24 @@ import {
     Receipt,
     Repeat,
     Scale,
-    Store,
     Users,
     type LucideIcon,
 } from 'lucide-react';
 
-export type NavItem = { title: string; href: string; icon: LucideIcon };
+export type NavItem = {
+    title: string;
+    href: string;
+    icon: LucideIcon;
+    /** Item exclusivo do administrador da plataforma (`INTERNAL_ADMIN`). */
+    platformOnly?: boolean;
+};
 
 export type NavSection = {
     title: string;
     items: NavItem[];
-    /** Seção só para o administrador da plataforma (`INTERNAL_ADMIN`). */
-    platformOnly?: boolean;
 };
 
-/** Menu lateral em grupos; cada tela de migração acrescenta o seu item na seção certa. */
+/** Grupos e itens do menu lateral. */
 export const NAV_SECTIONS: NavSection[] = [
     {
         title: 'Principal',
@@ -63,8 +66,14 @@ export const NAV_SECTIONS: NavSection[] = [
         ],
     },
     {
-        title: 'Cadastros',
+        title: 'Plataforma',
         items: [
+            {
+                title: 'Empresas',
+                href: '/plataforma/empresas',
+                icon: Building2,
+                platformOnly: true,
+            },
             {
                 title: 'Clientes e fornecedores',
                 href: '/cadastros/clientes-fornecedores',
@@ -73,18 +82,12 @@ export const NAV_SECTIONS: NavSection[] = [
             { title: 'Plano de contas', href: '/cadastros/plano-de-contas', icon: ListTree },
         ],
     },
-    {
-        title: 'Configurações',
-        items: [{ title: 'Minha empresa', href: '/configuracoes/minha-empresa', icon: Store }],
-    },
-    {
-        title: 'Plataforma',
-        platformOnly: true,
-        items: [{ title: 'Empresas da plataforma', href: '/plataforma/empresas', icon: Building2 }],
-    },
 ];
 
-/** Seções do menu que o usuário pode ver: as da plataforma só aparecem ao administrador. */
+/** Filtra os itens por acesso e omite grupos vazios. */
 export function visibleSections(isPlatformAdmin: boolean): NavSection[] {
-    return NAV_SECTIONS.filter(section => isPlatformAdmin || !section.platformOnly);
+    return NAV_SECTIONS.map(section => ({
+        ...section,
+        items: section.items.filter(item => isPlatformAdmin || !item.platformOnly),
+    })).filter(section => section.items.length > 0);
 }
