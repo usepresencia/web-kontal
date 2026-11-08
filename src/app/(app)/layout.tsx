@@ -1,3 +1,4 @@
+import { ShellContent } from '@/lib/_components/shell/content';
 import { Sidebar } from '@/lib/_components/shell/sidebar';
 import { apiFetch } from '@/lib/api/client';
 import { tenantsSchema } from '@/lib/api/schemas/tenant';
@@ -24,9 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 currentCompanyId={company.companyId}
             />
             <div className="bg-background relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden md:rounded-l-4xl md:shadow-xl print:overflow-visible print:shadow-none">
-                <main className="flex-1 overflow-y-auto p-6 print:overflow-visible print:p-0">
-                    <div className="mx-auto w-full max-w-7xl">{children}</div>
-                </main>
+                <ShellContent>{children}</ShellContent>
             </div>
         </div>
     );

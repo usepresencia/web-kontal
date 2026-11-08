@@ -4,9 +4,13 @@ import { NAV_SECTIONS, visibleSections } from './navigation';
 const section = (title: string) => NAV_SECTIONS.find(item => item.title === title);
 
 describe('NAV_SECTIONS', () => {
-    it('Cadastros traz clientes e fornecedores e o plano de contas, sem presets soltos', () => {
-        const titles = section('Cadastros')?.items.map(item => item.title);
-        expect(titles).toEqual(['Clientes e fornecedores', 'Plano de contas']);
+    it('reúne empresas, clientes e fornecedores e plano de contas em Plataforma', () => {
+        expect(section('Cadastros')).toBeUndefined();
+        expect(section('Plataforma')?.items.map(item => item.title)).toEqual([
+            'Empresas',
+            'Clientes e fornecedores',
+            'Plano de contas',
+        ]);
     });
 
     it('usa rotas semânticas, sem as antigas', () => {
@@ -17,17 +21,31 @@ describe('NAV_SECTIONS', () => {
         expect(hrefs.some(href => /baixas|series|configuracoes\/planos/.test(href))).toBe(false);
     });
 
-    it('a seção da plataforma só aparece para o administrador', () => {
-        const titles = (admin: boolean) => visibleSections(admin).map(item => item.title);
-        expect(titles(true)).toContain('Plataforma');
-        expect(titles(false)).not.toContain('Plataforma');
-        expect(
-            visibleSections(false).flatMap(item => item.items.map(entry => entry.href)),
-        ).not.toContain('/plataforma/empresas');
+    it('mantém Empresas exclusivo do administrador e os cadastros acessíveis aos demais', () => {
+        const items = (admin: boolean) =>
+            visibleSections(admin)
+                .find(item => item.title === 'Plataforma')
+                ?.items.map(item => item.href);
+        expect(items(true)).toEqual([
+            '/plataforma/empresas',
+            '/cadastros/clientes-fornecedores',
+            '/cadastros/plano-de-contas',
+        ]);
+        expect(items(false)).toEqual([
+            '/cadastros/clientes-fornecedores',
+            '/cadastros/plano-de-contas',
+        ]);
+        expect(section('Plataforma')?.items).toHaveLength(3);
     });
 
-    it('Minha empresa fica em Configurações para todos', () => {
+    it('notificações ficam no sininho, fora da sidebar', () => {
+        expect(NAV_SECTIONS.flatMap(section => section.items.map(item => item.href))).not.toContain(
+            '/notificacoes',
+        );
+    });
+
+    it('Minha empresa sai da navegação principal e fica dentro do perfil', () => {
         const hrefs = visibleSections(false).flatMap(item => item.items.map(entry => entry.href));
-        expect(hrefs).toContain('/configuracoes/minha-empresa');
+        expect(hrefs).not.toContain('/configuracoes/minha-empresa');
     });
 });

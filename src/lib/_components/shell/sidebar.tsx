@@ -24,11 +24,13 @@ function useShowLabels() {
 function NavLinkButton({ title, href, icon: Icon }: NavItem) {
     const pathname = usePathname();
     const showLabels = useShowLabels();
+    const { close } = useSidebar();
     const active = pathname === href || pathname.startsWith(`${href}/`);
 
     return (
         <Link
             href={href}
+            onClick={close}
             title={showLabels ? undefined : title}
             aria-current={active ? 'page' : undefined}
             className={cn(
@@ -117,6 +119,8 @@ function SidebarContent({
     currentCompanyId,
 }: CompanyProps & { userName: string; isPlatformAdmin: boolean }) {
     const showLabels = useShowLabels();
+    const { close } = useSidebar();
+    const pathname = usePathname();
 
     return (
         <div className="flex h-full flex-col justify-between gap-4">
@@ -171,25 +175,33 @@ function SidebarContent({
 
             <div className="border-sidebar-border border-t pt-4">
                 <div className={cn('flex items-center gap-3', !showLabels && 'justify-center')}>
-                    <div className="bg-sidebar-muted text-sidebar-primary ring-sidebar-primary/30 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ring-2">
-                        {userName.slice(0, 2).toUpperCase()}
-                    </div>
+                    <Link
+                        href="/meu-perfil"
+                        onClick={close}
+                        aria-label="Meu perfil"
+                        title="Meu perfil"
+                        aria-current={pathname === '/meu-perfil' ? 'page' : undefined}
+                        className="hover:bg-sidebar-muted focus-visible:ring-sidebar-primary flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        <LinkPending />
+                        <span className="bg-sidebar-muted text-sidebar-primary ring-sidebar-primary/30 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ring-2">
+                            {userName.slice(0, 2).toUpperCase()}
+                        </span>
+                        {showLabels && (
+                            <span className="truncate text-sm font-medium">{userName}</span>
+                        )}
+                    </Link>
                     {showLabels && (
-                        <>
-                            <p className="min-w-0 flex-1 truncate text-sm font-medium">
-                                {userName}
-                            </p>
-                            <form action={logoutAction}>
-                                <FormPendingOverlay message="Saindo…" untilNavigation />
-                                <button
-                                    type="submit"
-                                    className="text-sidebar-foreground/70 hover:text-sidebar-foreground shrink-0"
-                                    aria-label="Sair"
-                                >
-                                    <LogOut className="size-4" />
-                                </button>
-                            </form>
-                        </>
+                        <form action={logoutAction}>
+                            <FormPendingOverlay message="Saindo…" untilNavigation />
+                            <button
+                                type="submit"
+                                className="text-sidebar-foreground/70 hover:text-sidebar-foreground shrink-0"
+                                aria-label="Sair"
+                            >
+                                <LogOut className="size-4" />
+                            </button>
+                        </form>
                     )}
                 </div>
             </div>

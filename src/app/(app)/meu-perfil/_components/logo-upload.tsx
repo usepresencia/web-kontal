@@ -1,9 +1,10 @@
 'use client';
 
-import { removeLogoAction, saveLogoAction, signLogoUploadAction } from '@/actions/companies';
+import { removeLogoAction, uploadLogoAction } from '@/actions/companies';
 import { useBusyFlag } from '@/lib/_components/busy-provider';
 import { Button } from '@/lib/_components/ui/button';
 import { notify, notifyResult } from '@/lib/_utils/notify';
+import { Camera, Upload } from 'lucide-react';
 import { useRef, useTransition } from 'react';
 
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -12,7 +13,6 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const LOGO_UPDATED = { title: 'Logo atualizado', message: 'O logo foi atualizado com sucesso.' };
 const LOGO_REMOVED = { title: 'Logo removido', message: 'O logo foi removido com sucesso.' };
 
-/** Envia o logo direto ao Cloudinary com a assinatura da api-kontal e grava a URL; o resultado vem em toast. */
 export function LogoUpload({ logoUrl }: { logoUrl: string | null }) {
     const inputRef = useRef<HTMLInputElement>(null);
     const [pending, startTransition] = useTransition();
@@ -29,48 +29,42 @@ export function LogoUpload({ logoUrl }: { logoUrl: string | null }) {
         }
 
         startTransition(async () => {
-            const signed = await signLogoUploadAction();
-            if (!signed) {
-                notify('error', 'Não foi possível iniciar o envio.');
-                return;
+            try {
+                const body = new FormData();
+                body.append('file', file);
+                const result = await uploadLogoAction(body);
+                notifyResult(result, LOGO_UPDATED, 'Não foi possível salvar.');
+            } catch {
+                notify('error', 'Não foi possível enviar o logo. Tente novamente.');
             }
-
-            const body = new FormData();
-            body.append('file', file);
-            body.append('api_key', signed.apiKey);
-            body.append('timestamp', String(signed.timestamp));
-            body.append('public_id', signed.publicId);
-            body.append('allowed_formats', signed.allowedFormats);
-            body.append('overwrite', String(signed.overwrite));
-            body.append('invalidate', String(signed.invalidate));
-            body.append('signature', signed.signature);
-
-            const response = await fetch(signed.uploadUrl, { method: 'POST', body });
-            if (!response.ok) {
-                notify('error', 'O envio da imagem falhou.');
-                return;
-            }
-            const { secure_url } = (await response.json()) as { secure_url?: string };
-            const result = await saveLogoAction(secure_url ?? '');
-            notifyResult(result, LOGO_UPDATED, 'Não foi possível salvar.');
         });
     };
 
     const remove = () =>
         startTransition(async () => {
-            const result = await removeLogoAction();
-            notifyResult(result, LOGO_REMOVED, 'Não foi possível remover.');
+            try {
+                const result = await removeLogoAction();
+                notifyResult(result, LOGO_REMOVED, 'Não foi possível remover.');
+            } catch {
+                notify('error', 'Não foi possível remover o logo. Tente novamente.');
+            }
         });
 
     return (
-        <div className="flex items-center gap-4 pl-4">
-            <div className="bg-muted flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl">
+        <div className="border-border/60 bg-background/30 flex flex-col gap-4 rounded-2xl border border-dashed p-4 sm:flex-row sm:items-center sm:p-5">
+            <div className="bg-card flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl shadow-sm sm:size-20">
                 {logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={logoUrl} alt="Logo da empresa" className="size-full object-cover" />
                 ) : (
-                    <span className="text-muted-foreground text-[11px]">Sem logo</span>
+                    <Camera className="text-muted-foreground size-6" aria-hidden="true" />
                 )}
+            </div>
+            <div className="min-w-0 flex-1">
+                <p className="text-foreground font-medium">Logo da empresa</p>
+                <p className="text-muted-foreground mt-1 text-xs leading-relaxed sm:text-sm">
+                    PNG, JPG ou WEBP, até 2 MB. Recomendado 512 × 512.
+                </p>
             </div>
             <div className="flex flex-wrap gap-2">
                 <input
@@ -88,18 +82,19 @@ export function LogoUpload({ logoUrl }: { logoUrl: string | null }) {
                 />
                 <Button
                     type="button"
-                    variant="outline"
-                    className="rounded-full px-6"
+                    variant="save"
+                    size="action"
                     disabled={pending}
                     onClick={() => inputRef.current?.click()}
                 >
+                    <Upload className="text-accent size-4" aria-hidden="true" />
                     {logoUrl ? 'Trocar logo' : 'Enviar logo'}
                 </Button>
                 {logoUrl && (
                     <Button
                         type="button"
-                        variant="ghost"
-                        className="rounded-full px-6"
+                        variant="cancel"
+                        size="action"
                         disabled={pending}
                         onClick={remove}
                     >

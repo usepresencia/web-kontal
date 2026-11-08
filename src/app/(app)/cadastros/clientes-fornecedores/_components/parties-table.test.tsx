@@ -14,7 +14,7 @@ vi.mock('@/lib/_hooks/use-pagination-query', () => ({
 }));
 
 const { PartiesTable } = await import('./parties-table');
-const { NewPartyDialog } = await import('./new-party-dialog');
+const { NewPartyDropdown } = await import('./new-party-dropdown');
 const { PartyForm } = await import('./party-form');
 
 const presets = [{ value: 'p1', label: 'Energia elétrica' }];
@@ -68,14 +68,14 @@ describe('PartiesTable', () => {
     });
 });
 
-describe('NewPartyDialog', () => {
+describe('NewPartyDropdown', () => {
     it('mostra o botão com o + antes do texto', () => {
         const html = renderToStaticMarkup(
             <BusyProvider>
-                <NewPartyDialog presets={presets} />
+                <NewPartyDropdown presets={presets} />
             </BusyProvider>,
         );
-        expect(html.indexOf('lucide-plus')).toBeLessThan(html.indexOf('Novo cliente/fornecedor'));
+        expect(html.indexOf('lucide-plus')).toBeLessThan(html.indexOf('Novo'));
     });
 });
 

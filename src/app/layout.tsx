@@ -5,7 +5,6 @@ import { rootMetadata } from '@/lib/config/metadata';
 import { styleNonceScript } from '@/lib/security/csp';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import { headers } from 'next/headers';
-import Script from 'next/script';
 import './globals.css';
 
 const spaceGrotesk = Space_Grotesk({
@@ -33,9 +32,11 @@ export default async function RootLayout({
     return (
         <html lang="pt-BR" className={`${spaceGrotesk.variable} ${inter.variable}`}>
             <body className="bg-background text-foreground antialiased">
-                <Script id="csp-nonce" strategy="beforeInteractive" nonce={nonce}>
+                {/* O navegador oculta o atributo nonce após o parsing, mantendo a propriedade
+                    .nonce e a CSP. Essa diferença intencional fica restrita a este script SSR. */}
+                <script id="csp-nonce" nonce={nonce} suppressHydrationWarning>
                     {styleNonceScript(nonce)}
-                </Script>
+                </script>
                 <BusyProvider>{children}</BusyProvider>
                 <ToastProvider />
                 <FlashToast />
