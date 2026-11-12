@@ -1,14 +1,14 @@
 import { getFullJournalReportAction } from '@/actions/reports';
+import { ReportPage } from '@/app/(app)/relatorios/_components/report-page';
+import { journalSections } from '@/app/(app)/relatorios/_utils/report-builders';
 import { EmptyState } from '@/lib/_components/empty-state';
-import { ReportPage } from '@/lib/_components/reports/report-page';
 import { parsePeriodParams } from '@/lib/_utils/dates';
-import { journalSections } from '@/lib/_utils/report-builders';
 import { formatDate } from '@/lib/_utils/title-labels';
 import { apiFetch } from '@/lib/api/client';
 import { dailyJournalSchema } from '@/lib/api/schemas/reports';
 import { ReportFilters } from '../_components/report-filters';
-import { periodLabel } from '../_components/report-rows';
 import { SimplePagination } from '../_components/simple-pagination';
+import { periodLabel } from '../_utils/report-rows';
 
 const PAGE_SIZE = 7;
 

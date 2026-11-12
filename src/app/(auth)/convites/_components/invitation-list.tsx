@@ -1,6 +1,7 @@
 'use client';
 import { acceptInvitationAction } from '@/actions/invitations';
 import { Button } from '@/lib/_components/ui/button';
+import { formatDateTime } from '@/lib/_utils/dates';
 import { notify } from '@/lib/_utils/notify';
 import type { MyInvitation } from '@/lib/api/schemas/invitation';
 import { membershipRoleLabel } from '@/lib/api/schemas/tenant';
@@ -27,10 +28,7 @@ export function InvitationList({ invitations }: { invitations: MyInvitation[] })
                                 Acesso: {membershipRoleLabel(invite.role)}
                             </p>
                             <p className="text-muted-foreground mt-1 text-xs">
-                                Válido até{' '}
-                                {new Intl.DateTimeFormat('pt-BR', {
-                                    timeZone: 'America/Sao_Paulo',
-                                }).format(new Date(invite.expiresAt))}
+                                Válido até {formatDateTime(invite.expiresAt)}
                             </p>
                         </div>
                     </div>

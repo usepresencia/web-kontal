@@ -1,4 +1,4 @@
-import { SectionTabs } from '@/lib/_components/section-tabs';
+import { SectionTabs } from '@/app/(app)/cadastros/plano-de-contas/_components/section-tabs';
 import { PlansTab } from './_components/plans-tab';
 import { PresetsTab } from './_components/presets-tab';
 

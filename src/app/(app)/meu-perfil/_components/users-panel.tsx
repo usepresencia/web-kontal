@@ -1,146 +1,21 @@
 'use client';
 
-import {
-    inviteUserAction,
-    resendInvitationAction,
-    revokeInvitationAction,
-    type InvitationFormState,
-} from '@/actions/invitations';
+import { resendInvitationAction, revokeInvitationAction } from '@/actions/invitations';
 import { FilterButton } from '@/lib/_components/filter-button';
 import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
 import { FilterForm } from '@/lib/_components/filter-form';
 import { Pagination } from '@/lib/_components/pagination';
-import { PillInput, PillSelect } from '@/lib/_components/pill-fields';
 import { Button } from '@/lib/_components/ui/button';
 import { ConfirmationDialog } from '@/lib/_components/ui/confirmation-dialog';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/lib/_components/ui/dialog';
-import { useActionToast } from '@/lib/_components/use-action-toast';
 import { usePaginationQuery } from '@/lib/_hooks/use-pagination-query';
-import { INITIAL_FORM_STATE } from '@/lib/_utils/form';
 import { notifyResult } from '@/lib/_utils/notify';
 import type { Page } from '@/lib/_utils/pagination';
 import type { CompanyUser } from '@/lib/api/schemas/invitation';
 import type { Me } from '@/lib/api/schemas/session';
-import { MEMBERSHIP_ROLE_OPTIONS, membershipRoleLabel } from '@/lib/api/schemas/tenant';
-import { Search, UserRoundPlus, Users } from 'lucide-react';
-import { useActionState, useCallback, useEffect, useState, useTransition } from 'react';
-
-function InviteUserForm({
-    onSaved,
-    onPendingChange,
-}: {
-    onSaved: () => void;
-    onPendingChange: (pending: boolean) => void;
-}) {
-    const [role, setRole] = useState('OPERATIONAL');
-    const [state, action, pending] = useActionState<InvitationFormState, FormData>(
-        inviteUserAction,
-        INITIAL_FORM_STATE,
-    );
-    useActionToast(state);
-    useEffect(() => onPendingChange(pending), [pending, onPendingChange]);
-    useEffect(() => {
-        if (state.ok || state.invitationSaved) onSaved();
-    }, [state, onSaved]);
-    return (
-        <form action={action} className="space-y-4">
-            <fieldset disabled={pending} className="space-y-4">
-                <PillInput
-                    id="invite-name"
-                    name="name"
-                    label="Nome"
-                    autoComplete="name"
-                    maxLength={100}
-                    className={FILTER_PILL_CLASS}
-                />
-                <PillInput
-                    id="invite-email"
-                    name="email"
-                    label="E-mail"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    maxLength={255}
-                    className={FILTER_PILL_CLASS}
-                />
-                <PillSelect
-                    name="role"
-                    label="Função"
-                    value={role}
-                    onChange={setRole}
-                    options={MEMBERSHIP_ROLE_OPTIONS}
-                    className={FILTER_PILL_CLASS}
-                />
-                {state.message && !state.ok && (
-                    <p role="alert" className="text-negative text-sm">
-                        {state.message}
-                    </p>
-                )}
-                {state.fieldErrors && (
-                    <p role="alert" className="text-negative text-sm">
-                        {Object.values(state.fieldErrors).flat().join(' ')}
-                    </p>
-                )}
-                <p className="text-muted-foreground text-xs">
-                    O convite expira em sete dias. O acesso será liberado após o aceite.
-                </p>
-                <DialogFooter className="flex-wrap gap-2">
-                    <DialogClose asChild>
-                        <Button type="button" variant="cancel" size="action">
-                            Cancelar
-                        </Button>
-                    </DialogClose>
-                    <Button type="submit" variant="save" size="action" disabled={pending}>
-                        <UserRoundPlus className="text-accent size-4" aria-hidden="true" />
-                        {pending ? 'Enviando…' : 'Enviar convite'}
-                    </Button>
-                </DialogFooter>
-            </fieldset>
-        </form>
-    );
-}
-function InviteUserDialog() {
-    const [open, setOpen] = useState(false);
-    const [pending, setPending] = useState(false);
-    const saved = useCallback(() => {
-        setPending(false);
-        setOpen(false);
-    }, []);
-    return (
-        <Dialog
-            open={open}
-            onOpenChange={next => {
-                if (pending) return;
-                setOpen(next);
-            }}
-        >
-            <DialogTrigger asChild>
-                <Button type="button" variant="save" size="action" className="w-full sm:w-auto">
-                    <UserRoundPlus className="text-accent size-4" aria-hidden="true" />
-                    Convidar usuário
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-3xl">
-                <DialogHeader>
-                    <DialogTitle>Convidar usuário</DialogTitle>
-                    <DialogDescription>
-                        Convide uma pessoa para acessar esta empresa.
-                    </DialogDescription>
-                </DialogHeader>
-                {open && <InviteUserForm onSaved={saved} onPendingChange={setPending} />}
-            </DialogContent>
-        </Dialog>
-    );
-}
+import { membershipRoleLabel } from '@/lib/api/schemas/tenant';
+import { Search, Users } from 'lucide-react';
+import { useState, useTransition } from 'react';
+import { InviteUserDialog } from './invite-user-dialog';
 
 export function UsersPanel({
     currentUser,
@@ -252,8 +127,26 @@ export function UsersPanel({
                                             }[user.status]
                                         }
                                     </span>
+                                    {user.deliveryStatus && user.deliveryStatus !== 'FAILED' && (
+                                        <p className="text-muted-foreground mt-1 text-xs">
+                                            {user.deliveryStatus === 'PENDING'
+                                                ? 'Envio pendente'
+                                                : 'Enviado'}{' '}
+                                            ·{' '}
+                                            {(user.deliveryChannels?.length
+                                                ? user.deliveryChannels
+                                                : ['EMAIL']
+                                            )
+                                                .map(channel =>
+                                                    channel === 'WHATSAPP' ? 'WhatsApp' : 'E-mail',
+                                                )
+                                                .join(' e ')}
+                                        </p>
+                                    )}
                                     {user.deliveryStatus === 'FAILED' && (
-                                        <p className="text-negative mt-1 text-xs">Falha no envio</p>
+                                        <p className="text-destructive mt-1 text-xs">
+                                            Falha no envio
+                                        </p>
                                     )}
                                     {canManage &&
                                         (user.status === 'PENDING' ||

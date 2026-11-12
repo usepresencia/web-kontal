@@ -1,5 +1,9 @@
-import { Button } from '@/lib/_components/ui/button';
-import { CircleHelp, FileText, MessageCircle, Tags } from 'lucide-react';
+import type { WhatsAppConnection } from '@/lib/api/schemas/whatsapp';
+import { CircleHelp, FileText, Tags } from 'lucide-react';
+import type { WhatsAppConversationTransport } from '../_utils/whatsapp-conversation-transport';
+import { RequestInformationButton, type InformationRequest } from './request-information-dialog';
+
+const RECIPIENT = { name: 'Responsável financeiro (exemplo)', phone: '(11) 90000-0001' };
 
 const ITEMS = [
     {
@@ -23,7 +27,13 @@ const ITEMS = [
 ];
 
 /** Exemplos contábeis locais: não dispara mensagens nem altera lançamentos. */
-export function AccountingPendingPreview() {
+export function AccountingPendingPreview({
+    connections,
+    transport,
+}: {
+    connections: () => Promise<WhatsAppConnection[]>;
+    transport: WhatsAppConversationTransport;
+}) {
     return (
         <section aria-label="Pendências contábeis" className="bg-background/40 rounded-2xl p-5">
             <h4 className="font-display text-foreground text-base font-semibold">
@@ -50,16 +60,13 @@ export function AccountingPendingPreview() {
                                 {status}
                             </span>
                         </div>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled
-                            className="max-w-full rounded-full whitespace-normal"
-                        >
-                            <MessageCircle className="size-4" aria-hidden="true" />
-                            Solicitar informação
-                        </Button>
+                        <RequestInformationButton
+                            request={
+                                { recipient: RECIPIENT, title, detail } satisfies InformationRequest
+                            }
+                            connections={connections}
+                            transport={transport}
+                        />
                     </li>
                 ))}
             </ul>

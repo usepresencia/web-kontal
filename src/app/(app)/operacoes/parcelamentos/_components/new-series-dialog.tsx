@@ -1,12 +1,6 @@
 'use client';
 
-import {
-    createTitleAction,
-    getTitleFormOptionsAction,
-    type TitleFormOptions,
-} from '@/actions/titles';
-import { useBusyFlag } from '@/lib/_components/busy-provider';
-import { EmptyState } from '@/lib/_components/empty-state';
+import { createTitleAction } from '@/actions/titles';
 import { TitleTypeToggle, type TitleType } from '@/lib/_components/transactions/title-type-toggle';
 import { Button } from '@/lib/_components/ui/button';
 import {
@@ -19,37 +13,16 @@ import {
     MODAL_CLASS,
 } from '@/lib/_components/ui/dialog';
 import { Plus } from 'lucide-react';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { TitleForm } from '../../_components/title-form';
+import { TitleFormGate } from '../../_components/title-form-gate';
+import { useTitleFormOptions } from '../../_hooks/use-title-form-options';
 
 /** Botão "Novo parcelamento": abre em modal o cadastro de um parcelamento ou recorrência, a pagar ou a receber. */
 export function NewSeriesDialog() {
     const [open, setOpen] = useState(false);
     const [type, setType] = useState<TitleType>('EXPENSE');
-    const [options, setOptions] = useState<TitleFormOptions | null>(null);
-    useBusyFlag(open && options === null, 'Carregando…');
-
-    useEffect(() => {
-        if (!open) return;
-        let active = true;
-        setOptions(null);
-        getTitleFormOptionsAction(type)
-            .then(result => active && setOptions(result))
-            .catch(
-                () =>
-                    active &&
-                    setOptions({
-                        parties: [],
-                        presets: [],
-                        destinationAccounts: [],
-                        financialAccounts: [],
-                    }),
-            );
-        return () => {
-            active = false;
-        };
-    }, [open, type]);
+    const options = useTitleFormOptions(open, type);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -70,48 +43,24 @@ export function NewSeriesDialog() {
                     </DialogDescription>
                 </DialogHeader>
                 <TitleTypeToggle value={type} onChange={setType} />
-                {options === null ? (
-                    <p className="text-muted-foreground py-8 text-center text-sm">Carregando…</p>
-                ) : options.parties.length === 0 ? (
-                    <EmptyState
-                        title={
-                            type === 'EXPENSE'
-                                ? 'Nenhum fornecedor cadastrado'
-                                : 'Nenhum cliente cadastrado'
-                        }
-                        description="Cadastre o cliente ou fornecedor, com o histórico padrão, antes de criar títulos."
-                        action={
-                            <Button asChild variant="outline">
-                                <Link href="/cadastros/clientes-fornecedores">
-                                    Novo cliente/fornecedor
-                                </Link>
-                            </Button>
-                        }
-                    />
-                ) : options.presets.length === 0 ? (
-                    <EmptyState
-                        title="Nenhum histórico padrão ativo"
-                        description="Cadastre um histórico padrão antes de criar parcelamentos."
-                        action={
-                            <Button asChild variant="outline">
-                                <Link href="/cadastros/plano-de-contas?aba=presets">
-                                    Novo histórico padrão
-                                </Link>
-                            </Button>
-                        }
-                    />
-                ) : (
-                    <TitleForm
-                        key={type}
-                        action={createTitleAction}
-                        type={type}
-                        parties={options.parties}
-                        presets={options.presets}
-                        destinationAccounts={options.destinationAccounts}
-                        series
-                        onSuccess={() => setOpen(false)}
-                    />
-                )}
+                <TitleFormGate
+                    options={options}
+                    type={type}
+                    presetsDescription="Cadastre um histórico padrão antes de criar parcelamentos."
+                >
+                    {loaded => (
+                        <TitleForm
+                            key={type}
+                            action={createTitleAction}
+                            type={type}
+                            parties={loaded.parties}
+                            presets={loaded.presets}
+                            destinationAccounts={loaded.destinationAccounts}
+                            series
+                            onSuccess={() => setOpen(false)}
+                        />
+                    )}
+                </TitleFormGate>
             </DialogContent>
         </Dialog>
     );

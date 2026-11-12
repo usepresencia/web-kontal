@@ -9,7 +9,6 @@ export const rootMetadata: Metadata = {
     applicationName: SITE.name,
     title: { default: SITE.name, template: `%s | ${SITE.name}` },
     description: SITE.description,
-    // O app inteiro fica atrás do login: não há nada para indexar.
     robots: { index: false, follow: false },
     openGraph: {
         type: 'website',

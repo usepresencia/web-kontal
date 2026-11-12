@@ -121,7 +121,7 @@ export function CompanyList({ tenants }: { tenants: Tenant[] }) {
                     Continuar
                 </button>
                 {error && (
-                    <p role="alert" className="text-negative text-sm">
+                    <p role="alert" className="text-destructive text-sm">
                         Não foi possível selecionar a empresa.
                     </p>
                 )}

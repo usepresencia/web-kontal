@@ -4,7 +4,12 @@ import { stateFromZodError, type FormState } from '@/lib/_utils/form';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { stateFromApiError } from '@/lib/api/form-state';
-import { deliveryResultSchema, inviteInputSchema } from '@/lib/api/schemas/invitation';
+import {
+    deliveryResultSchema,
+    invitationTemplateStatusSchema,
+    inviteInputSchema,
+} from '@/lib/api/schemas/invitation';
+import { whatsappActionResult } from '@/lib/api/whatsapp-action-result';
 import { writeTenantId } from '@/lib/auth/session-cookies';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -19,25 +24,34 @@ function invitationError(error: unknown): FormState {
 export type InvitationFormState = FormState & { invitationSaved?: boolean };
 
 const invalidId = (): FormState => ({ ok: false, message: 'Convite inválido.' });
-function deliveryState(deliveryStatus: 'SENT' | 'FAILED'): InvitationFormState {
+function deliveryState(deliveryStatus: 'PENDING' | 'SENT' | 'FAILED'): InvitationFormState {
+    if (deliveryStatus === 'PENDING')
+        return {
+            ok: true,
+            title: 'Convite registrado',
+            message: 'O convite foi registrado e aguarda envio pelo canal escolhido.',
+        };
     if (deliveryStatus === 'FAILED')
         return {
             ok: false,
-            title: 'Convite criado, e-mail não enviado',
+            title: 'Convite criado, envio não concluído',
             invitationSaved: true,
             message: 'O convite foi salvo, mas o envio falhou. Reenvie pela lista de usuários.',
         };
     return {
         ok: true,
         title: 'Convite enviado',
-        message: 'O convite foi enviado para o e-mail informado.',
+        message: 'O convite foi enviado pelo canal selecionado.',
     };
 }
 export async function inviteUserAction(
     _previous: FormState,
     formData: FormData,
 ): Promise<InvitationFormState> {
-    const parsed = inviteInputSchema.safeParse(Object.fromEntries(formData));
+    const parsed = inviteInputSchema.safeParse({
+        ...Object.fromEntries(formData),
+        deliveryChannels: formData.getAll('deliveryChannels'),
+    });
     if (!parsed.success) return stateFromZodError(parsed.error);
     try {
         const result = await apiFetch('/company/invitations', deliveryResultSchema, {
@@ -49,6 +63,12 @@ export async function inviteUserAction(
     } catch (error) {
         return invitationError(error);
     }
+}
+/** Consulta qual template de WhatsApp será usado nos convites e se o envio pode seguir. */
+export async function loadInvitationTemplateStatusAction() {
+    return whatsappActionResult(() =>
+        apiFetch('/company/whatsapp/templates/bindings/invitation', invitationTemplateStatusSchema),
+    );
 }
 export async function resendInvitationAction(id: string): Promise<FormState> {
     if (!z.uuid().safeParse(id).success) return invalidId();

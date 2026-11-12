@@ -9,6 +9,7 @@ import { Pagination } from '@/lib/_components/pagination';
 import { LoadingOverlay } from '@/lib/_components/ui/loading-overlay';
 import { usePaginationQuery } from '@/lib/_hooks/use-pagination-query';
 import { cn } from '@/lib/_utils/cn';
+import { formatDateTime } from '@/lib/_utils/dates';
 import { notify } from '@/lib/_utils/notify';
 import type { NotificationPage, UserNotification } from '@/lib/api/schemas/notification';
 import { Bell, CheckCheck, UserRoundPlus } from 'lucide-react';
@@ -19,11 +20,7 @@ import { NotificationDetailsDialog } from './notification-details-dialog';
 
 export function notificationTime(createdAt: string, now: number | null): string {
     const date = new Date(createdAt);
-    if (now === null)
-        return new Intl.DateTimeFormat('pt-BR', {
-            timeZone: 'America/Sao_Paulo',
-            dateStyle: 'short',
-        }).format(date);
+    if (now === null) return formatDateTime(createdAt);
     const minutes = Math.max(0, Math.floor((now - date.getTime()) / 60_000));
     if (minutes < 1) return 'agora';
     if (minutes < 60) return `há ${minutes} min`;
@@ -188,8 +185,8 @@ export function NotificationPanel({
                 </div>
                 <div
                     className={cn(
-                        'relative isolate min-h-0 overflow-y-auto overscroll-contain',
-                        preview && 'max-h-104 flex-1',
+                        'scrollbar-hidden relative isolate min-h-0 overflow-y-auto overscroll-contain',
+                        preview ? 'max-h-104 flex-1' : 'max-h-[max(20rem,calc(100dvh-24rem))]',
                     )}
                 >
                     <LoadingOverlay
@@ -243,10 +240,10 @@ export function NotificationPanel({
                                                 <Icon className="size-5" aria-hidden="true" />
                                             </span>
                                             <span className="min-w-0 flex-1">
-                                                <span className="font-display block text-sm font-semibold break-words sm:text-base">
+                                                <span className="font-display block text-sm font-semibold wrap-break-word sm:text-base">
                                                     {item.title}
                                                 </span>
-                                                <span className="text-muted-foreground mt-1 block text-sm leading-relaxed break-words">
+                                                <span className="text-muted-foreground mt-1 block text-sm leading-relaxed wrap-break-word">
                                                     {item.description}
                                                 </span>
                                                 <time

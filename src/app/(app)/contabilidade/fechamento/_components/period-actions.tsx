@@ -18,7 +18,7 @@ import {
     DialogTrigger,
     MODAL_CLASS,
 } from '@/lib/_components/ui/dialog';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { INITIAL_FORM_STATE } from '@/lib/_utils/form';
 import { notifyResult } from '@/lib/_utils/notify';
 import { SUCCESS } from '@/lib/_utils/toast-messages';

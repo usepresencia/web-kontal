@@ -1,12 +1,11 @@
 'use client';
 
-import { useBusyFlag } from '@/lib/_components/busy-provider';
 import { fetchCnpjData, type CnpjLookupData } from '@/lib/_utils/document';
-import { notify } from '@/lib/_utils/notify';
-import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import { useBrasilApiLookup } from './use-brasil-api-lookup';
 
 /** Dados da consulta do CNPJ com as chaves usadas nos formulários. */
-export function flattenCnpjData(data: CnpjLookupData): Record<string, string> {
+function flattenCnpjData(data: CnpjLookupData): Record<string, string> {
     return {
         name: data.name,
         socialReason: data.socialReason,
@@ -25,67 +24,18 @@ export function flattenCnpjData(data: CnpjLookupData): Record<string, string> {
     };
 }
 
-/**
- * Preenche só o que o usuário não digitou: um campo é trocado se estiver vazio ou se ainda tem o
- * valor que uma consulta anterior pôs nele. Chaves que o formulário não tem são ignoradas.
- */
-export function mergeLookup<T extends Record<string, string>>(
-    current: T,
-    fetched: Record<string, string>,
-    previouslyFilled: Record<string, string>,
-): { values: T; filled: Record<string, string> } {
-    const values: Record<string, string> = { ...current };
-    const filled: Record<string, string> = {};
-    for (const [key, value] of Object.entries(fetched)) {
-        if (!(key in current) || !value) continue;
-        if (current[key] === '' || current[key] === previouslyFilled[key]) {
-            values[key] = value;
-            filled[key] = value;
-        }
-    }
-    return { values: values as T, filled };
-}
+const CNPJ_LOOKUP = {
+    digitsLength: 14,
+    busyMessage: 'Consultando CNPJ…',
+    notFoundMessage: 'CNPJ inválido ou não encontrado na BrasilAPI.',
+    fetchData: fetchCnpjData,
+    flatten: flattenCnpjData,
+};
 
-/**
- * Consulta o CNPJ na BrasilAPI quando o número fica completo e preenche os campos vazios do
- * formulário. Respostas de um CNPJ anterior são descartadas e uma consulta que falha pode ser repetida.
- */
+/** Consulta o CNPJ na BrasilAPI quando o número fica completo e preenche os campos vazios do formulário. */
 export function useCnpjLookup<T extends Record<string, string>>(
     initialDocument: string | undefined,
     setValues: Dispatch<SetStateAction<T>>,
 ) {
-    const [loading, setLoading] = useState(false);
-    useBusyFlag(loading, 'Consultando CNPJ…');
-    const lastQueried = useRef((initialDocument ?? '').replace(/\D/g, ''));
-    const latest = useRef(0);
-    const filled = useRef<Record<string, string>>({});
-
-    return useCallback(
-        (digits: string) => {
-            if (digits.length !== 14 || digits === lastQueried.current) return;
-            latest.current += 1;
-            const ticket = latest.current;
-            setLoading(true);
-            void fetchCnpjData(digits)
-                .then(data => {
-                    if (ticket !== latest.current) return;
-                    if (!data) {
-                        notify('error', 'CNPJ inválido ou não encontrado na BrasilAPI.');
-                        return;
-                    }
-                    lastQueried.current = digits;
-                    const fetched = flattenCnpjData(data);
-                    const previous = filled.current;
-                    setValues(current => {
-                        const merged = mergeLookup(current, fetched, previous);
-                        filled.current = { ...previous, ...merged.filled };
-                        return merged.values;
-                    });
-                })
-                .finally(() => {
-                    if (ticket === latest.current) setLoading(false);
-                });
-        },
-        [setValues],
-    );
+    return useBrasilApiLookup(initialDocument, setValues, CNPJ_LOOKUP);
 }

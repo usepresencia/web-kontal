@@ -97,7 +97,6 @@ export async function createTitleAction(_prev: FormState, formData: FormData): P
             });
         } catch (error) {
             const failure = stateFromApiError(error);
-            // O título já existe: devolve ok para o modal fechar e não duplicar o título num novo envio.
             result = {
                 ok: true,
                 title: 'Título criado, sem transação',

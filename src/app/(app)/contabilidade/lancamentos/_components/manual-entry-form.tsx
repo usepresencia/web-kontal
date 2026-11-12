@@ -7,7 +7,7 @@ import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
 import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
 import { PillInput, PillSelect } from '@/lib/_components/pill-fields';
 import { Button } from '@/lib/_components/ui/button';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { INITIAL_FORM_STATE } from '@/lib/_utils/form';
 import { amountToCents, formatMoney, toApiAmount } from '@/lib/_utils/money';
 import { Plus, Trash2 } from 'lucide-react';
@@ -173,7 +173,7 @@ export function ManualEntryForm({ accounts, today, onSuccess }: ManualEntryFormP
             </div>
 
             {lineErrors.length > 0 && (
-                <ul role="alert" className="text-negative list-disc pl-5 text-sm">
+                <ul role="alert" className="text-destructive list-disc pl-5 text-sm">
                     {lineErrors.map((message, index) => (
                         <li key={index}>{message}</li>
                     ))}

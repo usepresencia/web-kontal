@@ -11,18 +11,19 @@ export function buildCsp({ nonce, isDev }: CspInput): string {
         "'strict-dynamic'",
         ...(isDev ? ["'unsafe-eval'"] : []),
     ];
-    // Com nonce o navegador ignora 'unsafe-inline'; o modo dev injeta <style> sem nonce (indicador do Next).
+    // Em desenvolvimento aceita estilos inline sem nonce; em produção exige o nonce.
     const style = isDev ? ["'self'", "'unsafe-inline'"] : ["'self'", `'nonce-${nonce}'`];
 
     return [
         "default-src 'self'",
         `script-src ${script.join(' ')}`,
         `style-src ${style.join(' ')}`,
-        // Atributos style (usados pelo Radix para posicionar popovers) não executam script.
+        // Libera atributos style, usados pelo Radix no posicionamento dos popovers.
         "style-src-attr 'unsafe-inline'",
         "img-src 'self' data: blob: https://res.cloudinary.com",
         "font-src 'self'",
-        `connect-src 'self' https://api.cloudinary.com https://brasilapi.com.br${isDev ? ' ws: wss:' : ''}`,
+        `connect-src 'self' https://brasilapi.com.br https://www.facebook.com https://connect.facebook.net https://graph.facebook.com${isDev ? ' ws: wss:' : ''}`,
+        "frame-src 'self' https://www.facebook.com https://web.facebook.com https://business.facebook.com",
         "frame-ancestors 'none'",
         "form-action 'self'",
         "base-uri 'none'",
@@ -48,11 +49,12 @@ export function buildSecurityHeaders({
         'Content-Security-Policy': buildCsp({ nonce, isDev }),
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'DENY',
-        // O fragmento com o token nunca vai em Referer, mas a página de callback não envia nenhum.
+        // Mantém o token no fragmento da URL, que o navegador não envia no Referer.
         'Referrer-Policy':
             pathname === SSO_CALLBACK_PATH ? 'no-referrer' : 'strict-origin-when-cross-origin',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
         'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
-        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Opener-Policy':
+            pathname === '/meu-perfil' ? 'same-origin-allow-popups' : 'same-origin',
     };
 }

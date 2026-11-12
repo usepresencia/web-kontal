@@ -6,20 +6,25 @@ import { parsePageParams } from '@/lib/_utils/pagination';
 import { apiFetch } from '@/lib/api/client';
 import { companySchema } from '@/lib/api/schemas/company';
 import { companyUsersPageSchema } from '@/lib/api/schemas/invitation';
-import { notificationPageSchema } from '@/lib/api/schemas/notification';
+import {
+    notificationPageSchema,
+    notificationPreferencesSchema,
+} from '@/lib/api/schemas/notification';
 import { membershipRoleLabel, tenantsSchema } from '@/lib/api/schemas/tenant';
+import { whatsappConnectionsSchema, whatsappOptionsSchema } from '@/lib/api/schemas/whatsapp';
 import { requireSession } from '@/lib/auth/session';
 import { readTenantId } from '@/lib/auth/session-cookies';
-import { FlaskConical, UserRound } from 'lucide-react';
+import { Bell, ChevronRight, FlaskConical, Settings2, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { LogoUpload } from './_components/logo-upload';
+import { NotificationPreferences } from './_components/notification-preferences';
 import { PersonalDataForm } from './_components/personal-data-form';
 import { ProfileSummary } from './_components/profile-summary';
 import { ProfileTabs } from './_components/profile-tabs';
 import { UsersPanel } from './_components/users-panel';
 import { WhatsAppIcon } from './_components/whatsapp-icon';
 import { WhatsAppIntegration } from './_components/whatsapp-integration';
-import { isWhatsAppConnectedPreview } from './_components/whatsapp-preview';
+import { isWhatsAppDevMode } from './_utils/whatsapp-preview';
 
 export default async function ProfilePage({
     searchParams,
@@ -34,9 +39,9 @@ export default async function ProfilePage({
     const search = first(query.search)?.trim().slice(0, 100) || '';
     const unreadOnly = first(query.unreadOnly) === 'true';
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
-    const allowDevPreview = process.env.NODE_ENV === 'development';
-    const previewConnected = isWhatsAppConnectedPreview(query.preview);
-    const previewMode = previewConnected && query.tipo === 'qr' ? 'qr' : 'official';
+    const allowDevPreview = isWhatsAppDevMode();
+    const previewConnected = allowDevPreview && first(query.preview) === 'conectado';
+    const previewMode = allowDevPreview && first(query.tipo) === 'qr' ? 'qr' : 'official';
     const section =
         requestedSection === 'whatsapp' ||
         requestedSection === 'dados-pessoais' ||
@@ -44,6 +49,12 @@ export default async function ProfilePage({
         requestedSection === 'notificacoes'
             ? requestedSection
             : 'empresa';
+    const preferencesOpen = section === 'notificacoes' && first(query.painel) === 'preferencias';
+    const notificationsParams = new URLSearchParams(params);
+    notificationsParams.set('secao', 'notificacoes');
+    if (unreadOnly) notificationsParams.set('unreadOnly', 'true');
+    const preferencesParams = new URLSearchParams(notificationsParams);
+    preferencesParams.set('painel', 'preferencias');
     const user = await requireSession();
     const company = await apiFetch('/company', companySchema);
     const tenants = await apiFetch('/auth/tenants', tenantsSchema, { tenant: false });
@@ -59,13 +70,23 @@ export default async function ProfilePage({
               )
             : null;
     const notifications =
-        section === 'notificacoes'
+        section === 'notificacoes' && !preferencesOpen
             ? await apiFetch(
                   `/notifications?${params}&unreadOnly=${unreadOnly}`,
                   notificationPageSchema,
               )
             : null;
 
+    const preferences = preferencesOpen
+        ? await apiFetch('/notifications/preferences', notificationPreferencesSchema)
+        : null;
+    const whatsapp =
+        section === 'whatsapp' && !allowDevPreview
+            ? await Promise.all([
+                  apiFetch('/company/whatsapp', whatsappConnectionsSchema),
+                  apiFetch('/company/whatsapp/options', whatsappOptionsSchema),
+              ])
+            : null;
     return (
         <div
             className={cn(
@@ -86,9 +107,62 @@ export default async function ProfilePage({
                 <ProfileTabs section={section} />
             </header>
             <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
-                <ProfileSummary user={user} companyName={company.name} roleLabel={roleLabel} />
+                <div className="min-w-0 space-y-6">
+                    <ProfileSummary user={user} companyName={company.name} roleLabel={roleLabel} />
+                    {section === 'notificacoes' && (
+                        <nav aria-label="Menu de notificações" className="space-y-3">
+                            {[
+                                {
+                                    label: 'Notificações',
+                                    icon: Bell,
+                                    params: notificationsParams,
+                                    active: !preferencesOpen,
+                                },
+                                {
+                                    label: 'Preferências de notificação',
+                                    icon: Settings2,
+                                    params: preferencesParams,
+                                    active: preferencesOpen,
+                                },
+                            ].map(({ label, icon: Icon, params: itemParams, active }) => (
+                                <Link
+                                    key={label}
+                                    href={`/meu-perfil?${itemParams}`}
+                                    scroll={false}
+                                    aria-current={active ? 'page' : undefined}
+                                    className={cn(
+                                        'focus-visible:ring-ring flex min-w-0 items-center gap-3 rounded-2xl p-5 shadow-sm transition-colors outline-none focus-visible:ring-2',
+                                        active ? 'bg-primary text-card' : 'bg-card text-foreground',
+                                    )}
+                                >
+                                    <span
+                                        className={cn(
+                                            'flex size-11 shrink-0 items-center justify-center rounded-2xl',
+                                            active ? 'bg-card/10' : 'bg-background/80',
+                                        )}
+                                    >
+                                        <Icon
+                                            className={cn('size-5', active && 'text-accent')}
+                                            aria-hidden="true"
+                                        />
+                                    </span>
+                                    <span className="font-display min-w-0 flex-1 text-base font-semibold">
+                                        {label}
+                                    </span>
+                                    <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+                                </Link>
+                            ))}
+                        </nav>
+                    )}
+                </div>
                 <div className="min-w-0">
-                    {section === 'notificacoes' && notifications ? (
+                    {preferencesOpen && preferences ? (
+                        <NotificationPreferences
+                            key={JSON.stringify(preferences)}
+                            preferences={preferences}
+                            phone={user.phone}
+                        />
+                    ) : section === 'notificacoes' && notifications ? (
                         <div className="bg-card overflow-hidden rounded-2xl shadow-sm">
                             <NotificationPanel page={notifications} unreadOnly={unreadOnly} />
                         </div>
@@ -142,26 +216,52 @@ export default async function ProfilePage({
                                 <div className="bg-background/60 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl p-3">
                                     <span className="text-muted-foreground flex items-center gap-2 text-xs">
                                         <FlaskConical className="size-4" aria-hidden="true" />
-                                        Prévia de desenvolvimento
+                                        Simulação de desenvolvimento
                                     </span>
-                                    <Link
-                                        href={
-                                            previewConnected
-                                                ? '/meu-perfil?secao=whatsapp'
-                                                : '/meu-perfil?secao=whatsapp&preview=conectado'
-                                        }
-                                        className="text-foreground focus-visible:ring-ring rounded-full px-3 py-2 text-xs font-medium underline underline-offset-4 focus-visible:ring-2"
-                                    >
-                                        {previewConnected
-                                            ? 'Voltar à integração'
-                                            : 'Ver número conectado (dev)'}
-                                    </Link>
+                                    <div className="flex flex-wrap gap-2">
+                                        {[
+                                            {
+                                                label: 'Sem conexão (dev)',
+                                                href: '/meu-perfil?secao=whatsapp',
+                                                active:
+                                                    !previewConnected && previewMode === 'official',
+                                            },
+                                            {
+                                                label: 'Meta conectada (dev)',
+                                                href: '/meu-perfil?secao=whatsapp&preview=conectado',
+                                                active:
+                                                    previewConnected && previewMode === 'official',
+                                            },
+                                            {
+                                                label: 'QR Code conectado (dev)',
+                                                href: '/meu-perfil?secao=whatsapp&preview=conectado&tipo=qr',
+                                                active: previewConnected && previewMode === 'qr',
+                                            },
+                                        ].map(item => (
+                                            <Link
+                                                key={item.label}
+                                                href={item.href}
+                                                aria-current={item.active ? 'page' : undefined}
+                                                className={cn(
+                                                    'focus-visible:ring-ring rounded-full px-3 py-2 text-xs font-medium focus-visible:ring-2',
+                                                    item.active
+                                                        ? 'bg-primary text-card'
+                                                        : 'text-foreground underline underline-offset-4',
+                                                )}
+                                            >
+                                                {item.label}
+                                            </Link>
+                                        ))}
+                                    </div>
                                 </div>
                             )}
                             <WhatsAppIntegration
-                                key={`${company.id}-${previewConnected}-${previewMode}`}
-                                previewConnected={previewConnected}
+                                key={`${company.id}-${previewConnected}-${previewMode}-${whatsapp?.[0].map(connection => `${connection.id}-${connection.status}`).join() ?? ''}`}
+                                connections={whatsapp?.[0] ?? []}
+                                options={whatsapp?.[1] ?? { evolutionAvailable: false, meta: null }}
+                                canManage={role === 'OWNER'}
                                 previewMode={previewMode}
+                                previewConnected={previewConnected}
                             />
                         </section>
                     ) : (

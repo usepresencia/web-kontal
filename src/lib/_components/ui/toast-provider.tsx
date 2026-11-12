@@ -84,7 +84,7 @@ const CustomToaster = forwardRef<ToasterRef, { defaultPosition?: Position }>(
                             exit="exit"
                             transition={{ duration: 0.3, ease: 'easeOut' }}
                             className={cn(
-                                'shadow-card flex w-full max-w-xs items-center justify-between rounded-(--radius) border p-3',
+                                'shadow-card flex w-full max-w-xs items-center justify-between rounded-lg border p-3',
                                 variantStyles[variant],
                             )}
                         >

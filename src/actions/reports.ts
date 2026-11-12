@@ -1,8 +1,8 @@
 'use server';
 
-import type { ReportDocument } from '@/lib/_components/reports/report-types';
+import { journalSections, ledgerSections } from '@/app/(app)/relatorios/_utils/report-builders';
+import type { ReportDocument } from '@/app/(app)/relatorios/_utils/report-types';
 import { parseIsoDate } from '@/lib/_utils/dates';
-import { journalSections, ledgerSections } from '@/lib/_utils/report-builders';
 import { formatDate } from '@/lib/_utils/title-labels';
 import { apiFetch } from '@/lib/api/client';
 import { accountLedgerSchema, dailyJournalSchema } from '@/lib/api/schemas/reports';

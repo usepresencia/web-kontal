@@ -4,12 +4,6 @@ import { cookieNames, sessionCookieOptions, TOKEN_MAX_AGE_SECONDS } from './cook
 
 const isProduction = () => process.env.NODE_ENV === 'production';
 
-/** Token da sessão, lido do cookie httpOnly. */
-export async function readToken(): Promise<string | null> {
-    const store = await cookies();
-    return store.get(cookieNames(isProduction()).token)?.value ?? null;
-}
-
 /** Empresa ativa da sessão, lida do cookie httpOnly. */
 export async function readTenantId(): Promise<string | null> {
     const store = await cookies();

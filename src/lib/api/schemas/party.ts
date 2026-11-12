@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { addressInputSchema, addressSchema } from './address';
 import { pageSchema } from './page';
 
 export const PARTY_KINDS = ['CLIENT', 'SUPPLIER', 'BOTH'] as const;
@@ -10,16 +11,6 @@ export const PARTY_KIND_LABELS = {
     SUPPLIER: 'Fornecedor',
     BOTH: 'Cliente e fornecedor',
 } as const;
-
-const addressSchema = z.object({
-    zipCode: z.string(),
-    street: z.string(),
-    number: z.string(),
-    complement: z.string().nullable(),
-    neighborhood: z.string(),
-    city: z.string(),
-    state: z.string(),
-});
 
 export const partySchema = z.object({
     id: z.string(),
@@ -56,21 +47,6 @@ const emptyToNull = z
     .optional()
     .transform(value => (value ? value : null));
 
-const addressInput = z.object({
-    zipCode: text(10),
-    street: text(),
-    number: text(50),
-    complement: z
-        .string()
-        .trim()
-        .max(255)
-        .optional()
-        .transform(value => (value ? value : null)),
-    neighborhood: text(),
-    city: text(),
-    state: z.string().trim().length(2, 'Use a sigla da UF'),
-});
-
 /** Endereço opcional: sem CEP e sem rua, o endereço inteiro é ignorado. */
 const optionalAddress = z
     .object({
@@ -86,7 +62,7 @@ const optionalAddress = z
     .transform((value, ctx) => {
         const filled = Object.values(value ?? {}).some(item => item && item.trim() !== '');
         if (!filled) return null;
-        const parsed = addressInput.safeParse(value);
+        const parsed = addressInputSchema.safeParse(value);
         if (!parsed.success) {
             parsed.error.issues.forEach(issue =>
                 ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message }),
@@ -111,5 +87,3 @@ export const partyInputSchema = z.object({
         .optional()
         .transform(value => value !== 'false'),
 });
-
-export type PartyInput = z.infer<typeof partyInputSchema>;

@@ -54,6 +54,22 @@ async function submitForm(input: HTMLElement) {
     });
 }
 
+describe('máscara de telefone dos formulários do perfil', () => {
+    it('formata o telefone do perfil em tempo real, inclusive o já salvo', () => {
+        render(
+            <BusyProvider>
+                <PersonalDataForm user={user} />
+            </BusyProvider>,
+        );
+        const phone = screen.getByLabelText('Telefone') as HTMLInputElement;
+        expect(phone.value).toBe('(11) 99999-9999');
+        fireEvent.change(phone, { target: { value: '1130004' } });
+        expect(phone.value).toBe('(11) 3000-4');
+        fireEvent.change(phone, { target: { value: '11987654321999' } });
+        expect(phone.value).toBe('(11) 98765-4321');
+    });
+});
+
 describe('cancelar alterações do perfil', () => {
     it('restaura dados pessoais, limpa o erro e permite uma nova submissão sem o estado anterior', async () => {
         updateProfileAction.mockResolvedValue({
@@ -73,7 +89,9 @@ describe('cancelar alterações do perfil', () => {
         fireEvent.click(screen.getByRole('button', { name: /^Cancelar$/ }));
         await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
         expect((screen.getByLabelText('Nome') as HTMLInputElement).value).toBe(user.name);
-        expect((screen.getByLabelText('Telefone') as HTMLInputElement).value).toBe(user.phone);
+        expect((screen.getByLabelText('Telefone') as HTMLInputElement).value).toBe(
+            '(11) 99999-9999',
+        );
         expect(
             (screen.getByRole('button', { name: 'Salvar alterações' }) as HTMLButtonElement)
                 .disabled,

@@ -1,4 +1,4 @@
-export const PRESET_ROLE_NATURE = {
+const PRESET_ROLE_NATURE = {
     receivable: 'ASSET',
     payable: 'LIABILITY',
     revenue: 'REVENUE',

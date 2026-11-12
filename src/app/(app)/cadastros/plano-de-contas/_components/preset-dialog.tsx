@@ -1,7 +1,7 @@
 'use client';
 
-import { getPlanAccountsAction } from '@/actions/billing';
 import { deletePresetAction, updatePresetAction } from '@/actions/presets';
+import { usePlanAccounts } from '@/app/(app)/cadastros/plano-de-contas/_hooks/use-plan-accounts';
 import { useBusyFlag, useBusyRun } from '@/lib/_components/busy-provider';
 import { StepTitle } from '@/lib/_components/transactions/step-title';
 import { Button } from '@/lib/_components/ui/button';
@@ -9,9 +9,8 @@ import { ConfirmationDialog } from '@/lib/_components/ui/confirmation-dialog';
 import { Dialog, DialogContent, DialogHeader, MODAL_CLASS } from '@/lib/_components/ui/dialog';
 import { notifyResult } from '@/lib/_utils/notify';
 import { SUCCESS } from '@/lib/_utils/toast-messages';
-import type { BillingAccount } from '@/lib/api/schemas/billing';
 import type { Preset } from '@/lib/api/schemas/preset';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { PresetForm } from './preset-form';
 
 type PresetDialogProps = { preset: Preset | null; onClose: () => void };
@@ -19,22 +18,10 @@ type PresetDialogProps = { preset: Preset | null; onClose: () => void };
 /** Modal de edição do preset, com a exclusão (e confirmação) ao lado do botão de salvar. */
 export function PresetDialog({ preset, onClose }: PresetDialogProps) {
     const run = useBusyRun();
-    const [accounts, setAccounts] = useState<BillingAccount[] | null>(null);
     const [confirming, setConfirming] = useState(false);
     const planId = preset?.billingPlanId;
+    const [accounts] = usePlanAccounts(planId, preset?.id);
     useBusyFlag(preset !== null && accounts === null, 'Carregando contas…');
-
-    useEffect(() => {
-        if (!planId) return;
-        let active = true;
-        setAccounts(null);
-        getPlanAccountsAction(planId)
-            .then(items => active && setAccounts(items))
-            .catch(() => active && setAccounts([]));
-        return () => {
-            active = false;
-        };
-    }, [planId, preset?.id]);
 
     return (
         <Dialog open={preset !== null} onOpenChange={open => !open && onClose()}>

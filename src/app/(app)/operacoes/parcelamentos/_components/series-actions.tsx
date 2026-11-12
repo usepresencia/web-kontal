@@ -8,7 +8,7 @@ import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
 import { PillInput } from '@/lib/_components/pill-fields';
 import { Button } from '@/lib/_components/ui/button';
 import { ConfirmationDialog } from '@/lib/_components/ui/confirmation-dialog';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { INITIAL_FORM_STATE } from '@/lib/_utils/form';
 import { notify } from '@/lib/_utils/notify';
 import { useActionState, useEffect, useState } from 'react';

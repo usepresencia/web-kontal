@@ -7,8 +7,9 @@ import { FormActions } from '@/lib/_components/form-actions';
 import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
 import { PillInput } from '@/lib/_components/pill-fields';
 import { Button } from '@/lib/_components/ui/button';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { cn } from '@/lib/_utils/cn';
+import { maskPhone } from '@/lib/_utils/document';
 import { INITIAL_FORM_STATE } from '@/lib/_utils/form';
 import type { Me } from '@/lib/api/schemas/session';
 import { Save } from 'lucide-react';
@@ -28,13 +29,13 @@ export function PersonalDataForm({ user }: { user: Me }) {
 function PersonalDataFormContent({ user, onReset }: { user: Me; onReset: () => void }) {
     const [state, action, pending] = useActionState(updateProfileAction, INITIAL_FORM_STATE);
     const [name, setName] = useState(user.name);
-    const [phone, setPhone] = useState(user.phone ?? '');
+    const [phone, setPhone] = useState(maskPhone(user.phone ?? ''));
     useActionToast(state);
     useEffect(() => {
         setName(user.name);
-        setPhone(user.phone ?? '');
+        setPhone(maskPhone(user.phone ?? ''));
     }, [user.name, user.phone]);
-    const changed = name !== user.name || phone !== (user.phone ?? '');
+    const changed = name !== user.name || phone !== maskPhone(user.phone ?? '');
 
     return (
         <form action={action} className="flex flex-col gap-6">
@@ -59,9 +60,11 @@ function PersonalDataFormContent({ user, onReset }: { user: Me; onReset: () => v
                     label="Telefone"
                     type="tel"
                     value={phone}
-                    onChange={event => setPhone(event.target.value)}
+                    onChange={event => setPhone(maskPhone(event.target.value))}
                     autoComplete="tel"
-                    maxLength={30}
+                    inputMode="tel"
+                    placeholder="(00) 00000-0000"
+                    maxLength={15}
                     errors={state.fieldErrors?.phone}
                 />
                 <div className="min-w-0 sm:col-span-2">

@@ -1,12 +1,12 @@
-import { ReportPage } from '@/lib/_components/reports/report-page';
-import type { ReportSection } from '@/lib/_components/reports/report-types';
+import { ReportPage } from '@/app/(app)/relatorios/_components/report-page';
+import type { ReportSection } from '@/app/(app)/relatorios/_utils/report-types';
 import { formatMonth, parsePeriodParams } from '@/lib/_utils/dates';
 import { formatAmount } from '@/lib/_utils/money';
 import { formatDate } from '@/lib/_utils/title-labels';
 import { apiFetch } from '@/lib/api/client';
 import { managementDreSchema } from '@/lib/api/schemas/reports';
 import { ReportFilters } from '../_components/report-filters';
-import { periodLabel } from '../_components/report-rows';
+import { dreLineRows, periodLabel } from '../_utils/report-rows';
 
 const LINE_LABELS: Record<string, string> = {
     grossRevenue: 'Receita bruta',
@@ -54,16 +54,7 @@ export default async function ManagementDrePage({
                     ? `Margem de contribuição: ${dre.contributionMarginPercent.replace('.', ',')}%`
                     : undefined,
             columns: [{ label: 'Linha' }, money],
-            rows: Object.entries(LINE_LABELS).flatMap(([key, label]) =>
-                dre.lines[key] === undefined
-                    ? []
-                    : [
-                          {
-                              cells: [label, formatAmount(dre.lines[key])],
-                              kind: TOTAL_LINES.has(key) ? ('total' as const) : undefined,
-                          },
-                      ],
-            ),
+            rows: dreLineRows(dre.lines, LINE_LABELS, TOTAL_LINES),
         },
         ...(dre.months && dre.months.length > 0
             ? [

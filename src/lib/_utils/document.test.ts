@@ -5,9 +5,11 @@ import {
     maskCnpj,
     maskCpf,
     maskCpfCnpj,
+    maskInternationalPhone,
     maskPhone,
     parseCepResponse,
     parseCnpjResponse,
+    toInternationalPhone,
 } from './document';
 
 describe('formatDocument', () => {
@@ -150,5 +152,35 @@ describe('parseCepResponse', () => {
             city: '',
             state: '',
         });
+    });
+});
+
+describe('maskPhone com código do país', () => {
+    it('tira o 55 de números colados com "+" ou com 13 dígitos', () => {
+        expect(maskPhone('+55 11 98765-4321')).toBe('(11) 98765-4321');
+        expect(maskPhone('5511987654321')).toBe('(11) 98765-4321');
+    });
+    it('mantém o DDD 55 quando o número é nacional', () => {
+        expect(maskPhone('55987654321')).toBe('(55) 98765-4321');
+        expect(maskPhone('5532001234')).toBe('(55) 3200-1234');
+    });
+});
+
+describe('maskInternationalPhone', () => {
+    it('formata números do Brasil com o código do país', () => {
+        expect(maskInternationalPhone('')).toBe('');
+        expect(maskInternationalPhone('55')).toBe('+55');
+        expect(maskInternationalPhone('5511')).toBe('+55 (11');
+        expect(maskInternationalPhone('+5511987654321')).toBe('+55 (11) 98765-4321');
+    });
+    it('mantém só "+" e os dígitos nos outros países', () => {
+        expect(maskInternationalPhone('1 415 555 2671')).toBe('+14155552671');
+    });
+});
+
+describe('toInternationalPhone', () => {
+    it('devolve "+" e os dígitos, ou vazio', () => {
+        expect(toInternationalPhone('+55 (11) 98765-4321')).toBe('+5511987654321');
+        expect(toInternationalPhone('abc')).toBe('');
     });
 });

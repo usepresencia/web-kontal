@@ -20,12 +20,12 @@ export default function SsoCallbackPage() {
     useBusyFlag(error === null, 'Entrando no Kontal…');
 
     useEffect(() => {
-        // O Strict Mode roda o efeito duas vezes; o token só pode ser consumido uma vez.
+        // Consome o token uma única vez, mesmo com o efeito duplicado do Strict Mode.
         if (started.current) return;
         started.current = true;
 
         const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
-        // O token sai da URL antes de qualquer outra coisa, para não ficar no histórico.
+        // Remove o token da URL antes de qualquer outra ação.
         window.history.replaceState(null, '', window.location.pathname);
 
         if (!token) {
