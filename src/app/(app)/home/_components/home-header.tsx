@@ -1,8 +1,8 @@
 'use client';
 
-import { NotificationBell } from '@/lib/_components/notifications/notification-bell';
+import { NotificationBell } from '@/app/(app)/home/_components/notification-bell';
+import { getGreeting } from '@/app/(app)/home/_utils/greeting';
 import { monthAbbreviation } from '@/lib/_utils/dates';
-import { getGreeting } from '@/lib/_utils/greeting';
 import type { NotificationPage } from '@/lib/api/schemas/notification';
 import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -23,7 +23,7 @@ type HomeHeaderProps = { name: string; query: string; notifications: Notificatio
 export function HomeHeader({ name, query, notifications }: HomeHeaderProps) {
     const [now, setNow] = useState<Date | null>(null);
 
-    // A data só existe no cliente, para o HTML do servidor não divergir do navegador.
+    // Preenche a data somente no cliente.
     useEffect(() => setNow(new Date()), []);
 
     return (

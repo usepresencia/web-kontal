@@ -103,8 +103,6 @@ export const journalEntrySchema = z.object({
     lines: z.array(journalLine),
 });
 
-export type JournalEntry = z.infer<typeof journalEntrySchema>;
-
 export const dailyJournalSchema = z.object({
     start: z.string(),
     end: z.string(),

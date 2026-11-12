@@ -3,11 +3,11 @@ import { percentToFraction } from '@/lib/_utils/percent';
 import { z } from 'zod';
 import { pageSchema } from './page';
 
-export const TITLE_TYPES = ['INCOME', 'EXPENSE'] as const;
+const TITLE_TYPES = ['INCOME', 'EXPENSE'] as const;
 export const TITLE_STATUSES = ['OPEN', 'SETTLED', 'WRITTEN_OFF'] as const;
-export const PAYMENT_METHODS = ['CASH', 'DEBIT', 'CREDIT', 'PIX'] as const;
-export const SERIES_KINDS = ['INSTALLMENT', 'RECURRING'] as const;
-export const SERIES_FREQUENCIES = ['WEEKLY', 'MONTHLY', 'YEARLY'] as const;
+const PAYMENT_METHODS = ['CASH', 'DEBIT', 'CREDIT', 'PIX'] as const;
+const SERIES_KINDS = ['INSTALLMENT', 'RECURRING'] as const;
+const SERIES_FREQUENCIES = ['WEEKLY', 'MONTHLY', 'YEARLY'] as const;
 
 export const titleSchema = z.object({
     id: z.string(),
@@ -58,7 +58,7 @@ export type TitleEntry = z.infer<typeof entrySchema>;
 
 export const entryPageSchema = pageSchema(entrySchema);
 
-export const seriesSchema = z.object({
+const seriesSchema = z.object({
     id: z.string(),
     kind: z.enum(SERIES_KINDS),
     frequency: z.string().nullable(),
@@ -222,8 +222,6 @@ export const titleCreateSchema = z
             });
         }
     });
-
-export type TitleCreateInput = z.infer<typeof titleCreateSchema>;
 
 export const titleUpdateSchema = z.object({
     description,

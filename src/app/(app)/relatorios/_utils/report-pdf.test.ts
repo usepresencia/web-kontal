@@ -1,4 +1,4 @@
-import type { ReportDocument } from '@/lib/_components/reports/report-types';
+import type { ReportDocument } from '@/app/(app)/relatorios/_utils/report-types';
 import { describe, expect, it } from 'vitest';
 import { buildReportPdf } from './report-pdf';
 

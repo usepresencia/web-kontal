@@ -1,4 +1,4 @@
-import type { ReportDocument } from '@/lib/_components/reports/report-types';
+import type { ReportDocument } from '@/app/(app)/relatorios/_utils/report-types';
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
 

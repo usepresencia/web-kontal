@@ -42,14 +42,39 @@ export function maskCep(value: string): string {
     return `${d.slice(0, 5)}-${d.slice(5, 8)}`;
 }
 
+/** Dígitos do telefone sem o código do país (55) quando ele vem com "+" ou com 13 dígitos ou mais. */
+function nationalDigits(value: string): string {
+    const digits = value.replace(/\D/g, '');
+    return digits.startsWith('55') && (value.trim().startsWith('+') || digits.length >= 13)
+        ? digits.slice(2)
+        : digits;
+}
+
 /** Máscara progressiva de telefone em tempo real: fixo (00) 0000-0000 ou celular (00) 00000-0000. */
 export function maskPhone(value: string): string {
-    const d = value.replace(/\D/g, '').slice(0, 11);
+    const d = nationalDigits(value).slice(0, 11);
     if (d.length === 0) return '';
     if (d.length <= 2) return `(${d}`;
     if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
     if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
     return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7, 11)}`;
+}
+
+/** Máscara progressiva de telefone com código do país: "+55 (11) 98765-4321" ou "+" e os dígitos de outros países. */
+export function maskInternationalPhone(value: string): string {
+    const digits = value.replace(/\D/g, '').slice(0, 15);
+    if (digits.length === 0) return '';
+    if (digits.startsWith('55')) {
+        const national = maskPhone(digits.slice(2));
+        return national ? `+55 ${national}` : '+55';
+    }
+    return `+${digits}`;
+}
+
+/** Telefone internacional só com "+" e dígitos, como a api espera. */
+export function toInternationalPhone(value: string): string {
+    const digits = value.replace(/\D/g, '').slice(0, 15);
+    return digits ? `+${digits}` : '';
 }
 
 export type CnpjLookupData = {

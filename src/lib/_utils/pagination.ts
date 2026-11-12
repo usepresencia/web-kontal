@@ -52,3 +52,16 @@ export function parsePageParams(query: Record<string, string | string[] | undefi
         pageSize: pageSize !== null && pageSize <= MAX_PAGE_SIZE ? pageSize : DEFAULT_PAGE_SIZE,
     };
 }
+
+/** Página, tamanho e busca (até 100 caracteres) da query da URL, e os parâmetros para repassar à api. */
+export function parseListQuery(query: Record<string, string | string[] | undefined>): {
+    search: string | undefined;
+    params: URLSearchParams;
+} {
+    const raw = Array.isArray(query.search) ? query.search[0] : query.search;
+    const search = raw?.trim().slice(0, 100) || undefined;
+    const { page, pageSize } = parsePageParams(query);
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+    if (search) params.set('search', search);
+    return { search, params };
+}

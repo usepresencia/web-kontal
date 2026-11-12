@@ -98,7 +98,6 @@ describe('AccountsTreeTable (Árvore de contas nos detalhes do plano)', () => {
         expect(html).toContain('ATIVO');
         expect(html).toContain('Ativo Circulante');
         expect(html).toContain('Caixa Geral');
-        // Nível 3 tem recuo (3 - 1) * 20 = 40px
         expect(html).toContain('padding-left:40px');
     });
 

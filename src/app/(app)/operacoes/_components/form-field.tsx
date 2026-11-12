@@ -13,19 +13,21 @@ type FormFieldProps = ComponentProps<typeof Input> & {
 };
 
 /** Campo de formulário com rótulo e mensagens de erro ligadas por `aria-describedby`. */
-export function FormField({ label, name, errors, suffix, ...props }: FormFieldProps) {
-    const errorId = `${name}-error`;
+export function FormField({ label, name, id = name, errors, suffix, ...props }: FormFieldProps) {
+    const errorId = `${id}-error`;
     return (
         <div className="space-y-1.5">
-            <Label htmlFor={name}>{label}</Label>
+            <Label htmlFor={id}>{label}</Label>
             {props.type === 'date' ? (
                 <DatePickerField
+                    id={id}
                     name={name}
                     defaultValue={typeof props.defaultValue === 'string' ? props.defaultValue : ''}
                     aria-invalid={errors ? true : undefined}
                 />
             ) : props.type === 'month' ? (
                 <MonthPickerField
+                    id={id}
                     name={name}
                     defaultValue={typeof props.defaultValue === 'string' ? props.defaultValue : ''}
                     aria-invalid={errors ? true : undefined}
@@ -33,7 +35,7 @@ export function FormField({ label, name, errors, suffix, ...props }: FormFieldPr
             ) : (
                 <div className="relative">
                     <Input
-                        id={name}
+                        id={id}
                         name={name}
                         aria-invalid={errors ? true : undefined}
                         aria-describedby={errors ? errorId : undefined}
@@ -51,7 +53,7 @@ export function FormField({ label, name, errors, suffix, ...props }: FormFieldPr
                 </div>
             )}
             {errors && (
-                <p id={errorId} role="alert" className="text-negative text-sm">
+                <p id={errorId} role="alert" className="text-destructive text-sm">
                     {errors.join(' ')}
                 </p>
             )}

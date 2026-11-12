@@ -1,10 +1,8 @@
 'use client';
 
-import { useBusyFlag } from '@/lib/_components/busy-provider';
 import { fetchCepData, type CepLookupData } from '@/lib/_utils/document';
-import { notify } from '@/lib/_utils/notify';
-import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { mergeLookup } from './use-cnpj-lookup';
+import type { Dispatch, SetStateAction } from 'react';
+import { useBrasilApiLookup } from './use-brasil-api-lookup';
 
 /** Dados do CEP com as chaves usadas nos formulários de endereço. */
 function flattenCepData(data: CepLookupData): Record<string, string> {
@@ -17,46 +15,18 @@ function flattenCepData(data: CepLookupData): Record<string, string> {
     };
 }
 
-/**
- * Consulta o CEP na BrasilAPI quando o número fica completo e preenche os campos de endereço
- * vazios. Respostas de um CEP anterior são descartadas e uma consulta que falha pode ser repetida.
- */
+const CEP_LOOKUP = {
+    digitsLength: 8,
+    busyMessage: 'Consultando CEP…',
+    notFoundMessage: 'CEP inválido ou não encontrado na BrasilAPI.',
+    fetchData: fetchCepData,
+    flatten: flattenCepData,
+};
+
+/** Consulta o CEP na BrasilAPI quando o número fica completo e preenche os campos de endereço vazios. */
 export function useCepLookup<T extends Record<string, string>>(
     initialZipCode: string | undefined,
     setValues: Dispatch<SetStateAction<T>>,
 ) {
-    const [loading, setLoading] = useState(false);
-    useBusyFlag(loading, 'Consultando CEP…');
-    const lastQueried = useRef((initialZipCode ?? '').replace(/\D/g, ''));
-    const latest = useRef(0);
-    const filled = useRef<Record<string, string>>({});
-
-    return useCallback(
-        (digits: string) => {
-            if (digits.length !== 8 || digits === lastQueried.current) return;
-            latest.current += 1;
-            const ticket = latest.current;
-            setLoading(true);
-            void fetchCepData(digits)
-                .then(data => {
-                    if (ticket !== latest.current) return;
-                    if (!data) {
-                        notify('error', 'CEP inválido ou não encontrado na BrasilAPI.');
-                        return;
-                    }
-                    lastQueried.current = digits;
-                    const fetched = flattenCepData(data);
-                    const previous = filled.current;
-                    setValues(current => {
-                        const merged = mergeLookup(current, fetched, previous);
-                        filled.current = { ...previous, ...merged.filled };
-                        return merged.values;
-                    });
-                })
-                .finally(() => {
-                    if (ticket === latest.current) setLoading(false);
-                });
-        },
-        [setValues],
-    );
+    return useBrasilApiLookup(initialZipCode, setValues, CEP_LOOKUP);
 }

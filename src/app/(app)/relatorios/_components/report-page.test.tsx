@@ -1,8 +1,8 @@
 import { BusyProvider } from '@/lib/_components/busy-provider';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import type { ReportDocument } from '../_utils/report-types';
 import { ReportPage } from './report-page';
-import type { ReportDocument } from './report-types';
 
 const report = (sections: ReportDocument['sections']): ReportDocument => ({
     title: 'Balancete',

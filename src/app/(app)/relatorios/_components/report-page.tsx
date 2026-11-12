@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
+import type { ReportDocument } from '../_utils/report-types';
 import { GeneratePdfButton } from './generate-pdf-button';
 import { ReportSections } from './report-sections';
-import type { ReportDocument } from './report-types';
 
 type ReportPageProps = {
     subtitle: string;

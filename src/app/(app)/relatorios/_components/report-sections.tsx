@@ -7,7 +7,7 @@ import {
     TableRow,
 } from '@/lib/_components/ui/table';
 import { cn } from '@/lib/_utils/cn';
-import type { ReportSection } from './report-types';
+import type { ReportSection } from '../_utils/report-types';
 
 const INDENT_PX = 16;
 

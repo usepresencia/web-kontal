@@ -1,6 +1,6 @@
-import type { ReportSection } from '@/lib/_components/reports/report-types';
+import type { ReportSection } from '@/app/(app)/relatorios/_utils/report-types';
+import { formatSided } from '@/app/(app)/relatorios/_utils/sided';
 import { formatAmount } from '@/lib/_utils/money';
-import { formatSided } from '@/lib/_utils/sided';
 import { formatDate } from '@/lib/_utils/title-labels';
 import type { AccountLedger, DailyJournal } from '@/lib/api/schemas/reports';
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const tenantSchema = z.object({
+const tenantSchema = z.object({
     companyId: z.string(),
     name: z.string(),
     role: z.string(),
@@ -11,7 +11,7 @@ export const tenantsSchema = z.array(tenantSchema);
 
 export type Tenant = z.infer<typeof tenantSchema>;
 
-export const MEMBERSHIP_ROLE_LABELS = {
+const MEMBERSHIP_ROLE_LABELS = {
     OWNER: 'Proprietário',
     OPERATIONAL: 'Operacional',
     ACCOUNTANT: 'Contador',

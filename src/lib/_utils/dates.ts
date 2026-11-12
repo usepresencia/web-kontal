@@ -113,3 +113,16 @@ export function isoToLocalDate(iso: string): Date {
 export function transactionDate(title: { issueDate: string; openingDate?: string | null }): string {
     return title.openingDate ?? title.issueDate;
 }
+
+const SAO_PAULO_TIME_ZONE = 'America/Sao_Paulo';
+
+/** Formata um instante ISO no fuso de São Paulo, com o estilo de data e, opcionalmente, de hora. */
+export function formatDateTime(
+    iso: string,
+    options: { dateStyle?: 'short' | 'long'; timeStyle?: 'short' } = { dateStyle: 'short' },
+): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+        ...options,
+        timeZone: SAO_PAULO_TIME_ZONE,
+    }).format(new Date(iso));
+}

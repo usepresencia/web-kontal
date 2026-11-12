@@ -5,10 +5,12 @@ import { AmountInput } from '@/lib/_components/amount-input';
 import { ConfirmSubmitButton } from '@/lib/_components/confirm-submit-button';
 import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
 import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
-import { FieldError, PillCombobox, PillInput, PillSelect } from '@/lib/_components/pill-fields';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { PillCombobox } from '@/lib/_components/pill-combobox';
+import { FieldError, PillInput, PillSelect } from '@/lib/_components/pill-fields';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { toLocalIsoDate } from '@/lib/_utils/dates';
 import { INITIAL_FORM_STATE, type FormState } from '@/lib/_utils/form';
+import { toOptions, type Option } from '@/lib/_utils/options';
 import {
     PAYMENT_METHOD_LABELS,
     SERIES_FREQUENCY_LABELS,
@@ -17,7 +19,6 @@ import {
 } from '@/lib/_utils/title-labels';
 import { useActionState, useEffect, useState } from 'react';
 
-type Option = { value: string; label: string };
 type PresetOption = Option & { defaultAccountId: string | null };
 
 type TitleFormProps = {
@@ -37,9 +38,6 @@ type TitleFormProps = {
     /** Chamado depois que o título é criado. */
     onSuccess?: () => void;
 };
-
-const toOptions = (labels: Record<string, string>) =>
-    Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 const PAYMENT_METHODS = toOptions(PAYMENT_METHOD_LABELS);
 

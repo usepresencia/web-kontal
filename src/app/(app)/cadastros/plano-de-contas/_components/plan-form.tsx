@@ -4,7 +4,7 @@ import { ConfirmSubmitButton } from '@/lib/_components/confirm-submit-button';
 import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
 import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
 import { PillInput } from '@/lib/_components/pill-fields';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { INITIAL_FORM_STATE, type FormState } from '@/lib/_utils/form';
 import type { BillingPlan } from '@/lib/api/schemas/billing';
 import { useActionState, useEffect } from 'react';

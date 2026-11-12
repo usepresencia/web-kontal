@@ -1,7 +1,7 @@
 'use client';
 
+import type { ReportDocument } from '@/app/(app)/relatorios/_utils/report-types';
 import { useBusyRun } from '@/lib/_components/busy-provider';
-import type { ReportDocument } from '@/lib/_components/reports/report-types';
 import { Button } from '@/lib/_components/ui/button';
 import { notify } from '@/lib/_utils/notify';
 import { FileDown } from 'lucide-react';
@@ -21,7 +21,7 @@ export function GeneratePdfButton({ report, loadFullReport }: GeneratePdfButtonP
             await run(async () => {
                 const full = loadFullReport ? await loadFullReport() : report;
                 if (!full) throw new Error('Relatório indisponível');
-                const { buildReportPdf } = await import('@/lib/_utils/report-pdf');
+                const { buildReportPdf } = await import('@/app/(app)/relatorios/_utils/report-pdf');
                 buildReportPdf(full).save(`${full.filename}.pdf`);
             }, 'Gerando PDF…');
             notify('success', 'O PDF do relatório foi gerado com sucesso.', 'PDF gerado');

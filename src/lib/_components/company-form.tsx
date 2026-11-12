@@ -6,10 +6,10 @@ import { FormActions } from '@/lib/_components/form-actions';
 import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
 import { FieldError, PillInput } from '@/lib/_components/pill-fields';
 import { Button } from '@/lib/_components/ui/button';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { useCepLookup } from '@/lib/_hooks/use-cep-lookup';
 import { useCnpjLookup } from '@/lib/_hooks/use-cnpj-lookup';
-import { maskCep, maskCnpj } from '@/lib/_utils/document';
+import { maskCep, maskCnpj, maskPhone } from '@/lib/_utils/document';
 import { INITIAL_FORM_STATE, type FormState } from '@/lib/_utils/form';
 import type { Company } from '@/lib/api/schemas/company';
 import { Building2, MapPin, Save } from 'lucide-react';
@@ -73,7 +73,7 @@ function CompanyFormContent({
         cnae: company?.cnae ?? '',
         taxRegime: company?.taxRegime ?? '',
         email: company?.email ?? '',
-        phone: company?.phone ?? '',
+        phone: maskPhone(company?.phone ?? ''),
         'address.zipCode': maskCep(company?.address.zipCode ?? ''),
         'address.street': company?.address.street ?? '',
         'address.number': company?.address.number ?? '',
@@ -145,7 +145,14 @@ function CompanyFormContent({
             {field('CNAE', 'cnae', { required: true })}
             {field('Regime tributário', 'taxRegime', { required: true })}
             {field('E-mail', 'email', { type: 'email', required: true })}
-            {field('Telefone', 'phone', { type: 'tel', required: true })}
+            {field('Telefone', 'phone', {
+                type: 'tel',
+                inputMode: 'tel',
+                placeholder: '(00) 00000-0000',
+                maxLength: 15,
+                required: true,
+                onChange: event => setField('phone', maskPhone(event.target.value)),
+            })}
         </div>
     );
     const addressFields = (

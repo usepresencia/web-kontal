@@ -3,15 +3,6 @@ import { z } from 'zod';
 import { pageSchema } from './page';
 import { journalEntrySchema } from './reports';
 
-export const JOURNAL_REF_TYPES = [
-    'TITLE_CREATION',
-    'TITLE_CANCELLATION',
-    'SETTLEMENT',
-    'SETTLEMENT_REVERSAL',
-    'MANUAL',
-    'MANUAL_REVERSAL',
-] as const;
-
 export const journalDetailSchema = journalEntrySchema.extend({
     referenceId: z.string().nullable().optional(),
     reversedBy: z.unknown().optional(),

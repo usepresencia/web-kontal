@@ -1,13 +1,13 @@
-import { ReportPage } from '@/lib/_components/reports/report-page';
-import type { ReportSection } from '@/lib/_components/reports/report-types';
+import { ReportPage } from '@/app/(app)/relatorios/_components/report-page';
+import type { ReportSection } from '@/app/(app)/relatorios/_utils/report-types';
+import { formatSided } from '@/app/(app)/relatorios/_utils/sided';
 import { parsePeriodParams } from '@/lib/_utils/dates';
 import { formatAmount } from '@/lib/_utils/money';
-import { formatSided } from '@/lib/_utils/sided';
 import { formatDate } from '@/lib/_utils/title-labels';
 import { apiFetch } from '@/lib/api/client';
 import { trialBalanceSchema } from '@/lib/api/schemas/reports';
 import { ReportFilters } from '../_components/report-filters';
-import { periodLabel } from '../_components/report-rows';
+import { periodLabel } from '../_utils/report-rows';
 
 export default async function TrialBalancePage({
     searchParams,
