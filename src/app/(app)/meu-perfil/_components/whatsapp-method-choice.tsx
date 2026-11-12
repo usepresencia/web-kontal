@@ -20,7 +20,7 @@ const OPTIONS = [
         key: 'embedded_signup',
         icon: Smartphone,
         badgeIcon: MessageCircle,
-        title: 'Conectar com a API oficial da Meta',
+        title: 'API WhatsApp Business',
         description:
             'Conecte o número usado para trocar informações contábeis. Você pode manter o WhatsApp Business no celular ou registrar um número dedicado ao Kontal.',
         badge: 'Recomendado',
@@ -34,7 +34,7 @@ const OPTIONS = [
         key: 'coex',
         icon: QrCode,
         badgeIcon: QrCode,
-        title: 'Conectar via QR Code',
+        title: 'API WhatsApp Presencia',
         description:
             'Escaneie um QR Code para conectar seu WhatsApp Business, sem precisar de aprovação da Meta. Configuração mais rápida, mas não é a API oficial.',
         badge: 'Via aplicativo',
@@ -53,12 +53,14 @@ export function WhatsAppMethodChoice({
     onConnect,
     onBack,
     identifying = false,
+    connectDisabled = false,
 }: {
     selected: WhatsAppMethod | null;
     onSelect: (method: WhatsAppMethod) => void;
     onConnect: () => void;
     onBack: () => void;
     identifying?: boolean;
+    connectDisabled?: boolean;
 }) {
     return (
         <div className="space-y-6">
@@ -171,7 +173,7 @@ export function WhatsAppMethodChoice({
                     type="button"
                     variant="save"
                     size="action"
-                    disabled={!selected || identifying}
+                    disabled={!selected || identifying || connectDisabled}
                     onClick={onConnect}
                 >
                     {identifying ? 'Identificando…' : 'Conectar'}
