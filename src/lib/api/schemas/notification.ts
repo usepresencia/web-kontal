@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { pageSchema } from './page';
-export const notificationSchema = z.object({
+const notificationSchema = z.object({
     id: z.uuid(),
     title: z.string(),
     description: z.string(),
@@ -13,3 +13,15 @@ export const notificationPageSchema = pageSchema(notificationSchema).extend({
 });
 export type UserNotification = z.infer<typeof notificationSchema>;
 export type NotificationPage = z.infer<typeof notificationPageSchema>;
+
+const notificationPreferenceSchema = z.strictObject({
+    type: z.enum(['INFO', 'INVITATION_RECEIVED', 'INVITATION_ACCEPTED']),
+    inApp: z.boolean(),
+    email: z.boolean(),
+    whatsapp: z.boolean(),
+});
+export const notificationPreferencesSchema = z
+    .array(notificationPreferenceSchema)
+    .length(3)
+    .refine(rows => new Set(rows.map(row => row.type)).size === 3);
+export type NotificationPreference = z.infer<typeof notificationPreferenceSchema>;

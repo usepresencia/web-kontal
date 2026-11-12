@@ -11,6 +11,7 @@ import {
     DialogTitle,
     MODAL_CLASS,
 } from '@/lib/_components/ui/dialog';
+import { formatDateTime } from '@/lib/_utils/dates';
 import type { UserNotification } from '@/lib/api/schemas/notification';
 import { Bell, CalendarDays } from 'lucide-react';
 
@@ -59,11 +60,10 @@ export function NotificationDetailsDialog({
                         <p className="text-muted-foreground flex items-center gap-2 text-xs">
                             <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
                             <time dateTime={notification.createdAt}>
-                                {new Intl.DateTimeFormat('pt-BR', {
+                                {formatDateTime(notification.createdAt, {
                                     dateStyle: 'long',
                                     timeStyle: 'short',
-                                    timeZone: 'America/Sao_Paulo',
-                                }).format(new Date(notification.createdAt))}
+                                })}
                             </time>
                         </p>
                     </div>
