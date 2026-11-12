@@ -18,6 +18,7 @@ const form = () => {
     data.set('email', 'ana@example.com');
     data.set('name', 'Ana');
     data.set('role', 'ACCOUNTANT');
+    data.append('deliveryChannels', 'EMAIL');
     return data;
 };
 beforeEach(() => vi.clearAllMocks());
@@ -32,7 +33,7 @@ describe('ações de convite', () => {
         vi.mocked(apiFetch).mockResolvedValueOnce({ id, deliveryStatus: 'FAILED' });
         const result = await inviteUserAction({ ok: false }, form());
         expect(result.ok).toBe(false);
-        expect(result.title).toBe('Convite criado, e-mail não enviado');
+        expect(result.title).toBe('Convite criado, envio não concluído');
     });
     it('mostra erro de configuração Mailtrap como mensagem de formulário', async () => {
         vi.mocked(apiFetch).mockRejectedValueOnce(
@@ -59,4 +60,55 @@ describe('ações de convite', () => {
         expect((await resendInvitationAction('../outro')).ok).toBe(false);
         expect(apiFetch).not.toHaveBeenCalled();
     });
+});
+
+it('exige ao menos um método de envio', async () => {
+    const data = form();
+    data.delete('deliveryChannels');
+    const result = await inviteUserAction({ ok: false }, data);
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).toContain('Escolha ao menos um método de envio.');
+    expect(apiFetch).not.toHaveBeenCalled();
+});
+
+it('informa envio pendente e encaminha os canais escolhidos', async () => {
+    const data = form();
+    data.delete('deliveryChannels');
+    data.append('deliveryChannels', 'WHATSAPP');
+    data.append('deliveryChannels', 'EMAIL');
+    data.set('phone', '(11) 98765-4321');
+    vi.mocked(apiFetch).mockResolvedValueOnce({ id, deliveryStatus: 'PENDING' });
+    const result = await inviteUserAction({ ok: false }, data);
+    expect(result).toMatchObject({ ok: true });
+    expect(result.message).toContain('aguarda');
+    expect(apiFetch).toHaveBeenCalledWith('/company/invitations', expect.anything(), {
+        method: 'POST',
+        body: {
+            email: 'ana@example.com',
+            name: 'Ana',
+            role: 'ACCOUNTANT',
+            deliveryChannels: ['WHATSAPP', 'EMAIL'],
+            phone: '(11) 98765-4321',
+        },
+    });
+});
+
+it('exige um WhatsApp válido do convidado quando o WhatsApp é escolhido', async () => {
+    const data = form();
+    data.append('deliveryChannels', 'WHATSAPP');
+    data.set('phone', '(11) 9');
+    const result = await inviteUserAction({ ok: false }, data);
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).toContain('Informe um WhatsApp válido');
+    expect(apiFetch).not.toHaveBeenCalled();
+});
+
+it('não envia o telefone quando o convite sai somente por e-mail', async () => {
+    const data = form();
+    data.set('phone', '(11) 98765-4321');
+    vi.mocked(apiFetch).mockResolvedValueOnce({ id, deliveryStatus: 'PENDING' });
+    await inviteUserAction({ ok: false }, data);
+    const body = vi.mocked(apiFetch).mock.calls[0][2]?.body as Record<string, unknown>;
+    expect(body.deliveryChannels).toEqual(['EMAIL']);
+    expect(body.phone).toBeUndefined();
 });
