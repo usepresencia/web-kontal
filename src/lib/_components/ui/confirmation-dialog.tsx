@@ -48,8 +48,6 @@ export function ConfirmationDialog({
             await Promise.resolve(onConfirm());
             onOpenChange(false);
         } catch {
-            // onConfirm é responsável por mostrar o feedback de erro via toast
-            // dialog permanece aberto para o usuário tentar novamente
         } finally {
             setIsLoading(false);
         }

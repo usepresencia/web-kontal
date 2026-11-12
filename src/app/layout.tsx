@@ -1,5 +1,5 @@
+import { FlashToast } from '@/app/_components/flash-toast';
 import { BusyProvider } from '@/lib/_components/busy-provider';
-import { FlashToast } from '@/lib/_components/flash-toast';
 import { ToastProvider } from '@/lib/_components/ui/toast-provider';
 import { rootMetadata } from '@/lib/config/metadata';
 import { styleNonceScript } from '@/lib/security/csp';
@@ -26,7 +26,7 @@ export default async function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    // Ler os cabeçalhos torna toda página dinâmica, o que permite ao Next aplicar o nonce da CSP.
+    // Lê os cabeçalhos para renderizar dinamicamente e aplicar o nonce da CSP.
     const nonce = (await headers()).get('x-nonce') ?? '';
 
     return (

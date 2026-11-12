@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 @import 'react-day-picker/style.css';
 
 /*
@@ -24,6 +25,7 @@
     --ink-raised: color-mix(in oklab, var(--ink) 88%, white);
     --ink-muted: color-mix(in oklab, var(--ink) 62%, var(--surface));
     --line: color-mix(in oklab, var(--surface) 78%, var(--ink));
+    --negative-strong: color-mix(in oklab, var(--negative) 70%, var(--ink));
     --shadow-card: 0 1px 3px color-mix(in oklab, var(--ink) 8%, transparent);
 
     /* Raios */
@@ -64,8 +66,8 @@
     --color-positive-foreground: var(--ink);
     --color-negative: var(--negative);
     --color-negative-foreground: var(--ink);
-    --color-destructive: var(--negative);
-    --color-destructive-foreground: var(--ink);
+    --color-destructive: var(--negative-strong);
+    --color-destructive-foreground: var(--surface-raised);
     --color-warning: var(--accent-soft);
     --color-warning-foreground: var(--ink);
     --color-overlay: color-mix(in oklab, var(--ink) 60%, transparent);

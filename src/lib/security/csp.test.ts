@@ -51,10 +51,10 @@ describe('buildCsp', () => {
         expect(d['default-src']).toBe("default-src 'self'");
     });
 
-    it('libera conexões externas apenas para Cloudinary e BrasilAPI', () => {
+    it('libera conexões externas apenas para a BrasilAPI e o SDK da Meta', () => {
         const d = directives(buildCsp({ nonce: 'abc', isDev: false }));
         expect(d['connect-src']).toBe(
-            "connect-src 'self' https://api.cloudinary.com https://brasilapi.com.br",
+            "connect-src 'self' https://brasilapi.com.br https://www.facebook.com https://connect.facebook.net https://graph.facebook.com",
         );
     });
 

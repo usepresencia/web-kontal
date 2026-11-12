@@ -6,7 +6,7 @@ import { cn } from '@/lib/_utils/cn';
 import { Check, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
-export type DropdownOption = { value: string; label: string };
+type DropdownOption = { value: string; label: string };
 
 type DropdownSelectProps = {
     options: DropdownOption[];

@@ -13,7 +13,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
     const tenants = await apiFetch('/auth/tenants', tenantsSchema, { tenant: false });
     const company = tenants.find(tenant => tenant.companyId === tenantId && tenant.isActive);
-    // Empresa do cookie não é mais acessível ao usuário: volta ao seletor.
     if (!company) redirect('/empresa');
 
     return (
