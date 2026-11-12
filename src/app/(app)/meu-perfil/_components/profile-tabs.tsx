@@ -3,6 +3,7 @@ import { cn } from '@/lib/_utils/cn';
 import { Bell, Building2, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
+import { PROFILE_TAB_LIST_CLASS, PROFILE_TAB_TRIGGER_CLASS } from '../_utils/profile-tab-styles';
 import { WhatsAppIcon } from './whatsapp-icon';
 
 export function ProfileTabs({ section }: { section: string }) {
@@ -18,11 +19,7 @@ export function ProfileTabs({ section }: { section: string }) {
         }
     }, [section]);
     return (
-        <nav
-            ref={navRef}
-            aria-label="Configurações do perfil"
-            className="bg-card scrollbar-hidden relative inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1.5 shadow-sm"
-        >
+        <nav ref={navRef} aria-label="Configurações do perfil" className={PROFILE_TAB_LIST_CLASS}>
             {[
                 {
                     href: '/meu-perfil',
@@ -60,7 +57,7 @@ export function ProfileTabs({ section }: { section: string }) {
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                        'focus-visible:ring-ring flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none sm:px-5 sm:text-sm',
+                        PROFILE_TAB_TRIGGER_CLASS,
                         active
                             ? 'bg-primary text-card'
                             : 'text-muted-foreground hover:text-foreground',
