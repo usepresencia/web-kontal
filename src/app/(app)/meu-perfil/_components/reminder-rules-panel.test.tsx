@@ -6,7 +6,7 @@ import {
 } from '@/actions/reminders';
 import type { ReminderRule } from '@/lib/api/schemas/reminder';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReminderRulesPanel } from './reminder-rules-panel';
 
 vi.mock('@/actions/reminders', () => ({
@@ -62,28 +62,30 @@ it('mostra as regras como frases, sem número negativo', () => {
     render(<ReminderRulesPanel rules={RULES} />);
     expect(header(payable(), '3 dias antes do vencimento')).toBeDefined();
     expect(header(payable(), 'No dia do vencimento')).toBeDefined();
-    openSection(receivable());
     expect(
         within(receivable()).getAllByText(/antes do vencimento|após o vencimento/).length,
     ).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/-\d+ dias?/);
 });
 
-it('começa com Contas a pagar aberto e Contas a receber recolhido', () => {
-    render(<ReminderRulesPanel rules={RULES} />);
+it('começa com os dois cards abertos, lado a lado em duas colunas', () => {
+    const { container } = render(<ReminderRulesPanel rules={RULES} />);
     expect(sectionHeader(payable()).getAttribute('aria-expanded')).toBe('true');
-    expect(sectionHeader(receivable()).getAttribute('aria-expanded')).toBe('false');
-    expect(within(receivable()).queryByText('7 dias antes do vencimento')).toBeNull();
+    expect(sectionHeader(receivable()).getAttribute('aria-expanded')).toBe('true');
+    expect(container.firstElementChild?.className).toContain('md:grid-cols-2');
 });
 
-it('abrir um card fecha o outro, e clicar de novo recolhe', () => {
+it('cada card expande e recolhe sem afetar o outro', () => {
     render(<ReminderRulesPanel rules={RULES} />);
     openSection(receivable());
+    expect(sectionHeader(receivable()).getAttribute('aria-expanded')).toBe('false');
+    expect(sectionHeader(payable()).getAttribute('aria-expanded')).toBe('true');
+    expect(within(receivable()).queryByText('7 dias antes do vencimento')).toBeNull();
+    openSection(receivable());
+    expect(sectionHeader(receivable()).getAttribute('aria-expanded')).toBe('true');
+    openSection(payable());
     expect(sectionHeader(payable()).getAttribute('aria-expanded')).toBe('false');
     expect(sectionHeader(receivable()).getAttribute('aria-expanded')).toBe('true');
-    expect(within(payable()).queryByText('No dia do vencimento')).toBeNull();
-    openSection(receivable());
-    expect(sectionHeader(receivable()).getAttribute('aria-expanded')).toBe('false');
 });
 
 it('diz quem recebe cada tipo e quantas regras tem', () => {
@@ -107,7 +109,6 @@ it('abre só a primeira de cada coluna e mantém uma expandida por vez', () => {
 
 it('pagina as regras de três em três e abre a primeira da nova página', () => {
     render(<ReminderRulesPanel rules={RULES} />);
-    openSection(receivable());
     expect(within(receivable()).queryByText('7 dias após o vencimento')).toBeNull();
     fireEvent.click(within(receivable()).getByRole('button', { name: 'Página 2' }));
     expect(within(receivable()).getByText('7 dias após o vencimento')).toBeDefined();
@@ -186,7 +187,6 @@ it('desabilita o adicionar ao chegar em cinco regras do tipo', () => {
             }) as HTMLButtonElement
         ).disabled,
     ).toBe(false);
-    openSection(receivable());
     expect(
         (
             within(receivable()).getByRole('button', {
@@ -227,4 +227,87 @@ it('voltar para o template padrão limpa a escolha', async () => {
     await waitFor(() =>
         expect(saveReminderRuleAction).toHaveBeenCalledWith({ id: id(1), templateId: null }),
     );
+});
+
+it('o seletor de template pesquisa em tempo real', async () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    const trigger = await within(payable()).findByRole('button', { name: 'Template da mensagem' });
+    await waitFor(() => expect(loadReminderTemplatesAction).toHaveBeenCalled());
+    fireEvent.click(trigger);
+    fireEvent.change(await screen.findByPlaceholderText('Buscar template…'), {
+        target: { value: 'curto' },
+    });
+    const names = screen.getAllByRole('option').map(option => option.textContent);
+    expect(names).toEqual(['Template padrão', 'vencimento_curto']);
+    fireEvent.change(screen.getByPlaceholderText('Buscar template…'), { target: { value: 'zzz' } });
+    expect(screen.getByText(/Nenhum resultado/)).toBeDefined();
+});
+
+describe('modo de simulação do WhatsApp', () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('lista os templates do WhatsApp de desenvolvimento, sem chamar a API', async () => {
+        vi.stubEnv('NODE_ENV', 'development');
+        render(<ReminderRulesPanel rules={RULES} />);
+        fireEvent.click(
+            await within(payable()).findByRole('button', { name: 'Template da mensagem' }),
+        );
+        await waitFor(
+            () => {
+                const names = screen.getAllByRole('option').map(option => option.textContent);
+                expect(names).toContain('lembrete_vencimento');
+                expect(names).toContain('aviso_atraso');
+                expect(names).not.toContain('solicitar_informacao');
+            },
+            { timeout: 4000 },
+        );
+        expect(loadReminderTemplatesAction).not.toHaveBeenCalled();
+    });
+
+    it('escolher um template da simulação não grava na API', async () => {
+        vi.stubEnv('NODE_ENV', 'development');
+        render(<ReminderRulesPanel rules={RULES} />);
+        fireEvent.click(
+            await within(payable()).findByRole('button', { name: 'Template da mensagem' }),
+        );
+        fireEvent.click(
+            await screen.findByRole('option', { name: 'lembrete_vencimento' }, { timeout: 4000 }),
+        );
+        expect(await within(payable()).findByText(/O título \{\{2\}\}/)).toBeDefined();
+        expect(saveReminderRuleAction).not.toHaveBeenCalledWith(
+            expect.objectContaining({ templateId: expect.any(String) }),
+        );
+    });
+});
+
+describe('layout do cabeçalho e da regra', () => {
+    it('a contagem fica junto do título, à esquerda', () => {
+        render(<ReminderRulesPanel rules={RULES} />);
+        const title = within(payable()).getByText('Contas a pagar');
+        const count = within(payable()).getByText('2 regras');
+        expect(count.parentElement).toBe(title.parentElement);
+    });
+
+    it('Adicionar regra fica no topo à direita, ao lado do chevron', () => {
+        render(<ReminderRulesPanel rules={RULES} />);
+        const add = within(payable()).getByRole('button', { name: 'Adicionar regra' });
+        const chevron = within(payable()).getByRole('button', { name: 'Recolher' });
+        expect(add.parentElement).toBe(chevron.parentElement);
+        expect(sectionHeader(payable()).contains(add)).toBe(false);
+    });
+
+    it('o chevron também expande e recolhe o card, e o adicionar some quando recolhido', () => {
+        render(<ReminderRulesPanel rules={RULES} />);
+        fireEvent.click(within(payable()).getByRole('button', { name: 'Recolher' }));
+        expect(sectionHeader(payable()).getAttribute('aria-expanded')).toBe('false');
+        expect(within(payable()).queryByRole('button', { name: 'Adicionar regra' })).toBeNull();
+        fireEvent.click(within(payable()).getByRole('button', { name: 'Expandir' }));
+        expect(sectionHeader(payable()).getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('Remover regra fica alinhado à direita', () => {
+        render(<ReminderRulesPanel rules={RULES} />);
+        const remove = within(payable()).getByRole('button', { name: 'Remover regra' });
+        expect(remove.parentElement?.className).toContain('justify-end');
+    });
 });

@@ -74,7 +74,7 @@ export function DropdownSelect({
                     </button>
                 </PopoverTrigger>
                 <PopoverContent
-                    className="max-h-60 min-w-(--radix-popover-trigger-width) space-y-0.5 overflow-y-auto p-1.5"
+                    className="max-h-60 min-w-(--radix-popover-trigger-width) space-y-0.5 overflow-y-auto border-0 p-1.5 shadow-sm"
                     role="listbox"
                 >
                     {options.map(option => (

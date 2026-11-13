@@ -9,6 +9,7 @@ import type { ReminderKind, ReminderRule } from '@/lib/api/schemas/reminder';
 import { ChevronDown, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
+import { isWhatsAppDevMode } from '../_utils/whatsapp-preview';
 import { ReminderRuleCard, type RuleChange } from './reminder-rule-card';
 
 const PAGE_SIZE = 3;
@@ -19,16 +20,13 @@ function RuleColumn({
     title,
     recipient,
     rules,
-    open,
-    onToggle,
 }: {
     kind: ReminderKind;
     title: string;
     recipient: string;
     rules: ReminderRule[];
-    open: boolean;
-    onToggle: () => void;
 }) {
+    const [open, setOpen] = useState(true);
     const router = useRouter();
     const [pending, startTransition] = useTransition();
     const [expanded, setExpanded] = useState<string | null>(rules[0]?.id ?? null);
@@ -69,30 +67,19 @@ function RuleColumn({
                     type="button"
                     aria-expanded={open}
                     aria-controls={`reminder-section-${kind}`}
-                    onClick={onToggle}
-                    className="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left focus-visible:ring-2 focus-visible:outline-none"
+                    onClick={() => setOpen(current => !current)}
+                    className="focus-visible:ring-ring min-w-0 flex-1 rounded-xl text-left focus-visible:ring-2 focus-visible:outline-none"
                 >
-                    <span className="min-w-0 flex-1">
-                        <span className="font-display block text-base font-semibold">{title}</span>
-                        <span className="text-muted-foreground mt-0.5 block text-xs">
-                            {recipient}
+                    <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-display text-base font-semibold">{title}</span>
+                        <span className="bg-background text-muted-foreground shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
+                            {rules.length} {rules.length === 1 ? 'regra' : 'regras'}
                         </span>
                     </span>
-                    <span className="bg-background text-muted-foreground shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
-                        {rules.length} {rules.length === 1 ? 'regra' : 'regras'}
-                    </span>
-                    <ChevronDown
-                        className={cn(
-                            'text-muted-foreground size-4 shrink-0 transition-transform',
-                            open && 'rotate-180',
-                        )}
-                        aria-hidden="true"
-                    />
+                    <span className="text-muted-foreground mt-0.5 block text-xs">{recipient}</span>
                 </button>
-            </div>
-            {open && (
-                <div id={`reminder-section-${kind}`} className="space-y-4">
-                    <div className="flex justify-end">
+                <div className="flex shrink-0 items-center gap-2">
+                    {open && (
                         <Button
                             type="button"
                             variant="cancel"
@@ -108,7 +95,27 @@ function RuleColumn({
                             <Plus className="size-4" />
                             Adicionar regra
                         </Button>
-                    </div>
+                    )}
+                    <button
+                        type="button"
+                        aria-label={open ? 'Recolher' : 'Expandir'}
+                        aria-expanded={open}
+                        aria-controls={`reminder-section-${kind}`}
+                        onClick={() => setOpen(current => !current)}
+                        className="focus-visible:ring-ring flex size-8 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        <ChevronDown
+                            className={cn(
+                                'text-muted-foreground size-4 transition-transform',
+                                open && 'rotate-180',
+                            )}
+                            aria-hidden="true"
+                        />
+                    </button>
+                </div>
+            </div>
+            {open && (
+                <div id={`reminder-section-${kind}`} className="space-y-4">
                     <div className="space-y-2">
                         {rules.slice(first, first + PAGE_SIZE).map((rule, offset) => (
                             <ReminderRuleCard
@@ -120,9 +127,15 @@ function RuleColumn({
                                 onToggle={() =>
                                     setExpanded(open => (open === rule.id ? null : rule.id))
                                 }
-                                onChange={(change: RuleChange) =>
-                                    run(() => saveReminderRuleAction({ id: rule.id, ...change }))
-                                }
+                                onChange={(change: RuleChange) => {
+                                    // Os templates da simulação não existem na API: a escolha fica só na tela.
+                                    if (
+                                        isWhatsAppDevMode() &&
+                                        Object.keys(change).join() === 'templateId'
+                                    )
+                                        return;
+                                    run(() => saveReminderRuleAction({ id: rule.id, ...change }));
+                                }}
                                 onRemove={() => {
                                     setExpanded(null);
                                     run(() => deleteReminderRuleAction(rule.id));
@@ -147,28 +160,21 @@ function RuleColumn({
     );
 }
 
-/** Regras de lembrete de vencimento da empresa, um card expansível por tipo de conta. */
+/** Regras de lembrete de vencimento da empresa, um card expansível por tipo de conta, em duas colunas. */
 export function ReminderRulesPanel({ rules }: { rules: ReminderRule[] }) {
-    const [open, setOpen] = useState<ReminderKind | null>('PAYABLE');
-    const toggle = (kind: ReminderKind) => () =>
-        setOpen(current => (current === kind ? null : kind));
     return (
-        <div className="space-y-4">
+        <div className="grid items-start gap-4 md:grid-cols-2">
             <RuleColumn
                 kind="PAYABLE"
                 title="Contas a pagar"
                 recipient="Quem recebe: você, dono da empresa"
                 rules={rules.filter(rule => rule.kind === 'PAYABLE')}
-                open={open === 'PAYABLE'}
-                onToggle={toggle('PAYABLE')}
             />
             <RuleColumn
                 kind="RECEIVABLE"
                 title="Contas a receber"
                 recipient="Quem recebe: o cliente, dono do título"
                 rules={rules.filter(rule => rule.kind === 'RECEIVABLE')}
-                open={open === 'RECEIVABLE'}
-                onToggle={toggle('RECEIVABLE')}
             />
         </div>
     );

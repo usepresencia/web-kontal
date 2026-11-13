@@ -3,11 +3,14 @@
 import { loadReminderTemplatesAction } from '@/actions/reminders';
 import { DropdownSelect } from '@/lib/_components/dropdown-select';
 import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
+import { PillCombobox } from '@/lib/_components/pill-combobox';
 import { cn } from '@/lib/_utils/cn';
 import type { ReminderRule, ReminderTemplate, ReminderTiming } from '@/lib/api/schemas/reminder';
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { loadDevReminderTemplates } from '../_utils/reminder-dev-templates';
 import { ruleLabel, ruleSummary } from '../_utils/reminder-labels';
+import { isWhatsAppDevMode } from '../_utils/whatsapp-preview';
 
 const TIMING_OPTIONS: { value: ReminderTiming; label: string }[] = [
     { value: 'BEFORE', label: 'antes do vencimento' },
@@ -45,7 +48,10 @@ export function ReminderRuleCard({
     useEffect(() => {
         if (!expanded) return;
         let active = true;
-        loadReminderTemplatesAction(rule.timing)
+        (isWhatsAppDevMode()
+            ? loadDevReminderTemplates()
+            : loadReminderTemplatesAction(rule.timing)
+        )
             .then(list => active && setTemplates(list))
             .catch(() => active && setTemplates([]));
         return () => {
@@ -146,23 +152,19 @@ export function ReminderRuleCard({
                         />
                     </div>
                     <div className="space-y-1">
-                        <label
-                            htmlFor={`${panelId}-template`}
-                            className="text-muted-foreground block pl-1 text-xs font-medium"
-                        >
-                            Template da mensagem
-                        </label>
-                        <DropdownSelect
-                            id={`${panelId}-template`}
+                        <PillCombobox
+                            label="Template da mensagem"
+                            name={`${panelId}-template`}
                             value={templateId ?? ''}
                             disabled={busy}
-                            options={[
-                                { value: '', label: 'Template padrão' },
-                                ...templates.map(template => ({
-                                    value: template.id,
-                                    label: template.name,
-                                })),
-                            ]}
+                            allowEmpty
+                            emptyLabel="Template padrão"
+                            placeholder="Template padrão"
+                            searchPlaceholder="Buscar template…"
+                            options={templates.map(template => ({
+                                value: template.id,
+                                label: template.name,
+                            }))}
                             onChange={value => {
                                 const next = value || null;
                                 setTemplateId(next);
@@ -176,14 +178,16 @@ export function ReminderRuleCard({
                             </p>
                         )}
                     </div>
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={onRemove}
-                        className="text-destructive focus-visible:ring-ring rounded text-xs font-semibold focus-visible:ring-2 focus-visible:outline-none"
-                    >
-                        Remover regra
-                    </button>
+                    <div className="flex justify-end">
+                        <button
+                            type="button"
+                            disabled={busy}
+                            onClick={onRemove}
+                            className="text-destructive focus-visible:ring-ring rounded text-xs font-semibold focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                            Remover regra
+                        </button>
+                    </div>
                 </div>
             )}
         </div>
