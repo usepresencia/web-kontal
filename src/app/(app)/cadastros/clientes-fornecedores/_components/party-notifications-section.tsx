@@ -6,8 +6,10 @@ import {
     savePartyConsentAction,
 } from '@/actions/party-consent';
 import { Button } from '@/lib/_components/ui/button';
+import { cn } from '@/lib/_utils/cn';
 import { notify } from '@/lib/_utils/notify';
 import type { PartyConsent } from '@/lib/api/schemas/party-consent';
+import { Check } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { emailConsentLabel, whatsappConsentLabel } from '../_utils/consent-labels';
 
@@ -89,31 +91,38 @@ export function PartyNotificationsSection({ partyId }: { partyId: string }) {
                     key={channel.id}
                     className="bg-background flex items-center gap-3 rounded-2xl px-4 py-3"
                 >
-                    <input
-                        id={`consent-${channel.id}`}
-                        type="checkbox"
-                        checked={channel.on}
-                        disabled={busy}
+                    <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={channel.on}
                         aria-label={channel.label}
-                        onChange={event =>
+                        disabled={busy}
+                        onClick={() =>
                             void save(
-                                channel.id === 'email' ? event.target.checked : emailOn,
-                                channel.id === 'whatsapp' ? event.target.checked : whatsappOn,
+                                channel.id === 'email' ? !channel.on : emailOn,
+                                channel.id === 'whatsapp' ? !channel.on : whatsappOn,
                             )
                         }
-                        className="accent-primary focus-visible:ring-ring size-4 rounded focus-visible:ring-2"
-                    />
-                    <div className="min-w-0 flex-1">
-                        <label
-                            htmlFor={`consent-${channel.id}`}
-                            className="block text-sm font-semibold"
+                        className="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-2 disabled:opacity-60"
+                    >
+                        <span
+                            className={cn(
+                                'flex size-4 shrink-0 items-center justify-center rounded border',
+                                channel.on
+                                    ? 'bg-primary border-primary text-primary-foreground'
+                                    : 'border-input bg-card',
+                            )}
+                            aria-hidden="true"
                         >
-                            {channel.label}
-                        </label>
-                        <span className="text-muted-foreground block truncate text-xs">
-                            {channel.text}
+                            {channel.on && <Check className="size-3" />}
                         </span>
-                    </div>
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold">{channel.label}</span>
+                            <span className="text-muted-foreground block truncate text-xs">
+                                {channel.text}
+                            </span>
+                        </span>
+                    </button>
                     {channel.id === 'whatsapp' &&
                         WAITING_FOR_REQUEST.has(consent.whatsapp.status) && (
                             <Button

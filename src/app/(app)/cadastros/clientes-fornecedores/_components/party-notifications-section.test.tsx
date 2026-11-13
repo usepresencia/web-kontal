@@ -39,8 +39,8 @@ const whatsapp = () => screen.findByRole('checkbox', { name: 'WhatsApp' });
 
 it('mostra e-mail ativo por padrão e WhatsApp sem consentimento', async () => {
     render(<PartyNotificationsSection partyId={ID} />);
-    expect(((await email()) as HTMLInputElement).checked).toBe(true);
-    expect(((await whatsapp()) as HTMLInputElement).checked).toBe(false);
+    expect((await email()).getAttribute('aria-checked')).toBe('true');
+    expect((await whatsapp()).getAttribute('aria-checked')).toBe('false');
     expect(screen.getByText('Ativo')).toBeDefined();
     expect(screen.getByText('Sem consentimento')).toBeDefined();
 });
@@ -145,4 +145,19 @@ it('oferece reenviar o pedido enquanto não houve aceite e esconde depois', asyn
     render(<PartyNotificationsSection partyId={ID} />);
     await whatsapp();
     expect(screen.queryByRole('button', { name: 'Reenviar pedido' })).toBeNull();
+});
+
+it('usa o checkbox desenhado do projeto, e não o campo nativo', async () => {
+    const { container } = render(<PartyNotificationsSection partyId={ID} />);
+    await email();
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(container.querySelectorAll('[role="checkbox"]')).toHaveLength(2);
+});
+
+it('o toque no texto da linha alterna o canal', async () => {
+    render(<PartyNotificationsSection partyId={ID} />);
+    fireEvent.click(await screen.findByText('Sem consentimento'));
+    await waitFor(() =>
+        expect(savePartyConsentAction).toHaveBeenCalledWith(ID, { email: true, whatsapp: true }),
+    );
 });

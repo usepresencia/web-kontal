@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/_utils/cn';
+
 import { createPartyAction } from '@/actions/parties';
 import { Button } from '@/lib/_components/ui/button';
 import {
@@ -60,7 +62,7 @@ export function NewPartyDropdown({ presets }: { presets: { value: string; label:
             </DropdownMenu>
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className={MODAL_CLASS}>
+                <DialogContent className={cn(MODAL_CLASS, 'scrollbar-hidden')}>
                     <DialogHeader className="space-y-0.5">
                         <DialogTitle className="font-display text-xl font-bold tracking-tight">
                             {kind
