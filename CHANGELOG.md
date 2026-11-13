@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.16](https://github.com/usepresencia/web-kontal/compare/v0.1.15...v0.1.16) (2026-11-13)
+
+### Features
+
+- **convites:** convida por vários canais com WhatsApp do convidado ([a786eb7](https://github.com/usepresencia/web-kontal/commit/a786eb7b28af9948af36ae781b6d1c0a5d6bff2b))
+- **notificacoes:** preferências por canal e painel de notificações ([5978561](https://github.com/usepresencia/web-kontal/commit/59785619502272822d8cbbdaa98a60d288b35a54))
+- **perfil:** máscara de telefone e abas do perfil ([8bea61a](https://github.com/usepresencia/web-kontal/commit/8bea61a68a01a477b9c42391d28ef8eb73d17186))
+- **ui:** alinha tokens, toast, diálogos e campos ao padrão visual ([2878be2](https://github.com/usepresencia/web-kontal/commit/2878be2d31f23bb469a9c823207ce6b82dadf804))
+- **whatsapp:** conecta WhatsApp por Meta ou QR Code no perfil ([91d2e31](https://github.com/usepresencia/web-kontal/commit/91d2e313ea5a7dccfac97450b8ed05d0c2a781c0))
+- **whatsapp:** gerencia templates com mapeamento de variáveis ([58c5d80](https://github.com/usepresencia/web-kontal/commit/58c5d80f1977c5101743f5d551259ad5f3754255))
+- **whatsapp:** solicita informação por conversa e envio de template ([429dbc6](https://github.com/usepresencia/web-kontal/commit/429dbc6ab50d73ef6feccdeff24c1dbc301185bd))
+
 ### [0.1.15](https://github.com/usepresencia/web-kontal/compare/v0.1.14...v0.1.15) (2026-11-08)
 
 ### Features
