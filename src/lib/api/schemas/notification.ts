@@ -15,6 +15,7 @@ const notificationSchema = z.object({
     title: z.string(),
     description: z.string(),
     type: z.enum(NOTIFICATION_TYPES),
+    titleId: z.uuid().nullable(),
     createdAt: z.iso.datetime(),
     readAt: z.iso.datetime().nullable(),
 });

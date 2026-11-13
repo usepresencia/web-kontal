@@ -207,11 +207,16 @@ export function NotificationPanel({
                                     >
                                         <button
                                             type="button"
-                                            aria-haspopup="dialog"
+                                            aria-haspopup={item.titleId ? undefined : 'dialog'}
                                             className="focus-visible:ring-ring hover:bg-primary/5 flex w-full items-start gap-3 px-4 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset sm:px-5"
                                             onClick={() => {
                                                 if (pending) return;
-                                                if (onSelect) onSelect(item);
+                                                if (item.titleId) {
+                                                    router.push(
+                                                        `/operacoes/titulos/${item.titleId}`,
+                                                    );
+                                                    onNavigate?.();
+                                                } else if (onSelect) onSelect(item);
                                                 else setSelected(item);
                                                 if (!item.readAt)
                                                     startTransition(async () => {
