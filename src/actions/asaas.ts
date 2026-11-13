@@ -5,14 +5,17 @@ import {
     asaasIntegrationResponseSchema,
     asaasIntegrationSchema,
     asaasMethodSchema,
+    chargeOptionsSchema,
     chargeResponseSchema,
     chargeSchema,
+    NO_CHARGE_OPTIONS,
     pendingOptionsSchema,
     pendingResolveResultSchema,
     pendingSettlementsSchema,
     presetReadinessSchema,
     type AsaasIntegration,
     type Charge,
+    type ChargeOptions,
     type PendingOptions,
 } from '@/lib/api/schemas/asaas';
 import { accountPageSchema } from '@/lib/api/schemas/billing';
@@ -113,6 +116,14 @@ export async function loadPendingSettlementsAction() {
 export async function loadAsaasIntegrationAction(): Promise<AsaasIntegration | null> {
     return (await apiFetch('/company/integrations/asaas', asaasIntegrationResponseSchema))
         .integration;
+}
+
+export async function loadChargeOptionsAction(): Promise<ChargeOptions> {
+    try {
+        return await apiFetch('/company/charge-options', chargeOptionsSchema);
+    } catch {
+        return NO_CHARGE_OPTIONS;
+    }
 }
 
 export async function loadChargeAction(titleId: string): Promise<Charge | null> {

@@ -65,6 +65,7 @@ export function NewTitleDialog({ type, opening = false }: NewTitleDialogProps) {
                             destinationAccounts={loaded.destinationAccounts}
                             financialAccounts={loaded.financialAccounts}
                             opening={opening}
+                            chargeOptions={loaded.charge}
                             onSuccess={() => setOpen(false)}
                         />
                     )}

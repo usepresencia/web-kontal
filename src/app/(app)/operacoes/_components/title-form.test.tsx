@@ -1,4 +1,5 @@
 import { BusyProvider } from '@/lib/_components/busy-provider';
+import type { ChargeOptions } from '@/lib/api/schemas/asaas';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { TitleForm } from './title-form';
@@ -102,6 +103,68 @@ const renderOpening = (type: 'INCOME' | 'EXPENSE') =>
             />
         </BusyProvider>,
     );
+
+const withCharge = (
+    type: 'INCOME' | 'EXPENSE',
+    props: Partial<React.ComponentProps<typeof TitleForm>> = {},
+    options: ChargeOptions = { enabled: true, methods: ['PIX', 'BOLETO'], chargeByDefault: true },
+) =>
+    renderToStaticMarkup(
+        <BusyProvider>
+            <TitleForm
+                action={vi.fn()}
+                type={type}
+                parties={[{ value: 'pt1', label: 'Cliente', defaultPresetId: 'p1' }]}
+                presets={[{ value: 'p1', label: 'Padrão', defaultAccountId: null }]}
+                financialAccounts={[{ value: 'c1', label: '1.1 Caixa' }]}
+                chargeOptions={options}
+                {...props}
+            />
+        </BusyProvider>,
+    );
+
+describe('TitleForm com cobrança', () => {
+    it('oferece gerar cobrança no título a receber, ligada pelo padrão da integração', () => {
+        const html = withCharge('INCOME');
+        expect(html).toContain('Gerar cobrança');
+        expect(html).toContain('name="chargeEnabled" value="true"');
+        expect(html).toContain('name="chargeMethods" value="PIX,BOLETO"');
+    });
+
+    it('com o padrão desligado a cobrança começa desligada', () => {
+        const html = withCharge(
+            'INCOME',
+            {},
+            { enabled: true, methods: ['PIX'], chargeByDefault: false },
+        );
+        expect(html).toContain('name="chargeEnabled" value="false"');
+        expect(html).not.toContain('name="chargeMethods"');
+    });
+
+    it('só mostra os meios que a integração aceita', () => {
+        const html = withCharge(
+            'INCOME',
+            {},
+            { enabled: true, methods: ['PIX'], chargeByDefault: true },
+        );
+        expect(html).toContain('PIX');
+        expect(html).not.toContain('Cartão de crédito');
+        expect(html).not.toContain('>Boleto<');
+    });
+
+    it.each([
+        ['conta a pagar', () => withCharge('EXPENSE')],
+        ['saldo inicial', () => withCharge('INCOME', { opening: true })],
+        ['parcelamento', () => withCharge('INCOME', { series: true })],
+        [
+            'integração desligada',
+            () => withCharge('INCOME', {}, { enabled: false, methods: [], chargeByDefault: false }),
+        ],
+    ])('não oferece cobrança em %s', (_name, html) => {
+        expect(html()).not.toContain('Gerar cobrança');
+        expect(html()).not.toContain('name="chargeEnabled"');
+    });
+});
 
 describe('TitleForm como saldo ou despesa inicial', () => {
     it('envia o título como implantação e pede a data e o valor já baixado', () => {

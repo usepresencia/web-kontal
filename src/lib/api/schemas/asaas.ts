@@ -22,6 +22,18 @@ export const asaasIntegrationResponseSchema = z.object({
     integration: asaasIntegrationSchema.nullable(),
 });
 
+export const chargeOptionsSchema = z.object({
+    enabled: z.boolean(),
+    methods: z.array(asaasMethodSchema),
+    chargeByDefault: z.boolean(),
+});
+export type ChargeOptions = z.infer<typeof chargeOptionsSchema>;
+export const NO_CHARGE_OPTIONS: ChargeOptions = {
+    enabled: false,
+    methods: [],
+    chargeByDefault: false,
+};
+
 export const presetReadinessSchema = z.array(
     z.object({
         presetId: z.uuid(),

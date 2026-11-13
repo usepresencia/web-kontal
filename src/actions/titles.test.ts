@@ -278,6 +278,102 @@ describe('createTitleAction', () => {
     });
 });
 
+describe('createTitleAction com cobrança', () => {
+    const form = (extra: Record<string, string> = {}) => {
+        const data = new FormData();
+        const fields = {
+            type: 'INCOME',
+            partyId: '5b2c3d4e-6a7d-4e7f-8a9b-0c1d2e3f4a5b',
+            presetId: '3f1c2b4e-5a6d-4e7f-8a9b-0c1d2e3f4a5b',
+            description: 'Mensalidade',
+            amount: '1.000,00',
+            expirationDate: '2026-11-10',
+            ...extra,
+        };
+        Object.entries(fields).forEach(([key, value]) => data.set(key, value));
+        return data;
+    };
+
+    it('envia o pedido de cobrança com os meios escolhidos', async () => {
+        const { createTitleAction } = await import('./titles');
+        apiFetch.mockResolvedValue({});
+        await createTitleAction(
+            { ok: false },
+            form({ chargeEnabled: 'true', chargeMethods: 'PIX,BOLETO' }),
+        );
+        expect(apiFetch.mock.calls[0][2].body).toMatchObject({
+            charge: { enabled: true, methods: ['PIX', 'BOLETO'] },
+        });
+    });
+
+    it('cobrança desligada vai como pedido explícito de não gerar', async () => {
+        const { createTitleAction } = await import('./titles');
+        apiFetch.mockResolvedValue({});
+        await createTitleAction({ ok: false }, form({ chargeEnabled: 'false' }));
+        expect(apiFetch.mock.calls[0][2].body.charge).toEqual({ enabled: false });
+    });
+
+    it('sem os campos de cobrança o corpo não leva cobrança', async () => {
+        const { createTitleAction } = await import('./titles');
+        apiFetch.mockResolvedValue({});
+        await createTitleAction({ ok: false }, form());
+        expect(apiFetch.mock.calls[0][2].body).not.toHaveProperty('charge');
+    });
+
+    it('recebimento na hora nunca gera cobrança', async () => {
+        const { createTitleAction } = await import('./titles');
+        apiFetch
+            .mockResolvedValueOnce({ id: TITLE_ID, amount: '1000.00' })
+            .mockResolvedValueOnce({});
+        await createTitleAction(
+            { ok: false },
+            form({
+                chargeEnabled: 'true',
+                chargeMethods: 'PIX',
+                payNow: 'true',
+                paymentAccountId: '4a1c2b4e-5a6d-4e7f-8a9b-0c1d2e3f4a5b',
+                paymentMethod: 'PIX',
+                paidAt: '2026-10-16',
+            }),
+        );
+        expect(apiFetch.mock.calls[0][2].body.charge).toEqual({ enabled: false });
+    });
+
+    it('recusa meio de cobrança desconhecido sem chamar a API', async () => {
+        const { createTitleAction } = await import('./titles');
+        const result = await createTitleAction(
+            { ok: false },
+            form({ chargeEnabled: 'true', chargeMethods: 'DINHEIRO' }),
+        );
+        expect(result.ok).toBe(false);
+        expect(apiFetch).not.toHaveBeenCalled();
+    });
+});
+
+describe('getTitleFormOptionsAction com cobrança', () => {
+    it('conta a receber traz as opções de cobrança da integração', async () => {
+        const { getTitleFormOptionsAction } = await import('./titles');
+        apiFetch
+            .mockResolvedValueOnce({ items: [] })
+            .mockResolvedValueOnce({ items: [] })
+            .mockResolvedValueOnce({ enabled: true, methods: ['PIX'], chargeByDefault: true });
+        apiFetchAllPages.mockResolvedValueOnce([]);
+        const result = await getTitleFormOptionsAction('INCOME');
+        expect(result.charge).toEqual({ enabled: true, methods: ['PIX'], chargeByDefault: true });
+    });
+
+    it('falha ao ler as opções de cobrança só esconde o bloco', async () => {
+        const { getTitleFormOptionsAction } = await import('./titles');
+        apiFetch
+            .mockResolvedValueOnce({ items: [] })
+            .mockResolvedValueOnce({ items: [] })
+            .mockRejectedValueOnce(new Error('403'));
+        apiFetchAllPages.mockResolvedValueOnce([]);
+        const result = await getTitleFormOptionsAction('INCOME');
+        expect(result.charge).toEqual({ enabled: false, methods: [], chargeByDefault: false });
+    });
+});
+
 describe('createTitleAction com pagamento ou recebimento na hora', () => {
     const ACCOUNT_ID = '4a1c2b4e-5a6d-4e7f-8a9b-0c1d2e3f4a5b';
     const form = (extra: Record<string, string> = {}) => {

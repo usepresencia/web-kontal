@@ -11,6 +11,7 @@ export const PAYMENT_METHOD_LABELS = {
     DEBIT: 'Débito',
     CREDIT: 'Crédito',
     PIX: 'Pix',
+    BOLETO: 'Boleto',
 } as const;
 
 export const SERIES_KIND_LABELS = { INSTALLMENT: 'Parcelado', RECURRING: 'Recorrente' } as const;

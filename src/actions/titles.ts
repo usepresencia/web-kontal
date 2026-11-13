@@ -7,6 +7,11 @@ import { SUCCESS } from '@/lib/_utils/toast-messages';
 import { apiFetch, apiFetchAllPages } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { stateFromApiError } from '@/lib/api/form-state';
+import {
+    NO_CHARGE_OPTIONS,
+    chargeOptionsSchema,
+    type ChargeOptions,
+} from '@/lib/api/schemas/asaas';
 import { accountPageSchema } from '@/lib/api/schemas/billing';
 import { presetPageSchema, presetSchema } from '@/lib/api/schemas/preset';
 import {
@@ -61,14 +66,27 @@ export async function createTitleAction(_prev: FormState, formData: FormData): P
         paymentAccountId,
         paymentMethod,
         paidAt,
+        chargeEnabled,
+        chargeMethods,
         ...title
     } = parsed.data;
+    // Recebimento na hora quita o título: nunca gera cobrança.
+    const charge =
+        repeat !== 'NONE' || isOpening || chargeEnabled === undefined
+            ? undefined
+            : chargeEnabled === 'true' && !payNow
+              ? { enabled: true, ...(chargeMethods ? { methods: chargeMethods } : {}) }
+              : { enabled: false };
     let created: Title | null = null;
     try {
         if (repeat === 'NONE') {
             created = await apiFetch('/titles', titleSchema, {
                 method: 'POST',
-                body: isOpening ? { ...title, isOpening, openingDate, settledAmount } : title,
+                body: isOpening
+                    ? { ...title, isOpening, openingDate, settledAmount }
+                    : charge
+                      ? { ...title, charge }
+                      : title,
             });
         } else {
             await apiFetch('/title-series', seriesDetailSchema, {
@@ -271,6 +289,8 @@ export type TitleFormOptions = {
     destinationAccounts: { value: string; label: string }[];
     /** Contas financeiras (ativo analítico ativo) para a baixa na hora. */
     financialAccounts: { value: string; label: string }[];
+    /** Opções de cobrança no Asaas (só conta a receber). */
+    charge?: ChargeOptions;
 };
 
 const EMPTY_OPTIONS: TitleFormOptions = {
@@ -299,8 +319,11 @@ export async function getTitleFormOptionsAction(
         label: `${account.code} ${account.name}`,
     });
 
+    const charge = type === 'INCOME' ? await loadChargeOptions() : undefined;
+
     return {
         parties,
+        ...(charge ? { charge } : {}),
         presets: presets.items.map(preset => ({
             value: preset.id,
             label: preset.name,
@@ -314,6 +337,15 @@ export async function getTitleFormOptionsAction(
                 : [],
         financialAccounts: analytic.filter(account => account.nature === 'ASSET').map(toOption),
     };
+}
+
+/** Meios e padrão da cobrança no Asaas; sem integração ou sem permissão, o bloco some. */
+async function loadChargeOptions(): Promise<ChargeOptions> {
+    try {
+        return await apiFetch('/company/charge-options', chargeOptionsSchema);
+    } catch {
+        return NO_CHARGE_OPTIONS;
+    }
 }
 
 /** Contas financeiras (ativo analítico ativo) do plano do título, para escolher onde registrar a baixa. */
