@@ -24,6 +24,10 @@ vi.mock('@/actions/whatsapp-conversation', () => ({
     sendWhatsAppTemplateAction: vi.fn(),
 }));
 vi.mock('@/actions/whatsapp-templates', () => ({ loadWhatsAppTemplatesAction: vi.fn() }));
+vi.mock('@/actions/whatsapp-auto-replies', () => ({
+    loadAutoRepliesAction: vi.fn().mockResolvedValue([]),
+    saveAutoReplyAction: vi.fn(),
+}));
 vi.mock('./whatsapp-templates-panel', () => ({
     WhatsAppTemplatesPanel: () => <div>Gerenciador de templates</div>,
 }));

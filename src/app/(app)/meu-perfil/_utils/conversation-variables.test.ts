@@ -39,3 +39,30 @@ it('considera mapeado só quando toda variável tem origem e o texto fixo tem va
     expect(isFullyMapped(template([...mapped, { source: 'FIXED', value: ' ' }]))).toBe(false);
     expect(isFullyMapped(template(mapped))).toBe(false);
 });
+
+it('usa o nome da empresa e do dono quando o contexto os traz', () => {
+    const withCompany = { ...context, ownerFirstName: 'Carlos', companyName: 'Kontal Demo' };
+    expect(
+        prefillVariables(
+            template([
+                { source: 'OWNER_FIRST_NAME' },
+                { source: 'COMPANY_NAME' },
+                { source: 'RECIPIENT_NAME' },
+            ]),
+            withCompany,
+        ),
+    ).toEqual({ 1: 'Carlos', 2: 'Kontal Demo', 3: 'Ana' });
+});
+
+it('campos de título não existem na solicitação e caem no valor alternativo', () => {
+    expect(
+        prefillVariables(
+            template([
+                { source: 'TITLE_DESCRIPTION', fallback: 'sua conta' },
+                { source: 'TITLE_AMOUNT' },
+                { source: 'TITLE_DUE_DATE', fallback: 'em breve' },
+            ]),
+            context,
+        ),
+    ).toEqual({ 1: 'sua conta', 2: '', 3: 'em breve' });
+});
