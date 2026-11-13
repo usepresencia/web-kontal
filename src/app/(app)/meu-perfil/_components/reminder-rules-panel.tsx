@@ -62,7 +62,7 @@ function RuleColumn({
             aria-label={title}
             className="bg-card flex min-w-0 flex-col gap-4 rounded-2xl p-5 shadow-sm"
         >
-            <div className="space-y-1">
+            <div>
                 <div className="flex items-center gap-3">
                     <button
                         type="button"
@@ -82,7 +82,7 @@ function RuleColumn({
                         aria-expanded={open}
                         aria-controls={`reminder-section-${kind}`}
                         onClick={() => setOpen(current => !current)}
-                        className="focus-visible:ring-ring flex size-8 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                        className="focus-visible:ring-ring -my-1 flex size-8 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
                     >
                         <ChevronDown
                             className={cn(
@@ -93,13 +93,14 @@ function RuleColumn({
                         />
                     </button>
                 </div>
-                <div className="flex min-h-10 items-center justify-between gap-3">
+                <div className="mt-0.5 flex items-center justify-between gap-3">
                     <p className="text-muted-foreground min-w-0 text-xs">{recipient}</p>
                     {open && (
                         <Button
                             type="button"
                             variant="cancel"
                             size="action"
+                            className="h-7 px-3 sm:px-3"
                             disabled={pending || rules.length >= MAX_RULES}
                             onClick={() => {
                                 awaiting.current = true;
