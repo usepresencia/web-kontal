@@ -62,23 +62,39 @@ function RuleColumn({
             aria-label={title}
             className="bg-card flex min-w-0 flex-col gap-4 rounded-2xl p-5 shadow-sm"
         >
-            <div className="flex items-start gap-3">
-                <button
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={`reminder-section-${kind}`}
-                    onClick={() => setOpen(current => !current)}
-                    className="focus-visible:ring-ring min-w-0 flex-1 rounded-xl text-left focus-visible:ring-2 focus-visible:outline-none"
-                >
-                    <span className="flex flex-wrap items-center gap-2">
+            <div className="space-y-1">
+                <div className="flex items-center gap-3">
+                    <button
+                        type="button"
+                        aria-expanded={open}
+                        aria-controls={`reminder-section-${kind}`}
+                        onClick={() => setOpen(current => !current)}
+                        className="focus-visible:ring-ring flex min-w-0 flex-1 flex-wrap items-center gap-2 rounded-xl text-left focus-visible:ring-2 focus-visible:outline-none"
+                    >
                         <span className="font-display text-base font-semibold">{title}</span>
                         <span className="bg-background text-muted-foreground shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
                             {rules.length} {rules.length === 1 ? 'regra' : 'regras'}
                         </span>
-                    </span>
-                    <span className="text-muted-foreground mt-0.5 block text-xs">{recipient}</span>
-                </button>
-                <div className="flex shrink-0 items-center gap-2">
+                    </button>
+                    <button
+                        type="button"
+                        aria-label={open ? 'Recolher' : 'Expandir'}
+                        aria-expanded={open}
+                        aria-controls={`reminder-section-${kind}`}
+                        onClick={() => setOpen(current => !current)}
+                        className="focus-visible:ring-ring flex size-8 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        <ChevronDown
+                            className={cn(
+                                'text-muted-foreground size-4 transition-transform',
+                                open && 'rotate-180',
+                            )}
+                            aria-hidden="true"
+                        />
+                    </button>
+                </div>
+                <div className="flex min-h-10 items-center justify-between gap-3">
+                    <p className="text-muted-foreground min-w-0 text-xs">{recipient}</p>
                     {open && (
                         <Button
                             type="button"
@@ -96,22 +112,6 @@ function RuleColumn({
                             Adicionar regra
                         </Button>
                     )}
-                    <button
-                        type="button"
-                        aria-label={open ? 'Recolher' : 'Expandir'}
-                        aria-expanded={open}
-                        aria-controls={`reminder-section-${kind}`}
-                        onClick={() => setOpen(current => !current)}
-                        className="focus-visible:ring-ring flex size-8 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
-                    >
-                        <ChevronDown
-                            className={cn(
-                                'text-muted-foreground size-4 transition-transform',
-                                open && 'rotate-180',
-                            )}
-                            aria-hidden="true"
-                        />
-                    </button>
                 </div>
             </div>
             {open && (

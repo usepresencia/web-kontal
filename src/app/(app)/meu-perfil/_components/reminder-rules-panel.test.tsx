@@ -288,12 +288,17 @@ describe('layout do cabeçalho e da regra', () => {
         expect(count.parentElement).toBe(title.parentElement);
     });
 
-    it('Adicionar regra fica no topo à direita, ao lado do chevron', () => {
+    it('Adicionar regra fica na linha de "Quem recebe", à direita, abaixo do chevron', () => {
         render(<ReminderRulesPanel rules={RULES} />);
         const add = within(payable()).getByRole('button', { name: 'Adicionar regra' });
         const chevron = within(payable()).getByRole('button', { name: 'Recolher' });
-        expect(add.parentElement).toBe(chevron.parentElement);
-        expect(sectionHeader(payable()).contains(add)).toBe(false);
+        const recipient = within(payable()).getByText('Quem recebe: você, dono da empresa');
+        expect(add.parentElement).toBe(recipient.parentElement);
+        expect(add.parentElement).not.toBe(chevron.parentElement);
+        expect(
+            chevron.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(add.parentElement?.className).toContain('justify-between');
     });
 
     it('o chevron também expande e recolhe o card, e o adicionar some quando recolhido', () => {
