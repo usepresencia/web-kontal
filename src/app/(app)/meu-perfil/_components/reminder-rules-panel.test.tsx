@@ -118,7 +118,8 @@ it('grava os dias ao sair do campo', async () => {
 
 it('trocar para no dia do vencimento zera os dias', async () => {
     render(<ReminderRulesPanel rules={RULES} />);
-    fireEvent.change(within(payable()).getByLabelText('Momento'), { target: { value: 'ON_DUE' } });
+    fireEvent.click(within(payable()).getByRole('button', { name: 'Momento' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'no dia do vencimento' }));
     await waitFor(() =>
         expect(saveReminderRuleAction).toHaveBeenCalledWith({
             id: id(1),
@@ -136,7 +137,7 @@ it('remove a regra aberta', async () => {
 
 it('adiciona uma regra nova no tipo da coluna', async () => {
     render(<ReminderRulesPanel rules={RULES} />);
-    fireEvent.click(within(payable()).getByRole('button', { name: '+ Adicionar regra' }));
+    fireEvent.click(within(payable()).getByRole('button', { name: 'Adicionar regra' }));
     await waitFor(() =>
         expect(saveReminderRuleAction).toHaveBeenCalledWith({
             kind: 'PAYABLE',
@@ -151,28 +152,28 @@ it('desabilita o adicionar ao chegar em cinco regras do tipo', () => {
     expect(
         (
             within(receivable()).getByRole('button', {
-                name: '+ Adicionar regra',
+                name: 'Adicionar regra',
             }) as HTMLButtonElement
         ).disabled,
     ).toBe(true);
     expect(
-        (within(payable()).getByRole('button', { name: '+ Adicionar regra' }) as HTMLButtonElement)
+        (within(payable()).getByRole('button', { name: 'Adicionar regra' }) as HTMLButtonElement)
             .disabled,
     ).toBe(false);
 });
 
 it('oferece só os templates compatíveis e mostra a prévia do escolhido', async () => {
     render(<ReminderRulesPanel rules={RULES} />);
-    const select = (await within(payable()).findByLabelText(
-        'Template da mensagem',
-    )) as HTMLSelectElement;
-    expect(loadReminderTemplatesAction).toHaveBeenCalledWith('BEFORE');
-    expect(Array.from(select.options).map(o => o.textContent)).toEqual([
+    const trigger = await within(payable()).findByRole('button', { name: 'Template da mensagem' });
+    await waitFor(() => expect(loadReminderTemplatesAction).toHaveBeenCalledWith('BEFORE'));
+    fireEvent.click(trigger);
+    const options = await screen.findAllByRole('option');
+    expect(options.map(option => option.textContent)).toEqual([
         'Template padrão',
         'lembrete_vencimento',
         'vencimento_curto',
     ]);
-    fireEvent.change(select, { target: { value: 'tpl-2' } });
+    fireEvent.click(screen.getByRole('option', { name: 'vencimento_curto' }));
     await waitFor(() =>
         expect(saveReminderRuleAction).toHaveBeenCalledWith({ id: id(1), templateId: 'tpl-2' }),
     );
@@ -185,11 +186,10 @@ it('voltar para o template padrão limpa a escolha', async () => {
             rules={[rule(1, { kind: 'PAYABLE', timing: 'BEFORE', days: 3, templateId: 'tpl-1' })]}
         />,
     );
-    const select = (await within(payable()).findByLabelText(
-        'Template da mensagem',
-    )) as HTMLSelectElement;
-    expect(select.value).toBe('tpl-1');
-    fireEvent.change(select, { target: { value: '' } });
+    const trigger = await within(payable()).findByRole('button', { name: 'Template da mensagem' });
+    await waitFor(() => expect(trigger.textContent).toContain('lembrete_vencimento'));
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole('option', { name: 'Template padrão' }));
     await waitFor(() =>
         expect(saveReminderRuleAction).toHaveBeenCalledWith({ id: id(1), templateId: null }),
     );

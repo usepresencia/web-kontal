@@ -75,7 +75,7 @@ function RuleColumn({
                     }}
                 >
                     <Plus className="size-4" />
-                    <span>+ Adicionar regra</span>
+                    Adicionar regra
                 </Button>
             </div>
             <div className="space-y-2">

@@ -1,6 +1,8 @@
 'use client';
 
 import { loadReminderTemplatesAction } from '@/actions/reminders';
+import { DropdownSelect } from '@/lib/_components/dropdown-select';
+import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
 import { cn } from '@/lib/_utils/cn';
 import type { ReminderRule, ReminderTemplate, ReminderTiming } from '@/lib/api/schemas/reminder';
 import { ChevronDown } from 'lucide-react';
@@ -128,25 +130,20 @@ export function ReminderRuleCard({
                                 <span>dias</span>
                             </>
                         )}
-                        <select
+                        <DropdownSelect
                             aria-label="Momento"
                             value={rule.timing}
                             disabled={busy}
-                            onChange={event => {
-                                const timing = event.target.value as ReminderTiming;
+                            options={TIMING_OPTIONS}
+                            onChange={value => {
+                                const timing = value as ReminderTiming;
                                 onChange({
                                     timing,
                                     days: timing === 'ON_DUE' ? 0 : Math.max(1, rule.days),
                                 });
                             }}
-                            className="bg-card focus-visible:ring-ring h-10 rounded-full px-4 text-sm outline-none focus-visible:ring-2"
-                        >
-                            {TIMING_OPTIONS.map(option => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                            className={cn(FILTER_PILL_CLASS, 'w-auto min-w-56')}
+                        />
                     </div>
                     <div className="space-y-1">
                         <label
@@ -155,24 +152,24 @@ export function ReminderRuleCard({
                         >
                             Template da mensagem
                         </label>
-                        <select
+                        <DropdownSelect
                             id={`${panelId}-template`}
                             value={templateId ?? ''}
                             disabled={busy}
-                            onChange={event => {
-                                const next = event.target.value || null;
+                            options={[
+                                { value: '', label: 'Template padrão' },
+                                ...templates.map(template => ({
+                                    value: template.id,
+                                    label: template.name,
+                                })),
+                            ]}
+                            onChange={value => {
+                                const next = value || null;
                                 setTemplateId(next);
                                 onChange({ templateId: next });
                             }}
-                            className="bg-card focus-visible:ring-ring h-10 w-full rounded-full px-4 text-sm outline-none focus-visible:ring-2"
-                        >
-                            <option value="">Template padrão</option>
-                            {templates.map(template => (
-                                <option key={template.id} value={template.id}>
-                                    {template.name}
-                                </option>
-                            ))}
-                        </select>
+                            className={FILTER_PILL_CLASS}
+                        />
                         {chosen && (
                             <p className="bg-card text-muted-foreground rounded-xl p-3 text-xs">
                                 {chosen.bodyText}

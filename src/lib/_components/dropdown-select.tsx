@@ -18,6 +18,7 @@ type DropdownSelectProps = {
     name?: string;
     id?: string;
     placeholder?: string;
+    disabled?: boolean;
     className?: string;
     'aria-label'?: string;
     'aria-invalid'?: boolean;
@@ -32,6 +33,7 @@ export function DropdownSelect({
     name,
     id,
     placeholder = 'Selecione',
+    disabled,
     className,
     ...aria
 }: DropdownSelectProps) {
@@ -55,6 +57,7 @@ export function DropdownSelect({
                         type="button"
                         id={id ?? name}
                         aria-haspopup="listbox"
+                        disabled={disabled}
                         className={cn(FIELD_TRIGGER_CLASS, className)}
                         {...aria}
                     >
