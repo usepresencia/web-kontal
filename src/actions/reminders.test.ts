@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     deleteReminderRuleAction,
     loadReminderDeliveriesAction,
+    loadReminderTemplatesAction,
     saveReminderRuleAction,
 } from './reminders';
 vi.mock('server-only', () => ({}));
@@ -85,6 +86,32 @@ describe('loadReminderDeliveriesAction', () => {
         await loadReminderDeliveriesAction(null, 1);
         expect(apiFetch).toHaveBeenCalledWith(
             '/company/reminder-deliveries?page=1&pageSize=10',
+            expect.anything(),
+        );
+    });
+});
+
+describe('template da regra', () => {
+    it('grava o template escolhido e permite limpar', async () => {
+        vi.mocked(apiFetch).mockResolvedValue({});
+        await saveReminderRuleAction({ id, templateId: 'tpl-1' });
+        expect(apiFetch).toHaveBeenLastCalledWith(
+            `/company/reminder-rules/${id}`,
+            expect.anything(),
+            { method: 'PATCH', body: { templateId: 'tpl-1' } },
+        );
+        await saveReminderRuleAction({ id, templateId: null });
+        expect(apiFetch).toHaveBeenLastCalledWith(
+            `/company/reminder-rules/${id}`,
+            expect.anything(),
+            { method: 'PATCH', body: { templateId: null } },
+        );
+    });
+    it('lista os templates compatíveis com o momento', async () => {
+        vi.mocked(apiFetch).mockResolvedValue([]);
+        await loadReminderTemplatesAction('AFTER');
+        expect(apiFetch).toHaveBeenCalledWith(
+            '/company/reminder-rules/templates?timing=AFTER',
             expect.anything(),
         );
     });

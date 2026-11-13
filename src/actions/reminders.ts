@@ -4,9 +4,12 @@ import { stateFromApiError } from '@/lib/api/form-state';
 import {
     reminderDeliveriesPageSchema,
     reminderRuleSchema,
+    reminderTemplatesSchema,
     reminderTimingSchema,
     type ReminderDeliveriesPage,
     type ReminderDeliveryStatus,
+    type ReminderTemplate,
+    type ReminderTiming,
 } from '@/lib/api/schemas/reminder';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -34,6 +37,7 @@ const updateSchema = z
         timing: reminderTimingSchema.optional(),
         days: days.optional(),
         isActive: z.boolean().optional(),
+        templateId: z.string().min(1).max(100).nullable().optional(),
     })
     .refine(sameShape);
 
@@ -79,4 +83,12 @@ export async function loadReminderDeliveriesAction(
     const params = new URLSearchParams({ page: String(Math.max(1, page)), pageSize: '10' });
     if (status) params.set('status', status);
     return apiFetch(`/company/reminder-deliveries?${params}`, reminderDeliveriesPageSchema);
+}
+
+/** Templates de WhatsApp que a regra pode usar no momento informado. */
+export async function loadReminderTemplatesAction(
+    timing: ReminderTiming,
+): Promise<ReminderTemplate[]> {
+    const parsed = reminderTimingSchema.parse(timing);
+    return apiFetch(`/company/reminder-rules/templates?timing=${parsed}`, reminderTemplatesSchema);
 }

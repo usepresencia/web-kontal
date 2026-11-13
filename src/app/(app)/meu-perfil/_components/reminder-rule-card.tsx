@@ -1,9 +1,10 @@
 'use client';
 
+import { loadReminderTemplatesAction } from '@/actions/reminders';
 import { cn } from '@/lib/_utils/cn';
-import type { ReminderRule, ReminderTiming } from '@/lib/api/schemas/reminder';
+import type { ReminderRule, ReminderTemplate, ReminderTiming } from '@/lib/api/schemas/reminder';
 import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ruleLabel, ruleSummary } from '../_utils/reminder-labels';
 
 const TIMING_OPTIONS: { value: ReminderTiming; label: string }[] = [
@@ -12,7 +13,12 @@ const TIMING_OPTIONS: { value: ReminderTiming; label: string }[] = [
     { value: 'AFTER', label: 'depois do vencimento' },
 ];
 
-export type RuleChange = { timing?: ReminderTiming; days?: number; isActive?: boolean };
+export type RuleChange = {
+    timing?: ReminderTiming;
+    days?: number;
+    isActive?: boolean;
+    templateId?: string | null;
+};
 
 /** Regra de lembrete: resumo recolhido e, aberta, a frase "Avisar [3] dias [antes do vencimento]". */
 export function ReminderRuleCard({
@@ -33,6 +39,20 @@ export function ReminderRuleCard({
     onRemove: () => void;
 }) {
     const [days, setDays] = useState(String(rule.days));
+    const [templates, setTemplates] = useState<ReminderTemplate[]>([]);
+    useEffect(() => {
+        if (!expanded) return;
+        let active = true;
+        loadReminderTemplatesAction(rule.timing)
+            .then(list => active && setTemplates(list))
+            .catch(() => active && setTemplates([]));
+        return () => {
+            active = false;
+        };
+    }, [expanded, rule.timing]);
+    const [templateId, setTemplateId] = useState(rule.templateId);
+    useEffect(() => setTemplateId(rule.templateId), [rule.templateId]);
+    const chosen = templates.find(template => template.id === templateId);
     const panelId = `reminder-rule-${rule.id}`;
     const commitDays = () => {
         const next = Math.min(30, Math.max(1, Number(days) || 1));
@@ -127,6 +147,37 @@ export function ReminderRuleCard({
                                 </option>
                             ))}
                         </select>
+                    </div>
+                    <div className="space-y-1">
+                        <label
+                            htmlFor={`${panelId}-template`}
+                            className="text-muted-foreground block pl-1 text-xs font-medium"
+                        >
+                            Template da mensagem
+                        </label>
+                        <select
+                            id={`${panelId}-template`}
+                            value={templateId ?? ''}
+                            disabled={busy}
+                            onChange={event => {
+                                const next = event.target.value || null;
+                                setTemplateId(next);
+                                onChange({ templateId: next });
+                            }}
+                            className="bg-card focus-visible:ring-ring h-10 w-full rounded-full px-4 text-sm outline-none focus-visible:ring-2"
+                        >
+                            <option value="">Template padrão</option>
+                            {templates.map(template => (
+                                <option key={template.id} value={template.id}>
+                                    {template.name}
+                                </option>
+                            ))}
+                        </select>
+                        {chosen && (
+                            <p className="bg-card text-muted-foreground rounded-xl p-3 text-xs">
+                                {chosen.bodyText}
+                            </p>
+                        )}
                     </div>
                     <button
                         type="button"

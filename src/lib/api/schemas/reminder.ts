@@ -21,6 +21,13 @@ export const reminderRuleSchema = z.object({
 });
 export const reminderRulesSchema = z.array(reminderRuleSchema);
 
+export const reminderTemplateSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    bodyText: z.string(),
+});
+export const reminderTemplatesSchema = z.array(reminderTemplateSchema);
+
 const reminderDeliverySchema = z.object({
     id: z.uuid(),
     titleDescription: z.string().nullable(),
@@ -37,6 +44,7 @@ export const reminderDeliveriesPageSchema = pageSchema(reminderDeliverySchema);
 export type ReminderKind = z.infer<typeof reminderKindSchema>;
 export type ReminderTiming = z.infer<typeof reminderTimingSchema>;
 export type ReminderRule = z.infer<typeof reminderRuleSchema>;
+export type ReminderTemplate = z.infer<typeof reminderTemplateSchema>;
 export type ReminderDelivery = z.infer<typeof reminderDeliverySchema>;
 export type ReminderDeliveryStatus = z.infer<typeof reminderDeliveryStatusSchema>;
 export type ReminderDeliveriesPage = z.infer<typeof reminderDeliveriesPageSchema>;

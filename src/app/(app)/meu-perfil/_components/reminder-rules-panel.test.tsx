@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
-import { deleteReminderRuleAction, saveReminderRuleAction } from '@/actions/reminders';
+import {
+    deleteReminderRuleAction,
+    loadReminderTemplatesAction,
+    saveReminderRuleAction,
+} from '@/actions/reminders';
 import type { ReminderRule } from '@/lib/api/schemas/reminder';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -8,6 +12,7 @@ import { ReminderRulesPanel } from './reminder-rules-panel';
 vi.mock('@/actions/reminders', () => ({
     saveReminderRuleAction: vi.fn(),
     deleteReminderRuleAction: vi.fn(),
+    loadReminderTemplatesAction: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/lib/_utils/notify', () => ({ notify: vi.fn() }));
@@ -35,6 +40,10 @@ const RULES: ReminderRule[] = [
 beforeEach(() => {
     vi.mocked(saveReminderRuleAction).mockResolvedValue({ ok: true });
     vi.mocked(deleteReminderRuleAction).mockResolvedValue({ ok: true });
+    vi.mocked(loadReminderTemplatesAction).mockResolvedValue([
+        { id: 'tpl-1', name: 'lembrete_vencimento', bodyText: 'Olá, {{1}}! Vence em {{4}}.' },
+        { id: 'tpl-2', name: 'vencimento_curto', bodyText: '{{1}}: {{2}} vence {{4}}.' },
+    ]);
 });
 afterEach(() => {
     cleanup();
@@ -150,4 +159,38 @@ it('desabilita o adicionar ao chegar em cinco regras do tipo', () => {
         (within(payable()).getByRole('button', { name: '+ Adicionar regra' }) as HTMLButtonElement)
             .disabled,
     ).toBe(false);
+});
+
+it('oferece só os templates compatíveis e mostra a prévia do escolhido', async () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    const select = (await within(payable()).findByLabelText(
+        'Template da mensagem',
+    )) as HTMLSelectElement;
+    expect(loadReminderTemplatesAction).toHaveBeenCalledWith('BEFORE');
+    expect(Array.from(select.options).map(o => o.textContent)).toEqual([
+        'Template padrão',
+        'lembrete_vencimento',
+        'vencimento_curto',
+    ]);
+    fireEvent.change(select, { target: { value: 'tpl-2' } });
+    await waitFor(() =>
+        expect(saveReminderRuleAction).toHaveBeenCalledWith({ id: id(1), templateId: 'tpl-2' }),
+    );
+    expect(within(payable()).getByText('{{1}}: {{2}} vence {{4}}.')).toBeDefined();
+});
+
+it('voltar para o template padrão limpa a escolha', async () => {
+    render(
+        <ReminderRulesPanel
+            rules={[rule(1, { kind: 'PAYABLE', timing: 'BEFORE', days: 3, templateId: 'tpl-1' })]}
+        />,
+    );
+    const select = (await within(payable()).findByLabelText(
+        'Template da mensagem',
+    )) as HTMLSelectElement;
+    expect(select.value).toBe('tpl-1');
+    fireEvent.change(select, { target: { value: '' } });
+    await waitFor(() =>
+        expect(saveReminderRuleAction).toHaveBeenCalledWith({ id: id(1), templateId: null }),
+    );
 });
