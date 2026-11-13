@@ -1,0 +1,58 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
+const apiFetch = vi.fn();
+const apiFetchAllPages = vi.fn();
+vi.mock('@/lib/api/client', () => ({ apiFetch, apiFetchAllPages }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+
+const { ApiError } = await import('@/lib/api/errors');
+const actions = await import('./asaas');
+
+const TITLE = '3f1c2b4e-5a6d-4e7f-8a9b-0c1d2e3f4a5b';
+beforeEach(() => vi.clearAllMocks());
+
+describe('erros do Asaas nas ações', () => {
+    it('Asaas fora do ar (502) vira mensagem para o usuário, sem travar a tela', async () => {
+        apiFetch.mockRejectedValue(
+            new ApiError(502, 'ASAAS_REQUEST_FAILED', 'Não foi possível falar com o Asaas agora.'),
+        );
+        await expect(actions.createChargeAction(TITLE)).resolves.toEqual({
+            ok: false,
+            message: 'Não foi possível falar com o Asaas agora.',
+        });
+        await expect(actions.cancelChargeAction(TITLE)).resolves.toEqual({
+            ok: false,
+            message: 'Não foi possível falar com o Asaas agora.',
+        });
+    });
+
+    it('integração sem chave de criptografia (503) também vira mensagem', async () => {
+        apiFetch.mockRejectedValue(
+            new ApiError(503, 'ASAAS_NOT_CONFIGURED', 'Integração indisponível.'),
+        );
+        await expect(actions.testAsaasAction()).resolves.toEqual({
+            ok: false,
+            message: 'Integração indisponível.',
+        });
+    });
+
+    it('resposta inesperada da API não vaza o texto técnico', async () => {
+        apiFetch.mockRejectedValue(
+            new ApiError(502, 'INVALID_RESPONSE', 'Resposta inesperada de /x'),
+        );
+        const result = await actions.createChargeAction(TITLE);
+        expect(result).toEqual({ ok: false, message: 'Não foi possível gerar a cobrança.' });
+    });
+
+    it('erro que não é da API sobe, para o redirecionamento de sessão funcionar', async () => {
+        apiFetch.mockRejectedValue(new Error('NEXT_REDIRECT'));
+        await expect(actions.createChargeAction(TITLE)).rejects.toThrow('NEXT_REDIRECT');
+        await expect(actions.loadPendingOptionsAction(TITLE)).rejects.toThrow('NEXT_REDIRECT');
+    });
+
+    it('opções de pendência indisponíveis por erro da API viram null', async () => {
+        apiFetch.mockRejectedValue(new ApiError(404, 'CHARGE_NOT_FOUND', 'x'));
+        await expect(actions.loadPendingOptionsAction(TITLE)).resolves.toBeNull();
+    });
+});

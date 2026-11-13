@@ -69,7 +69,13 @@ export default async function HomePage({
         orFallback(apiFetch('/titles?page=1&pageSize=1&status=OPEN', titlePageSchema), null),
         orFallback(apiFetch(upcomingPath('EXPENSE'), titlePageSchema), null),
         orFallback(apiFetch(upcomingPath('INCOME'), titlePageSchema), null),
-        apiFetch('/notifications?page=1&pageSize=5', notificationPageSchema),
+        orFallback(apiFetch('/notifications?page=1&pageSize=5', notificationPageSchema), {
+            items: [],
+            page: 1,
+            pageSize: 5,
+            total: 0,
+            unreadCount: 0,
+        }),
     ]);
 
     const upcoming = (page: typeof payablePage): Title[] =>

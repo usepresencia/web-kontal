@@ -57,6 +57,12 @@ export function AsaasPanel({
 }) {
     const [current, setCurrent] = useState(integration);
     useEffect(() => setCurrent(integration), [integration]);
+    /** URL e token do webhook manual: só vêm na resposta de conectar e não voltam do servidor. */
+    const [webhook, setWebhook] = useState<AsaasIntegration['webhook']>(undefined);
+    const received = (data: AsaasIntegration) => {
+        setCurrent(data);
+        setWebhook(data.webhook);
+    };
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [confirmRemove, setConfirmRemove] = useState(false);
@@ -67,8 +73,15 @@ export function AsaasPanel({
     ): Promise<void> => {
         setBusy(true);
         setError(null);
-        const result = await work();
-        setBusy(false);
+        let result: AsaasActionResult<T>;
+        try {
+            result = await work();
+        } catch {
+            setError('Não foi possível concluir. Tente novamente.');
+            return;
+        } finally {
+            setBusy(false);
+        }
         if (result.ok) done('data' in result ? (result.data as T) : (undefined as T));
         else setError(result.message);
     };
@@ -92,8 +105,9 @@ export function AsaasPanel({
                     integration={current}
                     accounts={accounts}
                     busy={busy}
-                    onTest={() => run(testAsaasAction, setCurrent)}
-                    onReconnect={() => run(reconnectAsaasWebhookAction, setCurrent)}
+                    webhook={webhook}
+                    onTest={() => run(testAsaasAction, data => setCurrent(data))}
+                    onReconnect={() => run(reconnectAsaasWebhookAction, received)}
                     onSave={patch =>
                         run(
                             () => updateAsaasAction(patch),
@@ -113,7 +127,7 @@ export function AsaasPanel({
                         run(
                             () => connectAsaasAction(input),
                             data => {
-                                setCurrent(data);
+                                received(data);
                                 notify('success', 'Asaas conectado.');
                             },
                         )
@@ -169,8 +183,10 @@ export function AsaasPanel({
                 variant="destructive"
                 onConfirm={async () => {
                     const result = await disconnectAsaasAction();
-                    if (result.ok) setCurrent(null);
-                    else setError(result.message);
+                    if (result.ok) {
+                        setCurrent(null);
+                        setWebhook(undefined);
+                    } else setError(result.message);
                 }}
             />
         </div>
@@ -278,6 +294,7 @@ function ConnectForm({
 
 function ConnectedView({
     integration,
+    webhook,
     accounts,
     busy,
     onTest,
@@ -286,6 +303,7 @@ function ConnectedView({
     onRemove,
 }: {
     integration: AsaasIntegration;
+    webhook: AsaasIntegration['webhook'];
     accounts: Option[];
     busy: boolean;
     onTest: () => void;
@@ -315,14 +333,14 @@ function ConnectedView({
                     Chave terminada em {integration.apiKeyLast4} ·{' '}
                     {WEBHOOK_LABEL[integration.webhookStatus]}
                 </p>
-                {integration.webhook && (
+                {webhook && (
                     <div className="mt-3 space-y-2">
                         <p className="text-muted-foreground">
                             Cadastre este webhook no painel do Asaas (Integrações &gt; Webhooks) com
                             o token abaixo:
                         </p>
-                        <p className="font-mono text-xs break-all">{integration.webhook.url}</p>
-                        <p className="font-mono text-xs break-all">{integration.webhook.token}</p>
+                        <p className="font-mono text-xs break-all">{webhook.url}</p>
+                        <p className="font-mono text-xs break-all">{webhook.token}</p>
                     </div>
                 )}
             </div>

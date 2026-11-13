@@ -54,12 +54,19 @@ function PendingItem({ item }: { item: PendingSettlement }) {
     ) => {
         setBusy(true);
         setError(null);
-        const result = await resolvePendingAction({
-            id: item.id,
-            action,
-            scope: wholePlan ? 'PLAN' : 'PRESET',
-        });
-        setBusy(false);
+        let result: Awaited<ReturnType<typeof resolvePendingAction>>;
+        try {
+            result = await resolvePendingAction({
+                id: item.id,
+                action,
+                scope: wholePlan ? 'PLAN' : 'PRESET',
+            });
+        } catch {
+            setError('Não foi possível concluir. Tente novamente.');
+            return;
+        } finally {
+            setBusy(false);
+        }
         if (!result.ok) {
             setError(result.message);
             return;

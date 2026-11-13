@@ -1,6 +1,6 @@
 'use server';
 import { apiFetch, apiFetchAllPages } from '@/lib/api/client';
-import { stateFromApiError } from '@/lib/api/form-state';
+import { ApiError } from '@/lib/api/errors';
 import {
     asaasIntegrationResponseSchema,
     asaasIntegrationSchema,
@@ -42,8 +42,16 @@ const updateSchema = z
     .refine(body => Object.keys(body).length > 0);
 
 const INVALID = { ok: false, message: 'Confira os dados da integração.' } as const;
-const failure = (error: unknown, fallback: string) =>
-    ({ ok: false, message: stateFromApiError(error).message ?? fallback }) as const;
+/**
+ * Erro da API vira mensagem para a tela, inclusive 502/503 do Asaas; só os erros do próprio Kontal
+ * (códigos ASAAS_ e CHARGE_) mostram o texto da API. Qualquer outro erro sobe, para o
+ * redirecionamento de sessão do Next não ser engolido.
+ */
+const failure = (error: unknown, fallback: string) => {
+    if (!(error instanceof ApiError)) throw error;
+    const ours = error.code.startsWith('ASAAS_') || error.code.startsWith('CHARGE_');
+    return { ok: false, message: error.status < 500 || ours ? error.message : fallback } as const;
+};
 
 async function saveIntegration(
     path: string,
@@ -121,8 +129,9 @@ export async function loadAsaasIntegrationAction(): Promise<AsaasIntegration | n
 export async function loadChargeOptionsAction(): Promise<ChargeOptions> {
     try {
         return await apiFetch('/company/charge-options', chargeOptionsSchema);
-    } catch {
-        return NO_CHARGE_OPTIONS;
+    } catch (error) {
+        if (error instanceof ApiError) return NO_CHARGE_OPTIONS;
+        throw error;
     }
 }
 
@@ -170,8 +179,9 @@ export async function loadPendingOptionsAction(id: string): Promise<PendingOptio
             `/company/integrations/asaas/pending/${id}/options`,
             pendingOptionsSchema,
         );
-    } catch {
-        return null;
+    } catch (error) {
+        if (error instanceof ApiError) return null;
+        throw error;
     }
 }
 

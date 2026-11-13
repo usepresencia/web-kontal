@@ -364,10 +364,11 @@ describe('getTitleFormOptionsAction com cobrança', () => {
 
     it('falha ao ler as opções de cobrança só esconde o bloco', async () => {
         const { getTitleFormOptionsAction } = await import('./titles');
+        const { ApiError } = await import('@/lib/api/errors');
         apiFetch
             .mockResolvedValueOnce({ items: [] })
             .mockResolvedValueOnce({ items: [] })
-            .mockRejectedValueOnce(new Error('403'));
+            .mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN', 'Sem permissão'));
         apiFetchAllPages.mockResolvedValueOnce([]);
         const result = await getTitleFormOptionsAction('INCOME');
         expect(result.charge).toEqual({ enabled: false, methods: [], chargeByDefault: false });

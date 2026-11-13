@@ -343,8 +343,9 @@ export async function getTitleFormOptionsAction(
 async function loadChargeOptions(): Promise<ChargeOptions> {
     try {
         return await apiFetch('/company/charge-options', chargeOptionsSchema);
-    } catch {
-        return NO_CHARGE_OPTIONS;
+    } catch (error) {
+        if (error instanceof ApiError) return NO_CHARGE_OPTIONS;
+        throw error;
     }
 }
 

@@ -41,8 +41,15 @@ export function ChargeCard({
 
     const run = async (work: () => Promise<{ ok: boolean; message?: string }>, done?: string) => {
         setBusy(true);
-        const result = await work();
-        setBusy(false);
+        let result: { ok: boolean; message?: string };
+        try {
+            result = await work();
+        } catch {
+            notify('error', 'Não foi possível concluir. Tente novamente.');
+            return;
+        } finally {
+            setBusy(false);
+        }
         if (result.ok) {
             if (done) notify('success', done);
             router.refresh();

@@ -267,7 +267,6 @@ export default async function ProfilePage({
                             </div>
                             {asaas ? (
                                 <AsaasPanel
-                                    key={asaas.integration?.id ?? 'sem-integracao'}
                                     integration={asaas.integration}
                                     accounts={asaas.accounts}
                                     readiness={asaas.readiness}

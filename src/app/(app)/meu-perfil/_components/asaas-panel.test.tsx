@@ -90,6 +90,35 @@ describe('AsaasPanel sem integração', () => {
         expect(screen.getByText('token-manual-123')).toBeDefined();
     });
 
+    it('o token do webhook manual continua na tela depois que a página é atualizada', async () => {
+        vi.mocked(connectAsaasAction).mockResolvedValue({
+            ok: true,
+            data: connected({
+                webhookStatus: 'MANUAL',
+                webhook: { url: 'https://api.kontal.test/hook', token: 'token-manual-123' },
+            }),
+        });
+        const { rerender } = render(
+            <AsaasPanel integration={null} accounts={accounts} readiness={[]} pending={[]} />,
+        );
+        fireEvent.change(screen.getByLabelText('Chave de API'), { target: { value: SECRET } });
+        fireEvent.click(screen.getByRole('checkbox', { name: /PIX/ }));
+        await pickAccount('1.1.01 Banco Asaas');
+        fireEvent.click(screen.getByRole('button', { name: 'Conectar Asaas' }));
+        await screen.findByText('token-manual-123');
+        // A revalidação do servidor traz a integração sem o token (ele só existe nesta resposta).
+        rerender(
+            <AsaasPanel
+                integration={connected({ webhookStatus: 'MANUAL' })}
+                accounts={accounts}
+                readiness={[]}
+                pending={[]}
+            />,
+        );
+        expect(screen.getByText('token-manual-123')).toBeDefined();
+        expect(screen.getByText('https://api.kontal.test/hook')).toBeDefined();
+    });
+
     it('mostra o erro da API sem conectar', async () => {
         vi.mocked(connectAsaasAction).mockResolvedValue({
             ok: false,
