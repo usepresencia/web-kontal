@@ -10,17 +10,27 @@ import {
     notificationPageSchema,
     notificationPreferencesSchema,
 } from '@/lib/api/schemas/notification';
+import { reminderDeliveriesPageSchema, reminderRulesSchema } from '@/lib/api/schemas/reminder';
 import { membershipRoleLabel, tenantsSchema } from '@/lib/api/schemas/tenant';
 import { whatsappConnectionsSchema, whatsappOptionsSchema } from '@/lib/api/schemas/whatsapp';
 import { requireSession } from '@/lib/auth/session';
 import { readTenantId } from '@/lib/auth/session-cookies';
-import { Bell, ChevronRight, FlaskConical, Settings2, UserRound } from 'lucide-react';
+import {
+    Bell,
+    CalendarClock,
+    ChevronRight,
+    FlaskConical,
+    Settings2,
+    UserRound,
+} from 'lucide-react';
 import Link from 'next/link';
 import { LogoUpload } from './_components/logo-upload';
 import { NotificationPreferences } from './_components/notification-preferences';
 import { PersonalDataForm } from './_components/personal-data-form';
 import { ProfileSummary } from './_components/profile-summary';
 import { ProfileTabs } from './_components/profile-tabs';
+import { ReminderDeliveries } from './_components/reminder-deliveries';
+import { ReminderRulesPanel } from './_components/reminder-rules-panel';
 import { UsersPanel } from './_components/users-panel';
 import { WhatsAppIcon } from './_components/whatsapp-icon';
 import { WhatsAppIntegration } from './_components/whatsapp-integration';
@@ -50,17 +60,21 @@ export default async function ProfilePage({
             ? requestedSection
             : 'empresa';
     const preferencesOpen = section === 'notificacoes' && first(query.painel) === 'preferencias';
+    const remindersParam = first(query.painel) === 'lembretes';
     const notificationsParams = new URLSearchParams(params);
     notificationsParams.set('secao', 'notificacoes');
     if (unreadOnly) notificationsParams.set('unreadOnly', 'true');
     const preferencesParams = new URLSearchParams(notificationsParams);
     preferencesParams.set('painel', 'preferencias');
+    const remindersParams = new URLSearchParams(notificationsParams);
+    remindersParams.set('painel', 'lembretes');
     const user = await requireSession();
     const company = await apiFetch('/company', companySchema);
     const tenants = await apiFetch('/auth/tenants', tenantsSchema, { tenant: false });
     const tenantId = await readTenantId();
     const role = tenants.find(tenant => tenant.companyId === tenantId)?.role;
     const canEditCompany = role === 'OWNER' || role === 'OPERATIONAL';
+    const remindersOpen = section === 'notificacoes' && remindersParam && role === 'OWNER';
     const roleLabel = membershipRoleLabel(role);
     const companyUsers =
         section === 'usuarios'
@@ -70,7 +84,7 @@ export default async function ProfilePage({
               )
             : null;
     const notifications =
-        section === 'notificacoes' && !preferencesOpen
+        section === 'notificacoes' && !preferencesOpen && !remindersOpen
             ? await apiFetch(
                   `/notifications?${params}&unreadOnly=${unreadOnly}`,
                   notificationPageSchema,
@@ -79,6 +93,15 @@ export default async function ProfilePage({
 
     const preferences = preferencesOpen
         ? await apiFetch('/notifications/preferences', notificationPreferencesSchema)
+        : null;
+    const reminders = remindersOpen
+        ? await Promise.all([
+              apiFetch('/company/reminder-rules', reminderRulesSchema),
+              apiFetch(
+                  '/company/reminder-deliveries?page=1&pageSize=10',
+                  reminderDeliveriesPageSchema,
+              ),
+          ])
         : null;
     const whatsapp =
         section === 'whatsapp' && !allowDevPreview
@@ -116,7 +139,7 @@ export default async function ProfilePage({
                                     label: 'Notificações',
                                     icon: Bell,
                                     params: notificationsParams,
-                                    active: !preferencesOpen,
+                                    active: !preferencesOpen && !remindersOpen,
                                 },
                                 {
                                     label: 'Preferências de notificação',
@@ -124,6 +147,16 @@ export default async function ProfilePage({
                                     params: preferencesParams,
                                     active: preferencesOpen,
                                 },
+                                ...(role === 'OWNER'
+                                    ? [
+                                          {
+                                              label: 'Lembretes de vencimento',
+                                              icon: CalendarClock,
+                                              params: remindersParams,
+                                              active: remindersOpen,
+                                          },
+                                      ]
+                                    : []),
                             ].map(({ label, icon: Icon, params: itemParams, active }) => (
                                 <Link
                                     key={label}
@@ -156,7 +189,12 @@ export default async function ProfilePage({
                     )}
                 </div>
                 <div className="min-w-0">
-                    {preferencesOpen && preferences ? (
+                    {remindersOpen && reminders ? (
+                        <div className="space-y-4">
+                            <ReminderRulesPanel rules={reminders[0]} />
+                            <ReminderDeliveries initial={reminders[1]} />
+                        </div>
+                    ) : preferencesOpen && preferences ? (
                         <NotificationPreferences
                             key={JSON.stringify(preferences)}
                             preferences={preferences}

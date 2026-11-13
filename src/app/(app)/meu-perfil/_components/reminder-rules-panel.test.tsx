@@ -1,0 +1,153 @@
+// @vitest-environment jsdom
+import { deleteReminderRuleAction, saveReminderRuleAction } from '@/actions/reminders';
+import type { ReminderRule } from '@/lib/api/schemas/reminder';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { ReminderRulesPanel } from './reminder-rules-panel';
+
+vi.mock('@/actions/reminders', () => ({
+    saveReminderRuleAction: vi.fn(),
+    deleteReminderRuleAction: vi.fn(),
+}));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock('@/lib/_utils/notify', () => ({ notify: vi.fn() }));
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const rule = (n: number, partial: Partial<ReminderRule>): ReminderRule => ({
+    id: id(n),
+    kind: 'PAYABLE',
+    timing: 'BEFORE',
+    days: 3,
+    isActive: true,
+    templateId: null,
+    ...partial,
+});
+const RULES: ReminderRule[] = [
+    rule(1, { kind: 'PAYABLE', timing: 'BEFORE', days: 3 }),
+    rule(2, { kind: 'PAYABLE', timing: 'ON_DUE', days: 0 }),
+    rule(3, { kind: 'RECEIVABLE', timing: 'BEFORE', days: 7 }),
+    rule(4, { kind: 'RECEIVABLE', timing: 'BEFORE', days: 3 }),
+    rule(5, { kind: 'RECEIVABLE', timing: 'ON_DUE', days: 0 }),
+    rule(6, { kind: 'RECEIVABLE', timing: 'AFTER', days: 3 }),
+    rule(7, { kind: 'RECEIVABLE', timing: 'AFTER', days: 7, isActive: false }),
+];
+
+beforeEach(() => {
+    vi.mocked(saveReminderRuleAction).mockResolvedValue({ ok: true });
+    vi.mocked(deleteReminderRuleAction).mockResolvedValue({ ok: true });
+});
+afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+});
+
+const payable = () => screen.getByRole('region', { name: 'Contas a pagar' });
+const receivable = () => screen.getByRole('region', { name: 'Contas a receber' });
+const header = (scope: HTMLElement, text: string) =>
+    within(scope).getByRole('button', { name: new RegExp(text) });
+
+it('mostra as regras de cada tipo como frases, sem número negativo', () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    expect(header(payable(), '3 dias antes do vencimento')).toBeDefined();
+    expect(header(payable(), 'No dia do vencimento')).toBeDefined();
+    expect(
+        within(receivable()).getAllByText(/antes do vencimento|após o vencimento/).length,
+    ).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toMatch(/-\d+ dias?/);
+});
+
+it('abre só a primeira de cada coluna e mantém uma expandida por vez', () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    const first = header(payable(), '3 dias antes do vencimento');
+    const second = header(payable(), 'No dia do vencimento');
+    expect(first.getAttribute('aria-expanded')).toBe('true');
+    expect(second.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(second);
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    expect(second.getAttribute('aria-expanded')).toBe('true');
+});
+
+it('pagina as regras de três em três e abre a primeira da nova página', () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    expect(within(receivable()).queryByText('7 dias após o vencimento')).toBeNull();
+    fireEvent.click(within(receivable()).getByRole('button', { name: 'Página 2' }));
+    expect(within(receivable()).getByText('7 dias após o vencimento')).toBeDefined();
+    const next = header(receivable(), '3 dias após o vencimento');
+    expect(next.getAttribute('aria-expanded')).toBe('true');
+    expect(within(payable()).queryByRole('button', { name: 'Página 2' })).toBeNull();
+});
+
+it('no dia do vencimento não pede os dias', () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    fireEvent.click(header(payable(), 'No dia do vencimento'));
+    expect(within(payable()).queryByLabelText('Dias')).toBeNull();
+    fireEvent.click(header(payable(), '3 dias antes do vencimento'));
+    expect((within(payable()).getByLabelText('Dias') as HTMLInputElement).value).toBe('3');
+});
+
+it('liga e desliga a regra pelo interruptor', async () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    fireEvent.click(within(payable()).getByRole('switch', { name: 'Regra 1 ativa' }));
+    await waitFor(() =>
+        expect(saveReminderRuleAction).toHaveBeenCalledWith({ id: id(1), isActive: false }),
+    );
+});
+
+it('grava os dias ao sair do campo', async () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    const days = within(payable()).getByLabelText('Dias');
+    fireEvent.change(days, { target: { value: '5' } });
+    fireEvent.blur(days);
+    await waitFor(() =>
+        expect(saveReminderRuleAction).toHaveBeenCalledWith({
+            id: id(1),
+            timing: 'BEFORE',
+            days: 5,
+        }),
+    );
+});
+
+it('trocar para no dia do vencimento zera os dias', async () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    fireEvent.change(within(payable()).getByLabelText('Momento'), { target: { value: 'ON_DUE' } });
+    await waitFor(() =>
+        expect(saveReminderRuleAction).toHaveBeenCalledWith({
+            id: id(1),
+            timing: 'ON_DUE',
+            days: 0,
+        }),
+    );
+});
+
+it('remove a regra aberta', async () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    fireEvent.click(within(payable()).getByRole('button', { name: 'Remover regra' }));
+    await waitFor(() => expect(deleteReminderRuleAction).toHaveBeenCalledWith(id(1)));
+});
+
+it('adiciona uma regra nova no tipo da coluna', async () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    fireEvent.click(within(payable()).getByRole('button', { name: '+ Adicionar regra' }));
+    await waitFor(() =>
+        expect(saveReminderRuleAction).toHaveBeenCalledWith({
+            kind: 'PAYABLE',
+            timing: 'BEFORE',
+            days: 1,
+        }),
+    );
+});
+
+it('desabilita o adicionar ao chegar em cinco regras do tipo', () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    expect(
+        (
+            within(receivable()).getByRole('button', {
+                name: '+ Adicionar regra',
+            }) as HTMLButtonElement
+        ).disabled,
+    ).toBe(true);
+    expect(
+        (within(payable()).getByRole('button', { name: '+ Adicionar regra' }) as HTMLButtonElement)
+            .disabled,
+    ).toBe(false);
+});

@@ -1,0 +1,42 @@
+import { z } from 'zod';
+import { pageSchema } from './page';
+
+export const reminderKindSchema = z.enum(['PAYABLE', 'RECEIVABLE']);
+export const reminderTimingSchema = z.enum(['BEFORE', 'ON_DUE', 'AFTER']);
+export const reminderDeliveryStatusSchema = z.enum([
+    'SENT',
+    'SCHEDULED',
+    'CANCELLED',
+    'NO_CHANNEL',
+    'FAILED',
+]);
+
+export const reminderRuleSchema = z.object({
+    id: z.uuid(),
+    kind: reminderKindSchema,
+    timing: reminderTimingSchema,
+    days: z.number().int().min(0).max(30),
+    isActive: z.boolean(),
+    templateId: z.string().nullable(),
+});
+export const reminderRulesSchema = z.array(reminderRuleSchema);
+
+const reminderDeliverySchema = z.object({
+    id: z.uuid(),
+    titleDescription: z.string().nullable(),
+    kind: reminderKindSchema,
+    timing: reminderTimingSchema,
+    days: z.number().int().nonnegative(),
+    recipientLabel: z.string(),
+    channel: z.enum(['EMAIL', 'WHATSAPP']),
+    status: reminderDeliveryStatusSchema,
+    at: z.iso.datetime(),
+});
+export const reminderDeliveriesPageSchema = pageSchema(reminderDeliverySchema);
+
+export type ReminderKind = z.infer<typeof reminderKindSchema>;
+export type ReminderTiming = z.infer<typeof reminderTimingSchema>;
+export type ReminderRule = z.infer<typeof reminderRuleSchema>;
+export type ReminderDelivery = z.infer<typeof reminderDeliverySchema>;
+export type ReminderDeliveryStatus = z.infer<typeof reminderDeliveryStatusSchema>;
+export type ReminderDeliveriesPage = z.infer<typeof reminderDeliveriesPageSchema>;
