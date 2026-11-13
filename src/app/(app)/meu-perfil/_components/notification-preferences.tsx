@@ -11,6 +11,8 @@ const LABELS = {
     INFO: 'Atualizações do sistema',
     INVITATION_RECEIVED: 'Convites recebidos',
     INVITATION_ACCEPTED: 'Convites aceitos',
+    PAYABLE_DUE: 'Conta a pagar vencendo',
+    PAYABLE_OVERDUE: 'Conta a pagar atrasada',
 };
 const CHANNELS = [
     ['inApp', 'No sistema'],

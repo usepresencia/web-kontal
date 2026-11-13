@@ -11,6 +11,8 @@ const preferences = [
     { type: 'INFO', inApp: true, email: false, whatsapp: false },
     { type: 'INVITATION_RECEIVED', inApp: true, email: true, whatsapp: false },
     { type: 'INVITATION_ACCEPTED', inApp: true, email: false, whatsapp: true },
+    { type: 'PAYABLE_DUE', inApp: true, email: true, whatsapp: false },
+    { type: 'PAYABLE_OVERDUE', inApp: true, email: true, whatsapp: false },
 ];
 const form = (value: unknown) => {
     const data = new FormData();

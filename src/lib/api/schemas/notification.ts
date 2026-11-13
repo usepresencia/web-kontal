@@ -1,10 +1,18 @@
 import { z } from 'zod';
 import { pageSchema } from './page';
+
+const NOTIFICATION_TYPES = [
+    'INFO',
+    'INVITATION_RECEIVED',
+    'INVITATION_ACCEPTED',
+    'PAYABLE_DUE',
+    'PAYABLE_OVERDUE',
+] as const;
 const notificationSchema = z.object({
     id: z.uuid(),
     title: z.string(),
     description: z.string(),
-    type: z.enum(['INFO', 'INVITATION_RECEIVED', 'INVITATION_ACCEPTED']),
+    type: z.enum(NOTIFICATION_TYPES),
     createdAt: z.iso.datetime(),
     readAt: z.iso.datetime().nullable(),
 });
@@ -15,13 +23,13 @@ export type UserNotification = z.infer<typeof notificationSchema>;
 export type NotificationPage = z.infer<typeof notificationPageSchema>;
 
 const notificationPreferenceSchema = z.strictObject({
-    type: z.enum(['INFO', 'INVITATION_RECEIVED', 'INVITATION_ACCEPTED']),
+    type: z.enum(NOTIFICATION_TYPES),
     inApp: z.boolean(),
     email: z.boolean(),
     whatsapp: z.boolean(),
 });
 export const notificationPreferencesSchema = z
     .array(notificationPreferenceSchema)
-    .length(3)
-    .refine(rows => new Set(rows.map(row => row.type)).size === 3);
+    .length(NOTIFICATION_TYPES.length)
+    .refine(rows => new Set(rows.map(row => row.type)).size === NOTIFICATION_TYPES.length);
 export type NotificationPreference = z.infer<typeof notificationPreferenceSchema>;
