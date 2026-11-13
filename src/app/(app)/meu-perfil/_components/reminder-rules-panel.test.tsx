@@ -52,17 +52,46 @@ afterEach(() => {
 
 const payable = () => screen.getByRole('region', { name: 'Contas a pagar' });
 const receivable = () => screen.getByRole('region', { name: 'Contas a receber' });
+/** Cabeçalho que expande ou recolhe o card do tipo de conta. */
+const sectionHeader = (scope: HTMLElement) => within(scope).getAllByRole('button')[0];
+const openSection = (scope: HTMLElement) => fireEvent.click(sectionHeader(scope));
 const header = (scope: HTMLElement, text: string) =>
     within(scope).getByRole('button', { name: new RegExp(text) });
 
-it('mostra as regras de cada tipo como frases, sem número negativo', () => {
+it('mostra as regras como frases, sem número negativo', () => {
     render(<ReminderRulesPanel rules={RULES} />);
     expect(header(payable(), '3 dias antes do vencimento')).toBeDefined();
     expect(header(payable(), 'No dia do vencimento')).toBeDefined();
+    openSection(receivable());
     expect(
         within(receivable()).getAllByText(/antes do vencimento|após o vencimento/).length,
     ).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/-\d+ dias?/);
+});
+
+it('começa com Contas a pagar aberto e Contas a receber recolhido', () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    expect(sectionHeader(payable()).getAttribute('aria-expanded')).toBe('true');
+    expect(sectionHeader(receivable()).getAttribute('aria-expanded')).toBe('false');
+    expect(within(receivable()).queryByText('7 dias antes do vencimento')).toBeNull();
+});
+
+it('abrir um card fecha o outro, e clicar de novo recolhe', () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    openSection(receivable());
+    expect(sectionHeader(payable()).getAttribute('aria-expanded')).toBe('false');
+    expect(sectionHeader(receivable()).getAttribute('aria-expanded')).toBe('true');
+    expect(within(payable()).queryByText('No dia do vencimento')).toBeNull();
+    openSection(receivable());
+    expect(sectionHeader(receivable()).getAttribute('aria-expanded')).toBe('false');
+});
+
+it('diz quem recebe cada tipo e quantas regras tem', () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    expect(within(payable()).getByText('Quem recebe: você, dono da empresa')).toBeDefined();
+    expect(within(receivable()).getByText('Quem recebe: o cliente, dono do título')).toBeDefined();
+    expect(within(payable()).getByText('2 regras')).toBeDefined();
+    expect(within(receivable()).getByText('5 regras')).toBeDefined();
 });
 
 it('abre só a primeira de cada coluna e mantém uma expandida por vez', () => {
@@ -78,6 +107,7 @@ it('abre só a primeira de cada coluna e mantém uma expandida por vez', () => {
 
 it('pagina as regras de três em três e abre a primeira da nova página', () => {
     render(<ReminderRulesPanel rules={RULES} />);
+    openSection(receivable());
     expect(within(receivable()).queryByText('7 dias após o vencimento')).toBeNull();
     fireEvent.click(within(receivable()).getByRole('button', { name: 'Página 2' }));
     expect(within(receivable()).getByText('7 dias após o vencimento')).toBeDefined();
@@ -151,15 +181,19 @@ it('desabilita o adicionar ao chegar em cinco regras do tipo', () => {
     render(<ReminderRulesPanel rules={RULES} />);
     expect(
         (
+            within(payable()).getByRole('button', {
+                name: 'Adicionar regra',
+            }) as HTMLButtonElement
+        ).disabled,
+    ).toBe(false);
+    openSection(receivable());
+    expect(
+        (
             within(receivable()).getByRole('button', {
                 name: 'Adicionar regra',
             }) as HTMLButtonElement
         ).disabled,
     ).toBe(true);
-    expect(
-        (within(payable()).getByRole('button', { name: 'Adicionar regra' }) as HTMLButtonElement)
-            .disabled,
-    ).toBe(false);
 });
 
 it('oferece só os templates compatíveis e mostra a prévia do escolhido', async () => {

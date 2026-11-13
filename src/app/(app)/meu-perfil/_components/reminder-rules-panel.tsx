@@ -3,9 +3,10 @@
 import { deleteReminderRuleAction, saveReminderRuleAction } from '@/actions/reminders';
 import { Pagination } from '@/lib/_components/pagination';
 import { Button } from '@/lib/_components/ui/button';
+import { cn } from '@/lib/_utils/cn';
 import { notify } from '@/lib/_utils/notify';
 import type { ReminderKind, ReminderRule } from '@/lib/api/schemas/reminder';
-import { Plus } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { ReminderRuleCard, type RuleChange } from './reminder-rule-card';
@@ -18,11 +19,15 @@ function RuleColumn({
     title,
     recipient,
     rules,
+    open,
+    onToggle,
 }: {
     kind: ReminderKind;
     title: string;
     recipient: string;
     rules: ReminderRule[];
+    open: boolean;
+    onToggle: () => void;
 }) {
     const router = useRouter();
     const [pending, startTransition] = useTransition();
@@ -59,74 +64,111 @@ function RuleColumn({
             aria-label={title}
             className="bg-card flex min-w-0 flex-col gap-4 rounded-2xl p-5 shadow-sm"
         >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h3 className="font-display text-base font-semibold">{title}</h3>
-                    <p className="text-muted-foreground mt-0.5 text-xs">{recipient}</p>
-                </div>
-                <Button
+            <div className="flex items-start gap-3">
+                <button
                     type="button"
-                    variant="cancel"
-                    size="action"
-                    disabled={pending || rules.length >= MAX_RULES}
-                    onClick={() => {
-                        awaiting.current = true;
-                        run(() => saveReminderRuleAction({ kind, timing: 'BEFORE', days: 1 }));
-                    }}
+                    aria-expanded={open}
+                    aria-controls={`reminder-section-${kind}`}
+                    onClick={onToggle}
+                    className="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left focus-visible:ring-2 focus-visible:outline-none"
                 >
-                    <Plus className="size-4" />
-                    Adicionar regra
-                </Button>
-            </div>
-            <div className="space-y-2">
-                {rules.slice(first, first + PAGE_SIZE).map((rule, offset) => (
-                    <ReminderRuleCard
-                        key={`${rule.id}-${rule.timing}-${rule.days}`}
-                        rule={rule}
-                        position={first + offset + 1}
-                        expanded={expanded === rule.id}
-                        busy={pending}
-                        onToggle={() => setExpanded(open => (open === rule.id ? null : rule.id))}
-                        onChange={(change: RuleChange) =>
-                            run(() => saveReminderRuleAction({ id: rule.id, ...change }))
-                        }
-                        onRemove={() => {
-                            setExpanded(null);
-                            run(() => deleteReminderRuleAction(rule.id));
-                        }}
+                    <span className="min-w-0 flex-1">
+                        <span className="font-display block text-base font-semibold">{title}</span>
+                        <span className="text-muted-foreground mt-0.5 block text-xs">
+                            {recipient}
+                        </span>
+                    </span>
+                    <span className="bg-background text-muted-foreground shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
+                        {rules.length} {rules.length === 1 ? 'regra' : 'regras'}
+                    </span>
+                    <ChevronDown
+                        className={cn(
+                            'text-muted-foreground size-4 shrink-0 transition-transform',
+                            open && 'rotate-180',
+                        )}
+                        aria-hidden="true"
                     />
-                ))}
+                </button>
             </div>
-            {rules.length > PAGE_SIZE && (
-                <Pagination
-                    page={current}
-                    pageSize={PAGE_SIZE}
-                    total={rules.length}
-                    onPageChange={next => {
-                        setPage(next);
-                        setExpanded(rules[(next - 1) * PAGE_SIZE]?.id ?? null);
-                    }}
-                />
+            {open && (
+                <div id={`reminder-section-${kind}`} className="space-y-4">
+                    <div className="flex justify-end">
+                        <Button
+                            type="button"
+                            variant="cancel"
+                            size="action"
+                            disabled={pending || rules.length >= MAX_RULES}
+                            onClick={() => {
+                                awaiting.current = true;
+                                run(() =>
+                                    saveReminderRuleAction({ kind, timing: 'BEFORE', days: 1 }),
+                                );
+                            }}
+                        >
+                            <Plus className="size-4" />
+                            Adicionar regra
+                        </Button>
+                    </div>
+                    <div className="space-y-2">
+                        {rules.slice(first, first + PAGE_SIZE).map((rule, offset) => (
+                            <ReminderRuleCard
+                                key={`${rule.id}-${rule.timing}-${rule.days}`}
+                                rule={rule}
+                                position={first + offset + 1}
+                                expanded={expanded === rule.id}
+                                busy={pending}
+                                onToggle={() =>
+                                    setExpanded(open => (open === rule.id ? null : rule.id))
+                                }
+                                onChange={(change: RuleChange) =>
+                                    run(() => saveReminderRuleAction({ id: rule.id, ...change }))
+                                }
+                                onRemove={() => {
+                                    setExpanded(null);
+                                    run(() => deleteReminderRuleAction(rule.id));
+                                }}
+                            />
+                        ))}
+                    </div>
+                    {rules.length > PAGE_SIZE && (
+                        <Pagination
+                            page={current}
+                            pageSize={PAGE_SIZE}
+                            total={rules.length}
+                            onPageChange={next => {
+                                setPage(next);
+                                setExpanded(rules[(next - 1) * PAGE_SIZE]?.id ?? null);
+                            }}
+                        />
+                    )}
+                </div>
             )}
         </section>
     );
 }
 
-/** Regras de lembrete de vencimento da empresa, uma coluna por tipo de conta. */
+/** Regras de lembrete de vencimento da empresa, um card expansível por tipo de conta. */
 export function ReminderRulesPanel({ rules }: { rules: ReminderRule[] }) {
+    const [open, setOpen] = useState<ReminderKind | null>('PAYABLE');
+    const toggle = (kind: ReminderKind) => () =>
+        setOpen(current => (current === kind ? null : kind));
     return (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-4">
             <RuleColumn
                 kind="PAYABLE"
                 title="Contas a pagar"
                 recipient="Quem recebe: você, dono da empresa"
                 rules={rules.filter(rule => rule.kind === 'PAYABLE')}
+                open={open === 'PAYABLE'}
+                onToggle={toggle('PAYABLE')}
             />
             <RuleColumn
                 kind="RECEIVABLE"
                 title="Contas a receber"
-                recipient="Quem recebe: a contraparte do título"
+                recipient="Quem recebe: o cliente, dono do título"
                 rules={rules.filter(rule => rule.kind === 'RECEIVABLE')}
+                open={open === 'RECEIVABLE'}
+                onToggle={toggle('RECEIVABLE')}
             />
         </div>
     );
