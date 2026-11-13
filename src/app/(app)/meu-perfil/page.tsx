@@ -10,7 +10,11 @@ import {
     notificationPageSchema,
     notificationPreferencesSchema,
 } from '@/lib/api/schemas/notification';
-import { reminderDeliveriesPageSchema, reminderRulesSchema } from '@/lib/api/schemas/reminder';
+import {
+    eventRulesSchema,
+    reminderDeliveriesPageSchema,
+    reminderRulesSchema,
+} from '@/lib/api/schemas/reminder';
 import { membershipRoleLabel, tenantsSchema } from '@/lib/api/schemas/tenant';
 import { whatsappConnectionsSchema, whatsappOptionsSchema } from '@/lib/api/schemas/whatsapp';
 import { requireSession } from '@/lib/auth/session';
@@ -97,6 +101,7 @@ export default async function ProfilePage({
     const reminders = remindersOpen
         ? await Promise.all([
               apiFetch('/company/reminder-rules', reminderRulesSchema),
+              apiFetch('/company/event-rules', eventRulesSchema),
               apiFetch(
                   '/company/reminder-deliveries?page=1&pageSize=10',
                   reminderDeliveriesPageSchema,
@@ -191,8 +196,8 @@ export default async function ProfilePage({
                 <div className="min-w-0">
                     {remindersOpen && reminders ? (
                         <div className="space-y-4">
-                            <ReminderRulesPanel rules={reminders[0]} />
-                            <ReminderDeliveries initial={reminders[1]} />
+                            <ReminderRulesPanel rules={reminders[0]} events={reminders[1]} />
+                            <ReminderDeliveries initial={reminders[2]} />
                         </div>
                     ) : preferencesOpen && preferences ? (
                         <NotificationPreferences

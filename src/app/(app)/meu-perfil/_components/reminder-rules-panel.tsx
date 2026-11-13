@@ -1,15 +1,20 @@
 'use client';
 
-import { deleteReminderRuleAction, saveReminderRuleAction } from '@/actions/reminders';
+import {
+    deleteReminderRuleAction,
+    saveEventRuleAction,
+    saveReminderRuleAction,
+} from '@/actions/reminders';
 import { Pagination } from '@/lib/_components/pagination';
 import { Button } from '@/lib/_components/ui/button';
 import { cn } from '@/lib/_utils/cn';
 import { notify } from '@/lib/_utils/notify';
-import type { ReminderKind, ReminderRule } from '@/lib/api/schemas/reminder';
+import type { EventRule, ReminderKind, ReminderRule } from '@/lib/api/schemas/reminder';
 import { ChevronDown, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { isWhatsAppDevMode } from '../_utils/whatsapp-preview';
+import { EventRuleRow, type EventRuleChange } from './event-rule-row';
 import { ReminderRuleCard, type RuleChange } from './reminder-rule-card';
 
 const PAGE_SIZE = 3;
@@ -20,11 +25,13 @@ function RuleColumn({
     title,
     recipient,
     rules,
+    events,
 }: {
     kind: ReminderKind;
     title: string;
     recipient: string;
     rules: ReminderRule[];
+    events: EventRule[];
 }) {
     const [open, setOpen] = useState(true);
     const router = useRouter();
@@ -116,44 +123,74 @@ function RuleColumn({
                 </div>
             </div>
             {open && (
-                <div id={`reminder-section-${kind}`} className="space-y-4">
+                <div id={`reminder-section-${kind}`} className="space-y-5">
                     <div className="space-y-2">
-                        {rules.slice(first, first + PAGE_SIZE).map((rule, offset) => (
-                            <ReminderRuleCard
-                                key={`${rule.id}-${rule.timing}-${rule.days}`}
-                                rule={rule}
-                                position={first + offset + 1}
-                                expanded={expanded === rule.id}
-                                busy={pending}
-                                onToggle={() =>
-                                    setExpanded(open => (open === rule.id ? null : rule.id))
-                                }
-                                onChange={(change: RuleChange) => {
-                                    // Os templates da simulação não existem na API: a escolha fica só na tela.
-                                    if (
-                                        isWhatsAppDevMode() &&
-                                        Object.keys(change).join() === 'templateId'
-                                    )
-                                        return;
-                                    run(() => saveReminderRuleAction({ id: rule.id, ...change }));
-                                }}
-                                onRemove={() => {
-                                    setExpanded(null);
-                                    run(() => deleteReminderRuleAction(rule.id));
+                        <h4 className="text-muted-foreground text-xs font-semibold uppercase">
+                            Lembretes de vencimento
+                        </h4>
+                        <div className="space-y-2">
+                            {rules.slice(first, first + PAGE_SIZE).map((rule, offset) => (
+                                <ReminderRuleCard
+                                    key={`${rule.id}-${rule.timing}-${rule.days}`}
+                                    rule={rule}
+                                    position={first + offset + 1}
+                                    expanded={expanded === rule.id}
+                                    busy={pending}
+                                    onToggle={() =>
+                                        setExpanded(open => (open === rule.id ? null : rule.id))
+                                    }
+                                    onChange={(change: RuleChange) => {
+                                        // Os templates da simulação não existem na API: a escolha fica só na tela.
+                                        if (
+                                            isWhatsAppDevMode() &&
+                                            Object.keys(change).join() === 'templateId'
+                                        )
+                                            return;
+                                        run(() =>
+                                            saveReminderRuleAction({ id: rule.id, ...change }),
+                                        );
+                                    }}
+                                    onRemove={() => {
+                                        setExpanded(null);
+                                        run(() => deleteReminderRuleAction(rule.id));
+                                    }}
+                                />
+                            ))}
+                        </div>
+                        {rules.length > PAGE_SIZE && (
+                            <Pagination
+                                page={current}
+                                pageSize={PAGE_SIZE}
+                                total={rules.length}
+                                onPageChange={next => {
+                                    setPage(next);
+                                    setExpanded(rules[(next - 1) * PAGE_SIZE]?.id ?? null);
                                 }}
                             />
-                        ))}
+                        )}
                     </div>
-                    {rules.length > PAGE_SIZE && (
-                        <Pagination
-                            page={current}
-                            pageSize={PAGE_SIZE}
-                            total={rules.length}
-                            onPageChange={next => {
-                                setPage(next);
-                                setExpanded(rules[(next - 1) * PAGE_SIZE]?.id ?? null);
-                            }}
-                        />
+                    {events.length > 0 && (
+                        <div className="space-y-2">
+                            <h4 className="text-muted-foreground text-xs font-semibold uppercase">
+                                Avisos de movimentação
+                            </h4>
+                            {events.map(event => (
+                                <EventRuleRow
+                                    key={event.id}
+                                    rule={event}
+                                    busy={pending}
+                                    onChange={(change: EventRuleChange) => {
+                                        // Os templates da simulação não existem na API: a escolha fica só na tela.
+                                        if (
+                                            isWhatsAppDevMode() &&
+                                            Object.keys(change).join() === 'templateId'
+                                        )
+                                            return;
+                                        run(() => saveEventRuleAction(event.id, change));
+                                    }}
+                                />
+                            ))}
+                        </div>
                     )}
                 </div>
             )}
@@ -162,7 +199,13 @@ function RuleColumn({
 }
 
 /** Regras de lembrete de vencimento da empresa, um card expansível por tipo de conta, em duas colunas. */
-export function ReminderRulesPanel({ rules }: { rules: ReminderRule[] }) {
+export function ReminderRulesPanel({
+    rules,
+    events = [],
+}: {
+    rules: ReminderRule[];
+    events?: EventRule[];
+}) {
     return (
         <div className="grid items-start gap-4 md:grid-cols-2">
             <RuleColumn
@@ -170,12 +213,14 @@ export function ReminderRulesPanel({ rules }: { rules: ReminderRule[] }) {
                 title="Contas a pagar"
                 recipient="Quem recebe: você, dono da empresa"
                 rules={rules.filter(rule => rule.kind === 'PAYABLE')}
+                events={events.filter(event => event.kind === 'PAYABLE')}
             />
             <RuleColumn
                 kind="RECEIVABLE"
                 title="Contas a receber"
                 recipient="Quem recebe: o cliente, dono do título"
                 rules={rules.filter(rule => rule.kind === 'RECEIVABLE')}
+                events={events.filter(event => event.kind === 'RECEIVABLE')}
             />
         </div>
     );

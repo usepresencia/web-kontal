@@ -4,8 +4,10 @@ import { revalidatePath } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     deleteReminderRuleAction,
+    loadEventTemplatesAction,
     loadReminderDeliveriesAction,
     loadReminderTemplatesAction,
+    saveEventRuleAction,
     saveReminderRuleAction,
 } from './reminders';
 vi.mock('server-only', () => ({}));
@@ -112,6 +114,55 @@ describe('template da regra', () => {
         await loadReminderTemplatesAction('AFTER');
         expect(apiFetch).toHaveBeenCalledWith(
             '/company/reminder-rules/templates?timing=AFTER',
+            expect.anything(),
+        );
+    });
+});
+
+describe('regras de aviso de movimentação', () => {
+    it('liga e desliga o aviso pelo id', async () => {
+        vi.mocked(apiFetch).mockResolvedValue({});
+        expect(await saveEventRuleAction(id, { isActive: false })).toEqual({ ok: true });
+        expect(apiFetch).toHaveBeenCalledWith(`/company/event-rules/${id}`, expect.anything(), {
+            method: 'PATCH',
+            body: { isActive: false },
+        });
+        expect(revalidatePath).toHaveBeenCalledWith('/meu-perfil');
+    });
+    it('grava e limpa o template do aviso', async () => {
+        vi.mocked(apiFetch).mockResolvedValue({});
+        await saveEventRuleAction(id, { templateId: 'tpl-1' });
+        expect(apiFetch).toHaveBeenLastCalledWith(`/company/event-rules/${id}`, expect.anything(), {
+            method: 'PATCH',
+            body: { templateId: 'tpl-1' },
+        });
+        await saveEventRuleAction(id, { templateId: null });
+        expect(apiFetch).toHaveBeenLastCalledWith(`/company/event-rules/${id}`, expect.anything(), {
+            method: 'PATCH',
+            body: { templateId: null },
+        });
+    });
+    it.each([
+        ['id malformado', '../x', { isActive: true }],
+        ['patch vazio', id, {}],
+    ])('recusa sem chamar a API: %s', async (_n, ruleId, patch) => {
+        expect((await saveEventRuleAction(ruleId, patch)).ok).toBe(false);
+        expect(apiFetch).not.toHaveBeenCalled();
+    });
+    it('devolve a mensagem de erro da API', async () => {
+        vi.mocked(apiFetch).mockRejectedValue(
+            new ApiError(400, 'VALIDATION_ERROR', 'Esse template não serve para este aviso.', {}),
+        );
+        expect(await saveEventRuleAction(id, { templateId: 'x' })).toEqual({
+            ok: false,
+            message: 'Esse template não serve para este aviso.',
+        });
+    });
+    it('lista os templates compatíveis com o evento', async () => {
+        vi.mocked(apiFetch).mockResolvedValue([]);
+        await loadEventTemplatesAction('SETTLED');
+        expect(apiFetch).toHaveBeenCalledWith(
+            '/company/event-rules/templates?event=SETTLED',
             expect.anything(),
         );
     });

@@ -2,10 +2,13 @@
 import { apiFetch } from '@/lib/api/client';
 import { stateFromApiError } from '@/lib/api/form-state';
 import {
+    eventKindSchema,
+    eventRuleSchema,
     reminderDeliveriesPageSchema,
     reminderRuleSchema,
     reminderTemplatesSchema,
     reminderTimingSchema,
+    type EventKind,
     type ReminderDeliveriesPage,
     type ReminderDeliveryStatus,
     type ReminderTemplate,
@@ -91,4 +94,39 @@ export async function loadReminderTemplatesAction(
 ): Promise<ReminderTemplate[]> {
     const parsed = reminderTimingSchema.parse(timing);
     return apiFetch(`/company/reminder-rules/templates?timing=${parsed}`, reminderTemplatesSchema);
+}
+
+const eventPatchSchema = z
+    .strictObject({
+        isActive: z.boolean().optional(),
+        templateId: z.string().min(1).max(100).nullable().optional(),
+    })
+    .refine(patch => Object.keys(patch).length > 0);
+
+/** Liga, desliga ou escolhe o template de um aviso de movimentação. */
+export async function saveEventRuleAction(
+    id: string,
+    patch: z.input<typeof eventPatchSchema>,
+): Promise<ReminderActionResult> {
+    const ruleId = z.uuid().safeParse(id);
+    const body = eventPatchSchema.safeParse(patch);
+    if (!ruleId.success || !body.success)
+        return { ok: false, message: 'Confira os dados do aviso.' };
+    try {
+        await apiFetch(`/company/event-rules/${ruleId.data}`, eventRuleSchema, {
+            method: 'PATCH',
+            body: body.data,
+        });
+    } catch (error) {
+        const state = stateFromApiError(error);
+        return { ok: false, message: state.message ?? 'Não foi possível salvar o aviso.' };
+    }
+    revalidatePath('/meu-perfil');
+    return { ok: true };
+}
+
+/** Templates de WhatsApp que o aviso pode usar, conforme o evento. */
+export async function loadEventTemplatesAction(event: EventKind): Promise<ReminderTemplate[]> {
+    const parsed = eventKindSchema.parse(event);
+    return apiFetch(`/company/event-rules/templates?event=${parsed}`, reminderTemplatesSchema);
 }

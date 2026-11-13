@@ -7,6 +7,8 @@ const NOTIFICATION_TYPES = [
     'INVITATION_ACCEPTED',
     'PAYABLE_DUE',
     'PAYABLE_OVERDUE',
+    'PAYABLE_CREATED',
+    'PAYABLE_PAID',
 ] as const;
 const notificationSchema = z.object({
     id: z.uuid(),

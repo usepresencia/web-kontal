@@ -28,6 +28,16 @@ export const reminderTemplateSchema = z.object({
 });
 export const reminderTemplatesSchema = z.array(reminderTemplateSchema);
 
+export const eventKindSchema = z.enum(['CREATED', 'SETTLED']);
+export const eventRuleSchema = z.object({
+    id: z.uuid(),
+    kind: reminderKindSchema,
+    event: eventKindSchema,
+    isActive: z.boolean(),
+    templateId: z.string().nullable(),
+});
+export const eventRulesSchema = z.array(eventRuleSchema);
+
 const reminderDeliverySchema = z.object({
     id: z.uuid(),
     titleDescription: z.string().nullable(),
@@ -44,6 +54,8 @@ export const reminderDeliveriesPageSchema = pageSchema(reminderDeliverySchema);
 export type ReminderKind = z.infer<typeof reminderKindSchema>;
 export type ReminderTiming = z.infer<typeof reminderTimingSchema>;
 export type ReminderRule = z.infer<typeof reminderRuleSchema>;
+export type EventKind = z.infer<typeof eventKindSchema>;
+export type EventRule = z.infer<typeof eventRuleSchema>;
 export type ReminderTemplate = z.infer<typeof reminderTemplateSchema>;
 export type ReminderDelivery = z.infer<typeof reminderDeliverySchema>;
 export type ReminderDeliveryStatus = z.infer<typeof reminderDeliveryStatusSchema>;

@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import {
     deleteReminderRuleAction,
+    loadEventTemplatesAction,
     loadReminderTemplatesAction,
+    saveEventRuleAction,
     saveReminderRuleAction,
 } from '@/actions/reminders';
-import type { ReminderRule } from '@/lib/api/schemas/reminder';
+import type { EventRule, ReminderRule } from '@/lib/api/schemas/reminder';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReminderRulesPanel } from './reminder-rules-panel';
@@ -13,6 +15,8 @@ vi.mock('@/actions/reminders', () => ({
     saveReminderRuleAction: vi.fn(),
     deleteReminderRuleAction: vi.fn(),
     loadReminderTemplatesAction: vi.fn(),
+    saveEventRuleAction: vi.fn(),
+    loadEventTemplatesAction: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/lib/_utils/notify', () => ({ notify: vi.fn() }));
@@ -37,7 +41,21 @@ const RULES: ReminderRule[] = [
     rule(7, { kind: 'RECEIVABLE', timing: 'AFTER', days: 7, isActive: false }),
 ];
 
+const ev = (n: number, kind: EventRule['kind'], event: EventRule['event'], isActive: boolean) =>
+    ({ id: id(100 + n), kind, event, isActive, templateId: null }) as EventRule;
+const EVENTS: EventRule[] = [
+    ev(1, 'PAYABLE', 'CREATED', true),
+    ev(2, 'PAYABLE', 'SETTLED', true),
+    ev(3, 'RECEIVABLE', 'CREATED', false),
+    ev(4, 'RECEIVABLE', 'SETTLED', true),
+];
+
 beforeEach(() => {
+    vi.mocked(saveEventRuleAction).mockResolvedValue({ ok: true });
+    vi.mocked(loadEventTemplatesAction).mockResolvedValue([
+        { id: 'ev-1', name: 'aviso_movimentacao', bodyText: 'Movimentação em {{2}}.' },
+        { id: 'ev-2', name: 'confirmacao_curta', bodyText: 'Confirmado: {{2}}.' },
+    ]);
     vi.mocked(saveReminderRuleAction).mockResolvedValue({ ok: true });
     vi.mocked(deleteReminderRuleAction).mockResolvedValue({ ok: true });
     vi.mocked(loadReminderTemplatesAction).mockResolvedValue([
@@ -324,5 +342,99 @@ describe('layout do cabeçalho e da regra', () => {
         render(<ReminderRulesPanel rules={RULES} />);
         const remove = within(payable()).getByRole('button', { name: 'Remover regra' });
         expect(remove.parentElement?.className).toContain('justify-end');
+    });
+});
+
+describe('avisos de movimentação', () => {
+    it('cada card traz duas seções: lembretes de vencimento e avisos de movimentação', () => {
+        render(<ReminderRulesPanel rules={RULES} events={EVENTS} />);
+        for (const scope of [payable(), receivable()]) {
+            expect(within(scope).getByText('Lembretes de vencimento')).toBeDefined();
+            expect(within(scope).getByText('Avisos de movimentação')).toBeDefined();
+        }
+    });
+
+    it('mostra as linhas fixas de cada categoria, com o estado de cada aviso', () => {
+        render(<ReminderRulesPanel rules={RULES} events={EVENTS} />);
+        const state = (scope: HTMLElement, label: string) =>
+            within(scope).getByRole('switch', { name: label }).getAttribute('aria-checked');
+        expect(state(payable(), 'Nova conta a pagar criada')).toBe('true');
+        expect(state(payable(), 'Pagamento realizado')).toBe('true');
+        expect(state(receivable(), 'Nova conta a receber criada')).toBe('false');
+        expect(state(receivable(), 'Recebimento confirmado')).toBe('true');
+        expect(within(payable()).queryByText('Recebimento confirmado')).toBeNull();
+    });
+
+    it('liga e desliga o aviso pelo interruptor', async () => {
+        render(<ReminderRulesPanel rules={RULES} events={EVENTS} />);
+        fireEvent.click(
+            within(receivable()).getByRole('switch', { name: 'Nova conta a receber criada' }),
+        );
+        await waitFor(() =>
+            expect(saveEventRuleAction).toHaveBeenCalledWith(id(103), { isActive: true }),
+        );
+    });
+
+    it('o template do aviso usa o seletor pesquisável, com os templates do evento', async () => {
+        render(<ReminderRulesPanel rules={RULES} events={EVENTS} />);
+        const trigger = within(payable()).getByRole('button', {
+            name: 'Template de Pagamento realizado',
+        });
+        await waitFor(() => expect(loadEventTemplatesAction).toHaveBeenCalledWith('SETTLED'));
+        fireEvent.click(trigger);
+        fireEvent.change(await screen.findByPlaceholderText('Buscar template…'), {
+            target: { value: 'curta' },
+        });
+        expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual([
+            'Template padrão',
+            'confirmacao_curta',
+        ]);
+        fireEvent.click(screen.getByRole('option', { name: 'confirmacao_curta' }));
+        await waitFor(() =>
+            expect(saveEventRuleAction).toHaveBeenCalledWith(id(102), { templateId: 'ev-2' }),
+        );
+    });
+
+    it('voltar ao template padrão limpa a escolha do aviso', async () => {
+        const withTemplate = EVENTS.map(e => (e.id === id(102) ? { ...e, templateId: 'ev-1' } : e));
+        render(<ReminderRulesPanel rules={RULES} events={withTemplate} />);
+        const trigger = within(payable()).getByRole('button', {
+            name: 'Template de Pagamento realizado',
+        });
+        await waitFor(() => expect(trigger.textContent).toContain('aviso_movimentacao'));
+        fireEvent.click(trigger);
+        fireEvent.click(await screen.findByRole('option', { name: 'Template padrão' }));
+        await waitFor(() =>
+            expect(saveEventRuleAction).toHaveBeenCalledWith(id(102), { templateId: null }),
+        );
+    });
+
+    it('sem avisos carregados não mostra a seção', () => {
+        render(<ReminderRulesPanel rules={RULES} />);
+        expect(within(payable()).queryByText('Avisos de movimentação')).toBeNull();
+    });
+
+    it('a seção some junto com o card recolhido', () => {
+        render(<ReminderRulesPanel rules={RULES} events={EVENTS} />);
+        fireEvent.click(within(payable()).getByRole('button', { name: 'Recolher' }));
+        expect(within(payable()).queryByText('Avisos de movimentação')).toBeNull();
+        expect(within(receivable()).getByText('Avisos de movimentação')).toBeDefined();
+    });
+
+    it('na simulação lista os templates do WhatsApp de desenvolvimento e não grava o template', async () => {
+        vi.stubEnv('NODE_ENV', 'development');
+        render(<ReminderRulesPanel rules={RULES} events={EVENTS} />);
+        fireEvent.click(
+            within(payable()).getByRole('button', { name: 'Template de Pagamento realizado' }),
+        );
+        fireEvent.click(
+            await screen.findByRole('option', { name: 'lembrete_vencimento' }, { timeout: 4000 }),
+        );
+        expect(loadEventTemplatesAction).not.toHaveBeenCalled();
+        expect(saveEventRuleAction).not.toHaveBeenCalledWith(
+            id(102),
+            expect.objectContaining({ templateId: expect.any(String) }),
+        );
+        vi.unstubAllEnvs();
     });
 });

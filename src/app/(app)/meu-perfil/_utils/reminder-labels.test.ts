@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { deliveryStatusLabel, ruleLabel, ruleSummary } from './reminder-labels';
+import {
+    deliveryStatusLabel,
+    eventHint,
+    eventLabel,
+    ruleLabel,
+    ruleSummary,
+} from './reminder-labels';
 
 describe('ruleLabel', () => {
     it('lê a regra como uma frase, sem número negativo', () => {
@@ -29,5 +35,17 @@ describe('deliveryStatusLabel', () => {
         ['FAILED', 'Falhou'],
     ] as const)('%s → %s', (status, label) => {
         expect(deliveryStatusLabel(status)).toBe(label);
+    });
+});
+
+describe('eventLabel e eventHint', () => {
+    it.each([
+        ['PAYABLE', 'CREATED', 'Nova conta a pagar criada'],
+        ['PAYABLE', 'SETTLED', 'Pagamento realizado'],
+        ['RECEIVABLE', 'CREATED', 'Nova conta a receber criada'],
+        ['RECEIVABLE', 'SETTLED', 'Recebimento confirmado'],
+    ] as const)('%s %s → %s', (kind, event, label) => {
+        expect(eventLabel(kind, event)).toBe(label);
+        expect(eventHint(kind, event).length).toBeGreaterThan(10);
     });
 });
