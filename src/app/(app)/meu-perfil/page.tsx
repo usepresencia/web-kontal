@@ -1,3 +1,9 @@
+import {
+    loadAsaasAccountOptionsAction,
+    loadAsaasIntegrationAction,
+    loadAsaasReadinessAction,
+    loadPendingSettlementsAction,
+} from '@/actions/asaas';
 import { updateCompanyAction } from '@/actions/companies';
 import { CompanyForm } from '@/lib/_components/company-form';
 import { NotificationPanel } from '@/lib/_components/notifications/notification-panel';
@@ -24,10 +30,12 @@ import {
     CalendarClock,
     ChevronRight,
     FlaskConical,
+    Plug,
     Settings2,
     UserRound,
 } from 'lucide-react';
 import Link from 'next/link';
+import { AsaasPanel } from './_components/asaas-panel';
 import { LogoUpload } from './_components/logo-upload';
 import { NotificationPreferences } from './_components/notification-preferences';
 import { PersonalDataForm } from './_components/personal-data-form';
@@ -60,6 +68,7 @@ export default async function ProfilePage({
         requestedSection === 'whatsapp' ||
         requestedSection === 'dados-pessoais' ||
         requestedSection === 'usuarios' ||
+        requestedSection === 'integracoes' ||
         requestedSection === 'notificacoes'
             ? requestedSection
             : 'empresa';
@@ -108,6 +117,7 @@ export default async function ProfilePage({
               ),
           ])
         : null;
+    const asaas = section === 'integracoes' && role === 'OWNER' ? await loadAsaasPanelData() : null;
     const whatsapp =
         section === 'whatsapp' && !allowDevPreview
             ? await Promise.all([
@@ -236,6 +246,39 @@ export default async function ProfilePage({
                             </div>
                             <PersonalDataForm user={user} />
                         </section>
+                    ) : section === 'integracoes' ? (
+                        <section
+                            aria-label="Integrações"
+                            className="bg-card relative isolate rounded-2xl p-5 shadow-sm"
+                        >
+                            <div className="mb-5 flex items-start gap-3">
+                                <span className="bg-background/80 flex size-11 shrink-0 items-center justify-center rounded-2xl">
+                                    <Plug className="size-5" aria-hidden="true" />
+                                </span>
+                                <div>
+                                    <h2 className="font-display text-foreground text-lg font-semibold">
+                                        Asaas
+                                    </h2>
+                                    <p className="text-muted-foreground mt-1 text-sm">
+                                        Cobranças por PIX, boleto e cartão, com baixa automática dos
+                                        pagamentos.
+                                    </p>
+                                </div>
+                            </div>
+                            {asaas ? (
+                                <AsaasPanel
+                                    key={asaas.integration?.id ?? 'sem-integracao'}
+                                    integration={asaas.integration}
+                                    accounts={asaas.accounts}
+                                    readiness={asaas.readiness}
+                                    pending={asaas.pending}
+                                />
+                            ) : (
+                                <p className="text-muted-foreground text-sm">
+                                    Só o proprietário da empresa gerencia as integrações.
+                                </p>
+                            )}
+                        </section>
                     ) : section === 'whatsapp' ? (
                         <section
                             aria-label="Integração WhatsApp"
@@ -329,4 +372,16 @@ export default async function ProfilePage({
             </div>
         </div>
     );
+}
+
+/** Dados da aba Integrações: a conexão atual, as contas de caixa e o que ainda precisa de correção. */
+async function loadAsaasPanelData() {
+    const [integration, accounts] = await Promise.all([
+        loadAsaasIntegrationAction(),
+        loadAsaasAccountOptionsAction(),
+    ]);
+    const [readiness, pending] = integration
+        ? await Promise.all([loadAsaasReadinessAction(), loadPendingSettlementsAction()])
+        : [[], []];
+    return { integration, accounts, readiness, pending };
 }

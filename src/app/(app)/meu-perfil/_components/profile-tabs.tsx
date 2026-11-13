@@ -1,6 +1,6 @@
 'use client';
 import { cn } from '@/lib/_utils/cn';
-import { Building2, Settings, UserRound, Users } from 'lucide-react';
+import { Building2, Plug, Settings, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { PROFILE_TAB_LIST_CLASS, PROFILE_TAB_TRIGGER_CLASS } from '../_utils/profile-tab-styles';
@@ -38,6 +38,12 @@ export function ProfileTabs({ section }: { section: string }) {
                     label: 'WhatsApp',
                     icon: WhatsAppIcon,
                     active: section === 'whatsapp',
+                },
+                {
+                    href: '/meu-perfil?secao=integracoes',
+                    label: 'Integrações',
+                    icon: Plug,
+                    active: section === 'integracoes',
                 },
                 {
                     href: '/meu-perfil?secao=usuarios',
