@@ -28,6 +28,8 @@ export const titleSchema = z.object({
     feesPercentageMonthly: z.number(),
     isOpening: z.boolean().optional(),
     openingDate: z.string().nullable().optional(),
+    /** Motivo de a cobrança pedida na criação não ter saído (o título foi criado mesmo assim). */
+    chargeWarning: z.string().optional(),
     createdAt: z.string(),
 });
 

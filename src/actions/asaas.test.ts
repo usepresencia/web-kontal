@@ -56,3 +56,30 @@ describe('erros do Asaas nas ações', () => {
         await expect(actions.loadPendingOptionsAction(TITLE)).resolves.toBeNull();
     });
 });
+
+describe('pendências sem correção por conta', () => {
+    const PENDING = '55555555-5555-4555-8555-555555555555';
+
+    it('dispensa chamando a API e devolve ok', async () => {
+        apiFetch.mockResolvedValue(undefined);
+        await expect(actions.dismissPendingAction(PENDING)).resolves.toEqual({ ok: true });
+        expect(apiFetch.mock.calls[0][0]).toBe(
+            `/company/integrations/asaas/pending/${PENDING}/dismiss`,
+        );
+        expect(apiFetch.mock.calls[0][2]).toMatchObject({ method: 'POST' });
+    });
+
+    it('tenta de novo e devolve quantas baixas saíram', async () => {
+        apiFetch.mockResolvedValue({ settled: 1, stillPending: 0 });
+        await expect(actions.retryPendingAction(PENDING)).resolves.toEqual({
+            ok: true,
+            data: { settled: 1, stillPending: 0 },
+        });
+    });
+
+    it('recusa identificador que não é UUID sem chamar a API', async () => {
+        await expect(actions.dismissPendingAction('../x')).resolves.toMatchObject({ ok: false });
+        await expect(actions.retryPendingAction('../x')).resolves.toMatchObject({ ok: false });
+        expect(apiFetch).not.toHaveBeenCalled();
+    });
+});

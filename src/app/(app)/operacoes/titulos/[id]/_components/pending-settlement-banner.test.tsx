@@ -1,13 +1,20 @@
 // @vitest-environment jsdom
-import { loadPendingOptionsAction, resolvePendingAction } from '@/actions/asaas';
+import {
+    dismissPendingAction,
+    loadPendingOptionsAction,
+    resolvePendingAction,
+    retryPendingAction,
+} from '@/actions/asaas';
 import type { PendingOptions, PendingSettlement } from '@/lib/api/schemas/asaas';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PendingSettlementBanner } from './pending-settlement-banner';
 
 vi.mock('@/actions/asaas', () => ({
     loadPendingOptionsAction: vi.fn(),
     resolvePendingAction: vi.fn(),
+    dismissPendingAction: vi.fn(),
+    retryPendingAction: vi.fn(),
 }));
 const refresh = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
@@ -162,6 +169,57 @@ describe('PendingSettlementBanner', () => {
         expect(screen.getByText(/Título já baixado/)).toBeDefined();
         expect(loadPendingOptionsAction).not.toHaveBeenCalled();
         expect(screen.queryByRole('button', { name: 'Usar essa conta' })).toBeNull();
+    });
+
+    it('pendência sem correção por conta pode ser tentada de novo', async () => {
+        vi.mocked(retryPendingAction).mockResolvedValue({
+            ok: true,
+            data: { settled: 1, stillPending: 0 },
+        });
+        render(
+            <PendingSettlementBanner
+                pending={[pending({ reason: 'PERIOD_CLOSED', missingRole: null })]}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+        await waitFor(() => expect(retryPendingAction).toHaveBeenCalledWith(PENDING_ID));
+        expect(refresh).toHaveBeenCalled();
+    });
+
+    it('avisa quando a baixa continua impossível depois de tentar de novo', async () => {
+        vi.mocked(retryPendingAction).mockResolvedValue({
+            ok: true,
+            data: { settled: 0, stillPending: 1 },
+        });
+        render(
+            <PendingSettlementBanner
+                pending={[pending({ reason: 'PERIOD_CLOSED', missingRole: null })]}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+        expect((await screen.findByRole('status')).textContent).toMatch(/ainda não foi possível/i);
+    });
+
+    it('o dono dispensa a pendência, e só depois de confirmar', async () => {
+        vi.mocked(dismissPendingAction).mockResolvedValue({ ok: true });
+        render(
+            <PendingSettlementBanner
+                pending={[pending({ reason: 'TITLE_NOT_OPEN', missingRole: null })]}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Dispensar aviso' }));
+        expect(dismissPendingAction).not.toHaveBeenCalled();
+        const dialog = await screen.findByRole('alertdialog');
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Dispensar' }));
+        await waitFor(() => expect(dismissPendingAction).toHaveBeenCalledWith(PENDING_ID));
+        expect(refresh).toHaveBeenCalled();
+    });
+
+    it('pendência de conta faltante não oferece dispensar', async () => {
+        vi.mocked(loadPendingOptionsAction).mockResolvedValue(options());
+        render(<PendingSettlementBanner pending={[pending()]} />);
+        await screen.findByRole('button', { name: 'Usar essa conta' });
+        expect(screen.queryByRole('button', { name: 'Dispensar aviso' })).toBeNull();
     });
 
     it('mostra o erro quando a correção falha', async () => {

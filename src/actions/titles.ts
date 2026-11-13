@@ -102,6 +102,12 @@ export async function createTitleAction(_prev: FormState, formData: FormData): P
         ok: true,
         ...(repeat === 'NONE' ? SUCCESS.titleCreated : SUCCESS.seriesCreated),
     };
+    if (created?.chargeWarning)
+        result = {
+            ok: true,
+            title: 'Título criado, sem cobrança',
+            message: created.chargeWarning,
+        };
     if (payNow && created) {
         try {
             await apiFetch(`/titles/${created.id}/entries`, entrySchema, {

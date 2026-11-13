@@ -306,6 +306,22 @@ describe('createTitleAction com cobrança', () => {
         });
     });
 
+    it('mostra o motivo quando o título foi criado mas a cobrança não saiu', async () => {
+        const { createTitleAction } = await import('./titles');
+        apiFetch.mockResolvedValue({
+            chargeWarning: 'A contraparte precisa de um CPF ou CNPJ válido.',
+        });
+        const result = await createTitleAction(
+            { ok: false },
+            form({ chargeEnabled: 'true', chargeMethods: 'PIX' }),
+        );
+        expect(result).toMatchObject({
+            ok: true,
+            title: 'Título criado, sem cobrança',
+            message: 'A contraparte precisa de um CPF ou CNPJ válido.',
+        });
+    });
+
     it('cobrança desligada vai como pedido explícito de não gerar', async () => {
         const { createTitleAction } = await import('./titles');
         apiFetch.mockResolvedValue({});

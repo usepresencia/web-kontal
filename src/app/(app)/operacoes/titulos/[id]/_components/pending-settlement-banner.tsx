@@ -1,9 +1,15 @@
 'use client';
 
-import { loadPendingOptionsAction, resolvePendingAction } from '@/actions/asaas';
+import {
+    dismissPendingAction,
+    loadPendingOptionsAction,
+    resolvePendingAction,
+    retryPendingAction,
+} from '@/actions/asaas';
 import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
 import { PillCombobox } from '@/lib/_components/pill-combobox';
 import { Button } from '@/lib/_components/ui/button';
+import { ConfirmationDialog } from '@/lib/_components/ui/confirmation-dialog';
 import { PENDING_REASON_LABELS, ROLE_LABELS } from '@/lib/_utils/asaas-labels';
 import { cn } from '@/lib/_utils/cn';
 import { notify } from '@/lib/_utils/notify';
@@ -33,6 +39,8 @@ function PendingItem({ item }: { item: PendingSettlement }) {
     const [wholePlan, setWholePlan] = useState(false);
     const [picking, setPicking] = useState(false);
     const [chosen, setChosen] = useState('');
+    const [stillPending, setStillPending] = useState(false);
+    const [confirmDismiss, setConfirmDismiss] = useState(false);
 
     useEffect(() => {
         if (!fixable) return;
@@ -77,6 +85,34 @@ function PendingItem({ item }: { item: PendingSettlement }) {
                 ? `Pronto: ${result.data.settled} recebimento(s) com baixa.`
                 : 'Conta vinculada.',
         );
+        router.refresh();
+    };
+
+    const retry = async () => {
+        setBusy(true);
+        setError(null);
+        setStillPending(false);
+        try {
+            const result = await retryPendingAction(item.id);
+            if (!result.ok) setError(result.message);
+            else if (result.data.settled > 0) {
+                notify('success', 'Pronto: o recebimento recebeu baixa.');
+                router.refresh();
+            } else setStillPending(true);
+        } catch {
+            setError('Não foi possível concluir. Tente novamente.');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const dismiss = async () => {
+        const result = await dismissPendingAction(item.id);
+        if (!result.ok) {
+            setError(result.message);
+            return;
+        }
+        notify('success', 'Aviso dispensado.');
         router.refresh();
     };
 
@@ -185,11 +221,47 @@ function PendingItem({ item }: { item: PendingSettlement }) {
                     </div>
                 </div>
             )}
+            {!fixable && (
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="save"
+                        size="action"
+                        disabled={busy}
+                        onClick={() => void retry()}
+                    >
+                        Tentar de novo
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="cancel"
+                        size="action"
+                        disabled={busy}
+                        onClick={() => setConfirmDismiss(true)}
+                    >
+                        Dispensar aviso
+                    </Button>
+                </div>
+            )}
+            {stillPending && (
+                <p role="status" className="text-muted-foreground text-sm">
+                    Ainda não foi possível lançar a baixa. Confira o motivo acima e tente de novo.
+                </p>
+            )}
             {error && (
                 <p role="alert" className="text-destructive text-sm">
                     {error}
                 </p>
             )}
+            <ConfirmationDialog
+                open={confirmDismiss}
+                onOpenChange={setConfirmDismiss}
+                title="Dispensar este aviso?"
+                description="O recebimento continua no Asaas, mas o Kontal deixa de avisar e de tentar a baixa. Faça isso só se já resolveu por outro caminho."
+                confirmLabel="Dispensar"
+                variant="destructive"
+                onConfirm={dismiss}
+            />
         </div>
     );
 }

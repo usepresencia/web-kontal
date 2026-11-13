@@ -172,6 +172,38 @@ export async function cancelChargeAction(titleId: string): Promise<AsaasActionRe
     return { ok: true };
 }
 
+export async function dismissPendingAction(id: string): Promise<AsaasActionResult> {
+    if (!z.uuid().safeParse(id).success) return INVALID;
+    try {
+        await apiFetch(`/company/integrations/asaas/pending/${id}/dismiss`, z.undefined(), {
+            method: 'POST',
+        });
+    } catch (error) {
+        return failure(error, 'Não foi possível dispensar o aviso.');
+    }
+    revalidatePath('/meu-perfil');
+    revalidatePath('/operacoes');
+    return { ok: true };
+}
+
+export async function retryPendingAction(
+    id: string,
+): Promise<AsaasActionResult<{ settled: number; stillPending: number }>> {
+    if (!z.uuid().safeParse(id).success) return INVALID;
+    try {
+        const data = await apiFetch(
+            `/company/integrations/asaas/pending/${id}/retry`,
+            pendingResolveResultSchema,
+            { method: 'POST' },
+        );
+        revalidatePath('/meu-perfil');
+        revalidatePath('/operacoes');
+        return { ok: true, data };
+    } catch (error) {
+        return failure(error, 'Não foi possível tentar de novo.');
+    }
+}
+
 export async function loadPendingOptionsAction(id: string): Promise<PendingOptions | null> {
     if (!z.uuid().safeParse(id).success) return null;
     try {
