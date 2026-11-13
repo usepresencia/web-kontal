@@ -301,6 +301,16 @@ describe('layout do cabeçalho e da regra', () => {
         expect(add.parentElement?.className).toContain('justify-between');
     });
 
+    it('a linha do "Quem recebe" tem a mesma altura com o card aberto e fechado', () => {
+        render(<ReminderRulesPanel rules={RULES} />);
+        const row = () =>
+            within(payable()).getByText('Quem recebe: você, dono da empresa').parentElement!;
+        const open = row().className;
+        expect(open).toMatch(/\bh-7\b/);
+        fireEvent.click(within(payable()).getByRole('button', { name: 'Recolher' }));
+        expect(row().className).toBe(open);
+    });
+
     it('o chevron também expande e recolhe o card, e o adicionar some quando recolhido', () => {
         render(<ReminderRulesPanel rules={RULES} />);
         fireEvent.click(within(payable()).getByRole('button', { name: 'Recolher' }));

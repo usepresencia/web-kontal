@@ -93,7 +93,7 @@ function RuleColumn({
                         />
                     </button>
                 </div>
-                <div className="mt-0.5 flex items-center justify-between gap-3">
+                <div className="mt-0.5 flex h-7 items-center justify-between gap-3">
                     <p className="text-muted-foreground min-w-0 text-xs">{recipient}</p>
                     {open && (
                         <Button
