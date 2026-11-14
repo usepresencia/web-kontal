@@ -24,7 +24,7 @@ import type {
     PendingSettlement,
     PresetReadiness,
 } from '@/lib/api/schemas/asaas';
-import { FlaskConical, Link2, Plug, ReceiptText, RefreshCw, Save, Trash2 } from 'lucide-react';
+import { FlaskConical, Plug, RefreshCw, Save, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
@@ -216,23 +216,6 @@ function ConnectForm({
     const ready = apiKey.trim().length >= 10 && methods.length > 0 && cashAccountId !== '';
     return (
         <div className="space-y-5">
-            <div className="space-y-3">
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                    Conecte a sua conta do Asaas para cobrar seus clientes por PIX, boleto ou
-                    cartão. O dinheiro cai direto na sua conta e o Kontal dá a baixa sozinho.
-                </p>
-                <ul className="space-y-1.5 text-sm">
-                    {[
-                        { icon: Link2, text: 'Link de pagamento enviado ao cliente' },
-                        { icon: ReceiptText, text: 'Baixa automática quando o cliente paga' },
-                    ].map(({ icon: Icon, text }) => (
-                        <li key={text} className="flex items-center gap-3">
-                            <Icon className="size-4 shrink-0" aria-hidden="true" />
-                            {text}
-                        </li>
-                    ))}
-                </ul>
-            </div>
             <div className="grid gap-4 sm:grid-cols-2">
                 <div className="min-w-0">
                     <PillInput
