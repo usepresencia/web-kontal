@@ -35,7 +35,7 @@ import {
     UserRound,
 } from 'lucide-react';
 import Link from 'next/link';
-import { AsaasPanel } from './_components/asaas-panel';
+import { AsaasIntegrationCard } from './_components/asaas-integration-card';
 import { LogoUpload } from './_components/logo-upload';
 import { NotificationPreferences } from './_components/notification-preferences';
 import { PersonalDataForm } from './_components/personal-data-form';
@@ -257,21 +257,22 @@ export default async function ProfilePage({
                                 </span>
                                 <div>
                                     <h2 className="font-display text-foreground text-lg font-semibold">
-                                        Asaas
+                                        Integrações
                                     </h2>
                                     <p className="text-muted-foreground mt-1 text-sm">
-                                        Cobranças por PIX, boleto e cartão, com baixa automática dos
-                                        pagamentos.
+                                        Conecte serviços externos à sua empresa.
                                     </p>
                                 </div>
                             </div>
                             {asaas ? (
-                                <AsaasPanel
-                                    integration={asaas.integration}
-                                    accounts={asaas.accounts}
-                                    readiness={asaas.readiness}
-                                    pending={asaas.pending}
-                                />
+                                <div className="space-y-3">
+                                    <AsaasIntegrationCard
+                                        integration={asaas.integration}
+                                        accounts={asaas.accounts}
+                                        readiness={asaas.readiness}
+                                        pending={asaas.pending}
+                                    />
+                                </div>
                             ) : (
                                 <p className="text-muted-foreground text-sm">
                                     Só o proprietário da empresa gerencia as integrações.
