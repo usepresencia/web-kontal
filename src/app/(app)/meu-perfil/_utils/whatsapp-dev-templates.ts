@@ -58,8 +58,34 @@ export function createWhatsAppDevTemplates(
             name: 'notificacao_contabil',
             bodyText: '{{1}}\n\n{{2}}\n\nAcesse: {{3}}',
         },
+        {
+            ...initial,
+            buttons: [],
+            id: '90000000004',
+            variables: [
+                { source: 'RECIPIENT_NAME' },
+                { source: 'TITLE_DESCRIPTION' },
+                { source: 'TITLE_AMOUNT' },
+                { source: 'TITLE_DUE_DATE' },
+            ],
+            name: 'lembrete_vencimento',
+            bodyText: 'Olá, {{1}}! O título {{2}} no valor de {{3}} vence em {{4}}.',
+        },
+        {
+            ...initial,
+            buttons: [],
+            id: '90000000005',
+            variables: [
+                { source: 'RECIPIENT_NAME' },
+                { source: 'TITLE_DESCRIPTION' },
+                { source: 'TITLE_AMOUNT' },
+                { source: 'TITLE_DUE_DATE' },
+            ],
+            name: 'aviso_atraso',
+            bodyText: 'Olá, {{1}}! O título {{2}} no valor de {{3}} venceu em {{4}}.',
+        },
     ];
-    let sequence = 90000000003;
+    let sequence = 90000000005;
     let bindings: TemplatePage['bindings'] = [];
     const wait = () => new Promise<void>(resolve => setTimeout(resolve, 250));
     return {

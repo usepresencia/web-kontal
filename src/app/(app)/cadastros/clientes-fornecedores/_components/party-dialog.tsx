@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/_utils/cn';
+
 import { deletePartyAction, updatePartyAction } from '@/actions/parties';
 import { useBusyRun } from '@/lib/_components/busy-provider';
 import { StepTitle } from '@/lib/_components/transactions/step-title';
@@ -26,7 +28,7 @@ export function PartyDialog({ party, presets, onClose }: PartyDialogProps) {
 
     return (
         <Dialog open={party !== null} onOpenChange={open => !open && onClose()}>
-            <DialogContent className={MODAL_CLASS}>
+            <DialogContent className={cn(MODAL_CLASS, 'scrollbar-hidden')}>
                 <DialogHeader>
                     <StepTitle>{party?.name ?? 'Cadastro'}</StepTitle>
                     {party && (

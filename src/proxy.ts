@@ -8,6 +8,9 @@ const PUBLIC_PATHS = [
     '/api/health',
     '/robots.txt',
     '/acesso-negado',
+    '/descadastro',
+    '/pagar',
+    '/simulacao',
     '/design',
 ];
 

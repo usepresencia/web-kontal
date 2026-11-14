@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import {
+    VARIABLE_FIELD_GROUPS,
+    VARIABLE_FIELD_LABELS,
+    VARIABLE_SOURCES,
+    templatePageSchema,
+} from './whatsapp-template';
+
+const template = (source: string) => ({
+    id: '1234567890',
+    name: 'kontal_cobranca',
+    language: 'pt_BR',
+    category: 'UTILITY',
+    status: 'APPROVED',
+    bodyText: 'Olá, {{1}}! Pague aqui: {{2}} . Obrigado.',
+    headerFormat: null,
+    headerText: null,
+    footerText: null,
+    buttons: [],
+    variables: [{ source: 'RECIPIENT_NAME' }, { source }],
+});
+const page = (source: string) => ({
+    items: [template(source)],
+    page: 1,
+    pageSize: 10,
+    total: 1,
+    bindings: [],
+});
+
+describe('fonte de variável do link de pagamento', () => {
+    it('o template de cobrança provisionado pela API é aceito na listagem', () => {
+        expect(templatePageSchema.safeParse(page('PAYMENT_LINK')).success).toBe(true);
+    });
+
+    it('continua recusando fonte desconhecida', () => {
+        expect(templatePageSchema.safeParse(page('OUTRA')).success).toBe(false);
+    });
+
+    it('aparece no seletor do editor, com rótulo, no grupo Cobrança', () => {
+        expect(VARIABLE_SOURCES).toContain('PAYMENT_LINK');
+        expect(VARIABLE_FIELD_LABELS.PAYMENT_LINK).toBe('Link de pagamento');
+        expect(VARIABLE_FIELD_GROUPS.find(group => group.label === 'Cobrança')?.fields).toEqual([
+            'PAYMENT_LINK',
+        ]);
+    });
+});

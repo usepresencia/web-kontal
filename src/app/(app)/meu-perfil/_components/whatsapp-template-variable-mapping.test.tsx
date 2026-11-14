@@ -154,3 +154,17 @@ it('abre o valor alternativo em um dropdown e grava o texto digitado', () => {
     fireEvent.change(field, { target: { value: '' } });
     expect(onChange).toHaveBeenLastCalledWith(1, { source: 'RECIPIENT_NAME', fallback: null });
 });
+
+it('oferece as categorias Empresa e Título com as fontes novas', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('combobox', { name: 'Campo da variável 1' }));
+    expect(screen.getByRole('button', { name: 'Empresa' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Primeiro nome do dono' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Nome da empresa' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Título' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Descrição do título' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Valor do título' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Vencimento do título' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Nome da empresa' }));
+    expect(onChange).toHaveBeenLastCalledWith(1, { source: 'COMPANY_NAME', fallback: undefined });
+});

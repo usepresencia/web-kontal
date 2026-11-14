@@ -10,16 +10,22 @@ export interface VariableContext {
     recipientPhone: string;
     title: string;
     detail: string;
+    ownerFirstName?: string;
+    companyName?: string;
 }
 
 /** Valor do campo do Kontal indicado, tirado do contexto da solicitação. */
 function fieldValue(field: VariableField, context: VariableContext): string {
-    return {
+    const values: Partial<Record<VariableField, string | undefined>> = {
         RECIPIENT_NAME: context.recipientName,
         RECIPIENT_PHONE: context.recipientPhone,
         REQUEST_TITLE: context.title,
         REQUEST_DETAIL: context.detail,
-    }[field];
+        OWNER_FIRST_NAME: context.ownerFirstName,
+        COMPANY_NAME: context.companyName,
+    };
+    // Os campos de título só existem nos lembretes; na solicitação ficam vazios.
+    return values[field] ?? '';
 }
 
 /** Valor da variável: o texto fixo ou o campo do Kontal, caindo no valor alternativo quando o campo está vazio. */

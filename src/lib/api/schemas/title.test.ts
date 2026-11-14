@@ -166,7 +166,7 @@ describe('entryCreateSchema', () => {
     });
 
     it('recusa forma de pagamento desconhecida', () => {
-        expect(entryCreateSchema.safeParse({ ...entry, paymentMethod: 'BOLETO' }).success).toBe(
+        expect(entryCreateSchema.safeParse({ ...entry, paymentMethod: 'CARTAO' }).success).toBe(
             false,
         );
     });

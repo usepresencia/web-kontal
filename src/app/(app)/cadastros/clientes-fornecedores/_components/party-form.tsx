@@ -12,6 +12,7 @@ import { maskCep, maskCpfCnpj, maskPhone } from '@/lib/_utils/document';
 import { INITIAL_FORM_STATE, type FormState } from '@/lib/_utils/form';
 import { PARTY_KIND_LABELS, type Party, type PartyKind } from '@/lib/api/schemas/party';
 import { useActionState, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { PartyNotificationsSection } from './party-notifications-section';
 
 type PartyFormProps = {
     action: (state: FormState, formData: FormData) => Promise<FormState>;
@@ -194,6 +195,9 @@ export function PartyForm({
                 {field('UF', 'address.state', { maxLength: 2 })}
             </div>
 
+            {party && (kind === 'CLIENT' || kind === 'BOTH') && (
+                <PartyNotificationsSection partyId={party.id} />
+            )}
             <div className="flex items-center justify-between gap-3">
                 <div>{footerStart}</div>
                 <ConfirmSubmitButton

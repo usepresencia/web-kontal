@@ -5,7 +5,7 @@ import { pageSchema } from './page';
 
 const TITLE_TYPES = ['INCOME', 'EXPENSE'] as const;
 export const TITLE_STATUSES = ['OPEN', 'SETTLED', 'WRITTEN_OFF'] as const;
-const PAYMENT_METHODS = ['CASH', 'DEBIT', 'CREDIT', 'PIX'] as const;
+const PAYMENT_METHODS = ['CASH', 'DEBIT', 'CREDIT', 'PIX', 'BOLETO'] as const;
 const SERIES_KINDS = ['INSTALLMENT', 'RECURRING'] as const;
 const SERIES_FREQUENCIES = ['WEEKLY', 'MONTHLY', 'YEARLY'] as const;
 
@@ -28,6 +28,8 @@ export const titleSchema = z.object({
     feesPercentageMonthly: z.number(),
     isOpening: z.boolean().optional(),
     openingDate: z.string().nullable().optional(),
+    /** Motivo de a cobrança pedida na criação não ter saído (o título foi criado mesmo assim). */
+    chargeWarning: z.string().optional(),
     createdAt: z.string(),
 });
 
@@ -153,6 +155,18 @@ export const titleCreateSchema = z
             .transform(value => value === 'true'),
         openingDate: optionalDate,
         settledAmount: optionalAmount,
+        chargeEnabled: z.enum(['true', 'false']).optional(),
+        chargeMethods: z
+            .string()
+            .optional()
+            .transform(value => (value ? value.split(',') : undefined))
+            .pipe(
+                z
+                    .array(z.enum(['PIX', 'BOLETO', 'CREDIT_CARD']))
+                    .min(1)
+                    .max(3)
+                    .optional(),
+            ),
         payNow: z
             .enum(['true'])
             .optional()

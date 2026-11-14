@@ -1,3 +1,9 @@
+import {
+    loadAsaasAccountOptionsAction,
+    loadAsaasIntegrationAction,
+    loadAsaasReadinessAction,
+    loadPendingSettlementsAction,
+} from '@/actions/asaas';
 import { updateCompanyAction } from '@/actions/companies';
 import { CompanyForm } from '@/lib/_components/company-form';
 import { NotificationPanel } from '@/lib/_components/notifications/notification-panel';
@@ -10,17 +16,33 @@ import {
     notificationPageSchema,
     notificationPreferencesSchema,
 } from '@/lib/api/schemas/notification';
+import {
+    eventRulesSchema,
+    reminderDeliveriesPageSchema,
+    reminderRulesSchema,
+} from '@/lib/api/schemas/reminder';
 import { membershipRoleLabel, tenantsSchema } from '@/lib/api/schemas/tenant';
 import { whatsappConnectionsSchema, whatsappOptionsSchema } from '@/lib/api/schemas/whatsapp';
 import { requireSession } from '@/lib/auth/session';
 import { readTenantId } from '@/lib/auth/session-cookies';
-import { Bell, ChevronRight, FlaskConical, Settings2, UserRound } from 'lucide-react';
+import {
+    Bell,
+    CalendarClock,
+    ChevronRight,
+    FlaskConical,
+    Plug,
+    Settings2,
+    UserRound,
+} from 'lucide-react';
 import Link from 'next/link';
+import { AsaasIntegrationCard } from './_components/asaas-integration-card';
 import { LogoUpload } from './_components/logo-upload';
 import { NotificationPreferences } from './_components/notification-preferences';
 import { PersonalDataForm } from './_components/personal-data-form';
 import { ProfileSummary } from './_components/profile-summary';
 import { ProfileTabs } from './_components/profile-tabs';
+import { ReminderDeliveries } from './_components/reminder-deliveries';
+import { ReminderRulesPanel } from './_components/reminder-rules-panel';
 import { UsersPanel } from './_components/users-panel';
 import { WhatsAppIcon } from './_components/whatsapp-icon';
 import { WhatsAppIntegration } from './_components/whatsapp-integration';
@@ -46,21 +68,26 @@ export default async function ProfilePage({
         requestedSection === 'whatsapp' ||
         requestedSection === 'dados-pessoais' ||
         requestedSection === 'usuarios' ||
+        requestedSection === 'integracoes' ||
         requestedSection === 'notificacoes'
             ? requestedSection
             : 'empresa';
     const preferencesOpen = section === 'notificacoes' && first(query.painel) === 'preferencias';
+    const remindersParam = first(query.painel) === 'lembretes';
     const notificationsParams = new URLSearchParams(params);
     notificationsParams.set('secao', 'notificacoes');
     if (unreadOnly) notificationsParams.set('unreadOnly', 'true');
     const preferencesParams = new URLSearchParams(notificationsParams);
     preferencesParams.set('painel', 'preferencias');
+    const remindersParams = new URLSearchParams(notificationsParams);
+    remindersParams.set('painel', 'lembretes');
     const user = await requireSession();
     const company = await apiFetch('/company', companySchema);
     const tenants = await apiFetch('/auth/tenants', tenantsSchema, { tenant: false });
     const tenantId = await readTenantId();
     const role = tenants.find(tenant => tenant.companyId === tenantId)?.role;
     const canEditCompany = role === 'OWNER' || role === 'OPERATIONAL';
+    const remindersOpen = section === 'notificacoes' && remindersParam && role === 'OWNER';
     const roleLabel = membershipRoleLabel(role);
     const companyUsers =
         section === 'usuarios'
@@ -70,7 +97,7 @@ export default async function ProfilePage({
               )
             : null;
     const notifications =
-        section === 'notificacoes' && !preferencesOpen
+        section === 'notificacoes' && !preferencesOpen && !remindersOpen
             ? await apiFetch(
                   `/notifications?${params}&unreadOnly=${unreadOnly}`,
                   notificationPageSchema,
@@ -80,6 +107,17 @@ export default async function ProfilePage({
     const preferences = preferencesOpen
         ? await apiFetch('/notifications/preferences', notificationPreferencesSchema)
         : null;
+    const reminders = remindersOpen
+        ? await Promise.all([
+              apiFetch('/company/reminder-rules', reminderRulesSchema),
+              apiFetch('/company/event-rules', eventRulesSchema),
+              apiFetch(
+                  '/company/reminder-deliveries?page=1&pageSize=10',
+                  reminderDeliveriesPageSchema,
+              ),
+          ])
+        : null;
+    const asaas = section === 'integracoes' && role === 'OWNER' ? await loadAsaasPanelData() : null;
     const whatsapp =
         section === 'whatsapp' && !allowDevPreview
             ? await Promise.all([
@@ -116,7 +154,7 @@ export default async function ProfilePage({
                                     label: 'Notificações',
                                     icon: Bell,
                                     params: notificationsParams,
-                                    active: !preferencesOpen,
+                                    active: !preferencesOpen && !remindersOpen,
                                 },
                                 {
                                     label: 'Preferências de notificação',
@@ -124,6 +162,16 @@ export default async function ProfilePage({
                                     params: preferencesParams,
                                     active: preferencesOpen,
                                 },
+                                ...(role === 'OWNER'
+                                    ? [
+                                          {
+                                              label: 'Lembretes de vencimento',
+                                              icon: CalendarClock,
+                                              params: remindersParams,
+                                              active: remindersOpen,
+                                          },
+                                      ]
+                                    : []),
                             ].map(({ label, icon: Icon, params: itemParams, active }) => (
                                 <Link
                                     key={label}
@@ -156,7 +204,12 @@ export default async function ProfilePage({
                     )}
                 </div>
                 <div className="min-w-0">
-                    {preferencesOpen && preferences ? (
+                    {remindersOpen && reminders ? (
+                        <div className="space-y-4">
+                            <ReminderRulesPanel rules={reminders[0]} events={reminders[1]} />
+                            <ReminderDeliveries initial={reminders[2]} />
+                        </div>
+                    ) : preferencesOpen && preferences ? (
                         <NotificationPreferences
                             key={JSON.stringify(preferences)}
                             preferences={preferences}
@@ -192,6 +245,39 @@ export default async function ProfilePage({
                                 </div>
                             </div>
                             <PersonalDataForm user={user} />
+                        </section>
+                    ) : section === 'integracoes' ? (
+                        <section
+                            aria-label="Integrações"
+                            className="bg-card relative isolate rounded-2xl p-5 shadow-sm"
+                        >
+                            <div className="mb-5 flex items-start gap-3">
+                                <span className="bg-background/80 flex size-11 shrink-0 items-center justify-center rounded-2xl">
+                                    <Plug className="size-5" aria-hidden="true" />
+                                </span>
+                                <div>
+                                    <h2 className="font-display text-foreground text-lg font-semibold">
+                                        Integrações
+                                    </h2>
+                                    <p className="text-muted-foreground mt-1 text-sm">
+                                        Conecte serviços externos à sua empresa.
+                                    </p>
+                                </div>
+                            </div>
+                            {asaas ? (
+                                <div className="space-y-3">
+                                    <AsaasIntegrationCard
+                                        integration={asaas.integration}
+                                        accounts={asaas.accounts}
+                                        readiness={asaas.readiness}
+                                        pending={asaas.pending}
+                                    />
+                                </div>
+                            ) : (
+                                <p className="text-muted-foreground text-sm">
+                                    Só o proprietário da empresa gerencia as integrações.
+                                </p>
+                            )}
                         </section>
                     ) : section === 'whatsapp' ? (
                         <section
@@ -286,4 +372,16 @@ export default async function ProfilePage({
             </div>
         </div>
     );
+}
+
+/** Dados da aba Integrações: a conexão atual, as contas de caixa e o que ainda precisa de correção. */
+async function loadAsaasPanelData() {
+    const [integration, accounts] = await Promise.all([
+        loadAsaasIntegrationAction(),
+        loadAsaasAccountOptionsAction(),
+    ]);
+    const [readiness, pending] = integration
+        ? await Promise.all([loadAsaasReadinessAction(), loadPendingSettlementsAction()])
+        : [[], []];
+    return { integration, accounts, readiness, pending };
 }

@@ -7,6 +7,12 @@ export const VARIABLE_SOURCES = [
     'REQUEST_TITLE',
     'REQUEST_DETAIL',
     'FIXED',
+    'OWNER_FIRST_NAME',
+    'COMPANY_NAME',
+    'TITLE_DESCRIPTION',
+    'TITLE_AMOUNT',
+    'TITLE_DUE_DATE',
+    'PAYMENT_LINK',
 ] as const;
 export type VariableSource = (typeof VARIABLE_SOURCES)[number];
 /** Campos do Kontal que podem preencher uma variável, agrupados como no seletor do editor. */
@@ -14,12 +20,21 @@ export type VariableField = Exclude<VariableSource, 'MANUAL' | 'FIXED'>;
 export const VARIABLE_FIELD_GROUPS: { label: string; fields: VariableField[] }[] = [
     { label: 'Destinatário', fields: ['RECIPIENT_NAME', 'RECIPIENT_PHONE'] },
     { label: 'Solicitação', fields: ['REQUEST_TITLE', 'REQUEST_DETAIL'] },
+    { label: 'Empresa', fields: ['OWNER_FIRST_NAME', 'COMPANY_NAME'] },
+    { label: 'Título', fields: ['TITLE_DESCRIPTION', 'TITLE_AMOUNT', 'TITLE_DUE_DATE'] },
+    { label: 'Cobrança', fields: ['PAYMENT_LINK'] },
 ];
 export const VARIABLE_FIELD_LABELS: Record<VariableField, string> = {
     RECIPIENT_NAME: 'Nome',
     RECIPIENT_PHONE: 'Telefone',
     REQUEST_TITLE: 'Assunto',
     REQUEST_DETAIL: 'Detalhe',
+    OWNER_FIRST_NAME: 'Primeiro nome do dono',
+    COMPANY_NAME: 'Nome da empresa',
+    TITLE_DESCRIPTION: 'Descrição do título',
+    TITLE_AMOUNT: 'Valor do título',
+    TITLE_DUE_DATE: 'Vencimento do título',
+    PAYMENT_LINK: 'Link de pagamento',
 };
 const templateVariableSchema = z.strictObject({
     source: z.enum(VARIABLE_SOURCES),

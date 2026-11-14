@@ -32,6 +32,7 @@ const notifications: UserNotification[] = [
         type: 'INVITATION_RECEIVED',
         createdAt: '2026-11-08T12:00:00Z',
         readAt: null,
+        titleId: null,
     },
     {
         id: '22222222-2222-4222-8222-222222222222',
@@ -40,8 +41,18 @@ const notifications: UserNotification[] = [
         type: 'INVITATION_ACCEPTED',
         createdAt: '2026-11-07T12:00:00Z',
         readAt: '2026-11-08T12:00:00Z',
+        titleId: null,
     },
 ];
+const payable: UserNotification = {
+    id: '33333333-3333-4333-8333-333333333333',
+    title: 'Nova conta a pagar criada',
+    description: 'Aluguel · R$ 4.800,00',
+    type: 'PAYABLE_CREATED',
+    createdAt: '2026-11-09T12:00:00Z',
+    readAt: null,
+    titleId: '44444444-4444-4444-8444-444444444444',
+};
 const page = { items: notifications, page: 1, pageSize: 10, total: 2, unreadCount: 1 };
 beforeEach(() => {
     load.mockResolvedValue({ ...page, items: [notifications[0]], total: 1 });
@@ -71,6 +82,25 @@ describe('NotificationPanel', () => {
         expect(dialog.querySelector('a')).toBeNull();
         await waitFor(() => expect(markOne).toHaveBeenCalledWith(notifications[0].id));
         expect(push).not.toHaveBeenCalled();
+    });
+    it('aviso de título leva aos detalhes do título, marca como lida e não abre o diálogo', async () => {
+        const onNavigate = vi.fn();
+        const onSelect = vi.fn();
+        render(
+            <NotificationPanel
+                page={{ ...page, items: [payable], total: 1, unreadCount: 1 }}
+                onNavigate={onNavigate}
+                onSelect={onSelect}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: /Nova conta a pagar criada/ }));
+        expect(push).toHaveBeenCalledWith(
+            '/operacoes/titulos/44444444-4444-4444-8444-444444444444',
+        );
+        expect(onNavigate).toHaveBeenCalled();
+        expect(onSelect).not.toHaveBeenCalled();
+        expect(screen.queryByRole('dialog')).toBeNull();
+        await waitFor(() => expect(markOne).toHaveBeenCalledWith(payable.id));
     });
     it('delegação da prévia permite abrir detalhes fora do popover', async () => {
         const onSelect = vi.fn();

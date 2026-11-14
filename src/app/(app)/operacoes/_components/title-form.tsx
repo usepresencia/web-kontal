@@ -17,7 +17,9 @@ import {
     SERIES_KIND_LABELS,
     entryLabels,
 } from '@/lib/_utils/title-labels';
+import type { AsaasMethod, ChargeOptions } from '@/lib/api/schemas/asaas';
 import { useActionState, useEffect, useState } from 'react';
+import { ChargeBlock } from './charge-block';
 
 type PresetOption = Option & { defaultAccountId: string | null };
 
@@ -35,6 +37,8 @@ type TitleFormProps = {
     opening?: boolean;
     /** Cadastra um parcelamento ou recorrência: a repetição é obrigatória e não há baixa na hora. */
     series?: boolean;
+    /** Meios e padrão da cobrança no Asaas; sem isso (ou desligada) o bloco não aparece. */
+    chargeOptions?: ChargeOptions;
     /** Chamado depois que o título é criado. */
     onSuccess?: () => void;
 };
@@ -55,6 +59,7 @@ export function TitleForm({
     financialAccounts = [],
     opening = false,
     series = false,
+    chargeOptions,
     onSuccess,
 }: TitleFormProps) {
     const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE);
@@ -75,9 +80,18 @@ export function TitleForm({
     const [method, setMethod] = useState('PIX');
     const [repeat, setRepeat] = useState(series ? 'INSTALLMENT' : 'NONE');
     const [frequency, setFrequency] = useState('');
+    const [chargeOn, setChargeOn] = useState(chargeOptions?.chargeByDefault ?? false);
+    const [chargeMethods, setChargeMethods] = useState<AsaasMethod[]>(chargeOptions?.methods ?? []);
     const labels = entryLabels(type);
     const initialLabel = labels.opening.toLowerCase();
     const canPayNow = !opening && repeat === 'NONE' && financialAccounts.length > 0;
+    const canCharge =
+        type === 'INCOME' &&
+        !opening &&
+        !series &&
+        repeat === 'NONE' &&
+        !payNow &&
+        !!chargeOptions?.enabled;
     const errors = (field: string) => state.fieldErrors?.[field];
     const submitTitle = opening
         ? `Registrar ${initialLabel}`
@@ -268,6 +282,16 @@ export function TitleForm({
                     </>
                 )}
             </div>
+
+            {canCharge && chargeOptions && (
+                <ChargeBlock
+                    allowed={chargeOptions.methods}
+                    enabled={chargeOn}
+                    methods={chargeMethods}
+                    onEnabledChange={setChargeOn}
+                    onMethodsChange={setChargeMethods}
+                />
+            )}
 
             {canPayNow && (
                 <div className="space-y-3">

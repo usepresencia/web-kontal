@@ -1,6 +1,6 @@
 'use client';
 import { cn } from '@/lib/_utils/cn';
-import { Bell, Building2, UserRound, Users } from 'lucide-react';
+import { Building2, Plug, Settings, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { PROFILE_TAB_LIST_CLASS, PROFILE_TAB_TRIGGER_CLASS } from '../_utils/profile-tab-styles';
@@ -40,6 +40,12 @@ export function ProfileTabs({ section }: { section: string }) {
                     active: section === 'whatsapp',
                 },
                 {
+                    href: '/meu-perfil?secao=integracoes',
+                    label: 'Integrações',
+                    icon: Plug,
+                    active: section === 'integracoes',
+                },
+                {
                     href: '/meu-perfil?secao=usuarios',
                     label: 'Usuários',
                     icon: Users,
@@ -47,8 +53,8 @@ export function ProfileTabs({ section }: { section: string }) {
                 },
                 {
                     href: '/meu-perfil?secao=notificacoes',
-                    label: 'Notificações',
-                    icon: Bell,
+                    label: 'Configurações',
+                    icon: Settings,
                     active: section === 'notificacoes',
                 },
             ].map(({ href, label, icon: Icon, active }) => (
