@@ -9,7 +9,8 @@ export function buildCsp({ nonce, isDev }: CspInput): string {
         "'self'",
         `'nonce-${nonce}'`,
         "'strict-dynamic'",
-        ...(isDev ? ["'unsafe-eval'"] : []),
+        "'unsafe-eval'",
+        'https://connect.facebook.net',
     ];
     // Em desenvolvimento aceita estilos inline sem nonce; em produção exige o nonce.
     const style = isDev ? ["'self'", "'unsafe-inline'"] : ["'self'", `'nonce-${nonce}'`];

@@ -43,7 +43,9 @@ const directives = (csp: string) =>
 describe('buildCsp', () => {
     it('amarra scripts ao nonce e bloqueia frames, base e objetos', () => {
         const d = directives(buildCsp({ nonce: 'abc', isDev: false }));
-        expect(d['script-src']).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");
+        expect(d['script-src']).toBe(
+            "script-src 'self' 'nonce-abc' 'strict-dynamic' 'unsafe-eval' https://connect.facebook.net",
+        );
         expect(d['frame-ancestors']).toBe("frame-ancestors 'none'");
         expect(d['base-uri']).toBe("base-uri 'none'");
         expect(d['object-src']).toBe("object-src 'none'");
@@ -68,14 +70,11 @@ describe('buildCsp', () => {
         expect(style).toBe("style-src 'self' 'unsafe-inline'");
     });
 
-    it('não permite eval nem inline em produção', () => {
+    it('permite unsafe-eval e o SDK da Meta, e não aceita inline no script-src', () => {
         const csp = buildCsp({ nonce: 'abc', isDev: false });
-        expect(csp).not.toContain('unsafe-eval');
+        expect(csp).toContain("'unsafe-eval'");
+        expect(csp).toContain('https://connect.facebook.net');
         expect(directives(csp)['script-src']).not.toContain('unsafe-inline');
-    });
-
-    it('permite eval só em desenvolvimento', () => {
-        expect(buildCsp({ nonce: 'abc', isDev: true })).toContain("'unsafe-eval'");
     });
 });
 
