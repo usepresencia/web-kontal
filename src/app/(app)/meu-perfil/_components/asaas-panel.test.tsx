@@ -49,12 +49,15 @@ async function pickAccount(label: string) {
 }
 
 describe('AsaasPanel sem integração', () => {
-    it('vai direto ao formulário, só com a dica da chave junto ao campo', () => {
+    it('explica o que a integração faz e não traz dica sobre a chave de API', () => {
         render(<AsaasPanel integration={null} accounts={accounts} readiness={[]} pending={[]} />);
-        expect(screen.queryByText(/Conecte a sua conta do Asaas/)).toBeNull();
-        expect(screen.queryByText('Link de pagamento enviado ao cliente')).toBeNull();
-        expect(screen.queryByText('Baixa automática quando o cliente paga')).toBeNull();
-        expect(screen.getByText(/Você encontra a chave no painel do Asaas/)).toBeDefined();
+        expect(
+            screen.getByText(/Conecte a sua conta do Asaas para cobrar seus clientes/),
+        ).toBeDefined();
+        expect(screen.getByText('Link de pagamento enviado ao cliente')).toBeDefined();
+        expect(screen.getByText('Baixa automática quando o cliente paga')).toBeDefined();
+        expect(screen.queryByText(/Você encontra a chave/)).toBeNull();
+        expect(document.body.textContent ?? '').not.toMatch(/criptografad|não aparece de novo/i);
     });
 
     it('só conecta com chave, meio e conta; depois mostra só os 4 últimos caracteres', async () => {
