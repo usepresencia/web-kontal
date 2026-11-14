@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.19](https://github.com/usepresencia/web-kontal/compare/v0.1.18...v0.1.19) (2026-11-14)
+
+### Bug Fixes
+
+- **whatsapp:** aceita bindings de qualquer finalidade no schema de templates ([7581b98](https://github.com/usepresencia/web-kontal/commit/7581b98251a167e9e1e6727f65496d125d5c170f))
+
 ### [0.1.18](https://github.com/usepresencia/web-kontal/compare/v0.1.17...v0.1.18) (2026-11-14)
 
 ### Bug Fixes
