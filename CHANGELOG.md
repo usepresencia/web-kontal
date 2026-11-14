@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.18](https://github.com/usepresencia/web-kontal/compare/v0.1.17...v0.1.18) (2026-11-14)
+
+### Bug Fixes
+
+- **seguranca:** libera unsafe-eval e o SDK da Meta na CSP para o menu de templates ([cf52d8b](https://github.com/usepresencia/web-kontal/commit/cf52d8bfbea38eb950d9c242bceeb87e85407ca3))
+
 ### [0.1.17](https://github.com/usepresencia/web-kontal/compare/v0.1.16...v0.1.17) (2026-11-14)
 
 ### Features
