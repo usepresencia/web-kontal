@@ -2,6 +2,37 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.17](https://github.com/usepresencia/web-kontal/compare/v0.1.16...v0.1.17) (2026-11-14)
+
+### Features
+
+- **cobrancas:** adiciona a página pública de pagamento ([b428402](https://github.com/usepresencia/web-kontal/commit/b42840271aef64fa676995ef85d7ba4cc0ebf61f))
+- **cobrancas:** mostra e gerencia a cobrança e as pendências no título ([281c635](https://github.com/usepresencia/web-kontal/commit/281c635472af2441850580b3f5fba0f802ef08b1))
+- **consentimento:** mostra o consentimento no cadastro e edita as respostas ([0e294a2](https://github.com/usepresencia/web-kontal/commit/0e294a2dde0d530476b5aa299c1c3f0def8471fb))
+- **integracoes:** adiciona a aba de integrações com a conexão do Asaas ([a9dce71](https://github.com/usepresencia/web-kontal/commit/a9dce71190dc1a84351ab713d156944ec276e446))
+- **integracoes:** mostra o Asaas em um card expansível com o logo oficial ([0265ed1](https://github.com/usepresencia/web-kontal/commit/0265ed160baaefdf7e53dfcdfe203e648dfec9dd))
+- **lembretes:** adiciona a tela de regras e histórico de envios ([a3941a2](https://github.com/usepresencia/web-kontal/commit/a3941a2f76bd05740dfb8a47fd9039ff532c3349))
+- **lembretes:** adiciona os avisos de movimentação aos cards de conta ([e5d794b](https://github.com/usepresencia/web-kontal/commit/e5d794b32c7ac2bbdbf57a4c4b3d19e5c11acc45))
+- **lembretes:** escolhe o template de cada regra ([729ff4a](https://github.com/usepresencia/web-kontal/commit/729ff4abead9a428a1b11318bc3c53bb45437f9a))
+- **lembretes:** mostra os avisos de conta a pagar nas preferências ([94221d6](https://github.com/usepresencia/web-kontal/commit/94221d61fa3121c1432ddf6064c5a08fa590ca80))
+- **lembretes:** torna os cards de tipo de conta expansíveis ([8df7489](https://github.com/usepresencia/web-kontal/commit/8df74890ea502c49f87f6856b91c889cbbc24796))
+- **notificacoes:** abre os detalhes do título ao clicar no aviso do sino ([073cdc4](https://github.com/usepresencia/web-kontal/commit/073cdc439ee1fa0f26409ec0569b8f498e0fc8f5))
+- **perfil:** renomeia a aba de notificações para configurações ([5c8a302](https://github.com/usepresencia/web-kontal/commit/5c8a3023f7ef8e0167ca1cd60cd71a0070d5bc77))
+
+### Bug Fixes
+
+- **cobrancas:** aceita o aviso de pendência, mostra erros do Asaas e mantém o webhook manual ([b532ab1](https://github.com/usepresencia/web-kontal/commit/b532ab10c413d542fad9df45736eb7bfb8763615))
+- **cobrancas:** permite dispensar ou tentar de novo uma pendência e avisa a cobrança que não saiu ([afc4e39](https://github.com/usepresencia/web-kontal/commit/afc4e39b70fc4cd6a0f50d26cbbc7408bee9198b))
+- **consentimento:** usa o checkbox do projeto e oculta a barra no modal da contraparte ([2853cc9](https://github.com/usepresencia/web-kontal/commit/2853cc9fc667ccec9c119a7001c611a4b2ff737f))
+- **integracoes:** devolve a explicação do Asaas e remove a dica da chave de API ([eb5fff2](https://github.com/usepresencia/web-kontal/commit/eb5fff2b04b42062de6d1e384b010ab50d78076e))
+- **integracoes:** explica o Asaas em linguagem do dono da empresa ([17080dc](https://github.com/usepresencia/web-kontal/commit/17080dcede7222de43d6bcfab71879f9a160f85d))
+- **integracoes:** remove a explicação de abertura do formulário do Asaas ([70ff210](https://github.com/usepresencia/web-kontal/commit/70ff2107bcc0fd84483829485b8fb2d4bf7b7291))
+- **lembretes:** fixa a altura da linha do cabeçalho aberto e fechado ([e9c84b1](https://github.com/usepresencia/web-kontal/commit/e9c84b1d095e22f64206a9df44c86b93eeb1f8eb))
+- **lembretes:** leva o adicionar regra para a linha de quem recebe ([00f7b5d](https://github.com/usepresencia/web-kontal/commit/00f7b5d2362a9b079e2ec73f51a2e02de0aa85fb))
+- **lembretes:** mantém duas colunas, busca de template, simulação e cabeçalho do card ([6c33e13](https://github.com/usepresencia/web-kontal/commit/6c33e13f148e26f33aebef6f724d079250c40497))
+- **lembretes:** mantém o espaçamento vertical compacto do cabeçalho ([efab868](https://github.com/usepresencia/web-kontal/commit/efab86859689c00e417f9a9bf8175203f762caf4))
+- **lembretes:** usa o dropdown do projeto e remove o sinal duplicado ([ac57034](https://github.com/usepresencia/web-kontal/commit/ac5703489515b58d85c0330917d016f3df074e7a))
+
 ### [0.1.16](https://github.com/usepresencia/web-kontal/compare/v0.1.15...v0.1.16) (2026-11-13)
 
 ### Features
