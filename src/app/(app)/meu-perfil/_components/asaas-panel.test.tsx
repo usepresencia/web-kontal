@@ -49,6 +49,18 @@ async function pickAccount(label: string) {
 }
 
 describe('AsaasPanel sem integração', () => {
+    it('explica para o dono, em linguagem simples, o que a integração faz', () => {
+        render(<AsaasPanel integration={null} accounts={accounts} readiness={[]} pending={[]} />);
+        expect(
+            screen.getByText(/Conecte a sua conta do Asaas para cobrar seus clientes/),
+        ).toBeDefined();
+        expect(screen.getByText('Link de pagamento enviado ao cliente')).toBeDefined();
+        expect(screen.getByText('Baixa automática quando o cliente paga')).toBeDefined();
+        expect(screen.getByText(/Você encontra a chave no painel do Asaas/)).toBeDefined();
+        const text = document.body.textContent ?? '';
+        expect(text).not.toMatch(/criptografad|API gerada|exibida de novo/i);
+    });
+
     it('só conecta com chave, meio e conta; depois mostra só os 4 últimos caracteres', async () => {
         vi.mocked(connectAsaasAction).mockResolvedValue({ ok: true, data: connected() });
         render(<AsaasPanel integration={null} accounts={accounts} readiness={[]} pending={[]} />);
