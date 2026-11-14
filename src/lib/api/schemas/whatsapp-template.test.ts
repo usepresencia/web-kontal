@@ -32,6 +32,27 @@ describe('fonte de variável do link de pagamento', () => {
         expect(templatePageSchema.safeParse(page('PAYMENT_LINK')).success).toBe(true);
     });
 
+    it('aceita bindings de qualquer finalidade retornados pela API (como consent, charge e lembretes)', () => {
+        const payload = {
+            ...page('PAYMENT_LINK'),
+            bindings: [
+                {
+                    purpose: 'consent',
+                    templateId: '1234567890',
+                    name: 'kontal_consentimento',
+                    language: 'pt_BR',
+                },
+                {
+                    purpose: 'charge',
+                    templateId: '1234567890',
+                    name: 'kontal_cobranca',
+                    language: 'pt_BR',
+                },
+            ],
+        };
+        expect(templatePageSchema.safeParse(payload).success).toBe(true);
+    });
+
     it('continua recusando fonte desconhecida', () => {
         expect(templatePageSchema.safeParse(page('OUTRA')).success).toBe(false);
     });

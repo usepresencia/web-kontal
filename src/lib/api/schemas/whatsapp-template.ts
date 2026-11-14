@@ -99,7 +99,7 @@ const messageTemplateSchema = z.object({
     variables: z.array(templateVariableSchema).optional(),
 });
 const bindingSchema = z.object({
-    purpose: z.enum(['invitation', 'notification']),
+    purpose: z.string(),
     templateId: z.string(),
     name: z.string(),
     language: z.string(),

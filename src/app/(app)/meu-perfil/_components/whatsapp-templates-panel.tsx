@@ -207,10 +207,14 @@ export function WhatsAppTemplatesPanel({
                             key={template.id}
                             template={template}
                             pending={pending}
-                            selectedUsage={
-                                data.bindings.find(binding => binding.templateId === template.id)
-                                    ?.purpose ?? ''
-                            }
+                            selectedUsage={(() => {
+                                const purpose = data.bindings.find(
+                                    binding => binding.templateId === template.id,
+                                )?.purpose;
+                                return purpose === 'invitation' || purpose === 'notification'
+                                    ? purpose
+                                    : '';
+                            })()}
                             usageOptions={[
                                 {
                                     value: 'invitation',
@@ -230,9 +234,16 @@ export function WhatsAppTemplatesPanel({
                                 if (purpose) bind(purpose, template.id);
                                 else {
                                     const current = data.bindings.find(
-                                        binding => binding.templateId === template.id,
+                                        binding =>
+                                            binding.templateId === template.id &&
+                                            (binding.purpose === 'invitation' ||
+                                                binding.purpose === 'notification'),
                                     );
-                                    if (current) bind(current.purpose, null);
+                                    if (current)
+                                        bind(
+                                            current.purpose as 'invitation' | 'notification',
+                                            null,
+                                        );
                                 }
                             }}
                         />
