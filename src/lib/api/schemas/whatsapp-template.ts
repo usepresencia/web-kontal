@@ -62,6 +62,12 @@ const templateButtonSchema = z.discriminatedUnion('type', [
         phoneNumber: z.string().regex(/^\+?[1-9]\d{7,14}$/),
     }),
 ]);
+/** Botão de um template já salvo: a URL pode ter a variável `{{1}}`, como a do link de pagamento. */
+const listedButtonSchema = z.discriminatedUnion('type', [
+    templateButtonSchema.options[0],
+    templateButtonSchema.options[1].extend({ url: z.string().min(1).max(2000) }),
+    templateButtonSchema.options[2],
+]);
 export const templateDraftSchema = z.strictObject({
     name: z
         .string()
@@ -94,7 +100,7 @@ const messageTemplateSchema = z.object({
     headerFormat: z.enum(['TEXT', 'IMAGE', 'VIDEO', 'DOCUMENT']).nullable(),
     headerText: z.string().nullable(),
     footerText: z.string().nullable(),
-    buttons: z.array(templateButtonSchema),
+    buttons: z.array(listedButtonSchema),
     requiresExtraParameters: z.boolean().optional(),
     variables: z.array(templateVariableSchema).optional(),
 });

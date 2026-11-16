@@ -32,6 +32,25 @@ describe('fonte de variável do link de pagamento', () => {
         expect(templatePageSchema.safeParse(page('PAYMENT_LINK')).success).toBe(true);
     });
 
+    it('aceita o template de cobrança com botão de URL dinâmica, como a API o cria', () => {
+        const payload = {
+            ...page('TITLE_DUE_DATE'),
+            items: [
+                {
+                    ...template('TITLE_DUE_DATE'),
+                    buttons: [
+                        {
+                            type: 'URL',
+                            text: 'Pagar agora',
+                            url: 'https://kontal.test/pagar/{{1}}',
+                        },
+                    ],
+                },
+            ],
+        };
+        expect(templatePageSchema.safeParse(payload).success).toBe(true);
+    });
+
     it('aceita bindings de qualquer finalidade retornados pela API (como consent, charge e lembretes)', () => {
         const payload = {
             ...page('PAYMENT_LINK'),
