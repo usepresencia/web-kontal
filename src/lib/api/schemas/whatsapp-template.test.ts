@@ -72,6 +72,25 @@ describe('fonte de variável do link de pagamento', () => {
         expect(templatePageSchema.safeParse(payload).success).toBe(true);
     });
 
+    it('aceita os usos de cada template, calculados pela API', () => {
+        const payload = {
+            ...page('RECIPIENT_NAME'),
+            items: [{ ...template('RECIPIENT_NAME'), purposes: ['notification'] }],
+        };
+        expect(templatePageSchema.parse(payload).items[0].purposes).toEqual(['notification']);
+    });
+
+    it('o e-mail do destinatário e o link de acesso aparecem no seletor, com rótulo', () => {
+        expect(templatePageSchema.safeParse(page('RECIPIENT_EMAIL')).success).toBe(true);
+        expect(templatePageSchema.safeParse(page('ACTION_LINK')).success).toBe(true);
+        expect(VARIABLE_FIELD_LABELS.RECIPIENT_EMAIL).toBe('E-mail');
+        expect(VARIABLE_FIELD_LABELS.ACTION_LINK).toBe('Link de acesso');
+        expect(
+            VARIABLE_FIELD_GROUPS.find(group => group.label === 'Destinatário')?.fields,
+        ).toContain('RECIPIENT_EMAIL');
+        expect(VARIABLE_FIELD_GROUPS.flatMap(group => group.fields)).toContain('ACTION_LINK');
+    });
+
     it('continua recusando fonte desconhecida', () => {
         expect(templatePageSchema.safeParse(page('OUTRA')).success).toBe(false);
     });
