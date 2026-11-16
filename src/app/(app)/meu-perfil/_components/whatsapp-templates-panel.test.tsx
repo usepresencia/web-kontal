@@ -89,15 +89,15 @@ it('remove a seleção de envio sem excluir o template aprovado', async () => {
     expect(remove).not.toHaveBeenCalled();
 });
 
-it('libera cada uso só para o formato que a API aceita', async () => {
-    const legacy = {
+it('libera cada uso pelos botões, sem fixar a quantidade de variáveis', async () => {
+    const notice = {
         ...template,
         id: '987654321',
-        name: 'convite_antigo',
-        bodyText: '{{1}} {{2}} {{3}} {{4}}',
+        name: 'aviso_longo',
+        bodyText: '{{1}} {{2}} {{3}} {{4}} {{5}}',
         buttons: [],
     };
-    load.mockResolvedValue(page([], [template, legacy]));
+    load.mockResolvedValue(page([], [template, notice]));
     render(<WhatsAppTemplatesPanel />);
     const isDisabled = async (name: string) =>
         (await screen.findByRole('option', { name })).hasAttribute('disabled');
@@ -108,9 +108,9 @@ it('libera cada uso só para o formato que a API aceita', async () => {
     cleanup();
 
     render(<WhatsAppTemplatesPanel />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Uso do template convite_antigo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Uso do template aviso_longo' }));
     expect(await isDisabled('Convites de usuários')).toBe(true);
-    expect(await isDisabled('Notificações contábeis')).toBe(true);
+    expect(await isDisabled('Notificações contábeis')).toBe(false);
 });
 
 it('vínculo de outra finalidade, como a cobrança, não aparece como uso nem é desfeito', async () => {

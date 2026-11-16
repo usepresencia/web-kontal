@@ -8,7 +8,7 @@ export function isTemplateUsage(purpose: string | undefined): purpose is Templat
     return purpose === 'invitation' || purpose === 'notification';
 }
 
-/** Mesma regra de `compatibleTemplate` na API para convites e notificações. */
+/** Indica se o template serve para o uso; a quantidade de variáveis é livre, cada uma vem do mapeamento. */
 export function fitsUsage(
     template: MessageTemplate,
     usage: TemplateUsage,
@@ -25,7 +25,6 @@ export function fitsUsage(
         template.status === (provider === 'EVOLUTION' ? 'READY' : 'APPROVED') &&
         template.category === 'UTILITY' &&
         !template.requiresExtraParameters &&
-        variables.length === 3 &&
         variables.every((number, index) => number === index + 1) &&
         (provider === 'EVOLUTION' || !template.headerFormat || template.headerFormat === 'TEXT') &&
         templateVariables(template.headerText ?? '').length === 0
