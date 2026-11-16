@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.20](https://github.com/usepresencia/web-kontal/compare/v0.1.19...v0.1.20) (2026-11-16)
+
+### Bug Fixes
+
+- **whatsapp:** aceita botão de URL dinâmica na listagem de templates ([456b4b2](https://github.com/usepresencia/web-kontal/commit/456b4b2682f12f48c9d57c759d397a6793644a1f))
+- **whatsapp:** alinha os usos de template do painel com a regra da API ([0ec1190](https://github.com/usepresencia/web-kontal/commit/0ec1190d207394800eb4c0ed2974e99c44c19981))
+- **whatsapp:** não fixa a quantidade de variáveis ao liberar os usos do template ([6983691](https://github.com/usepresencia/web-kontal/commit/69836910711b7ef42bbc4485f6b037c0e7577bae))
+
 ### [0.1.19](https://github.com/usepresencia/web-kontal/compare/v0.1.18...v0.1.19) (2026-11-14)
 
 ### Bug Fixes
