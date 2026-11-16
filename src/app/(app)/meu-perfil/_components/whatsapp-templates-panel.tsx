@@ -13,12 +13,12 @@ import { LoadingOverlay } from '@/lib/_components/ui/loading-overlay';
 import { notify } from '@/lib/_utils/notify';
 import {
     TEMPLATE_STATUS_LABELS,
-    templateVariables,
     type MessageTemplate,
     type TemplatePage,
 } from '@/lib/api/schemas/whatsapp-template';
 import { FileText, Plus, RefreshCw, Search } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
+import { fitsUsage, isTemplateUsage, type TemplateUsage } from '../_utils/template-usage';
 import { isWhatsAppDevMode } from '../_utils/whatsapp-preview';
 import type { WhatsAppTemplateTransport } from '../_utils/whatsapp-template-transport';
 import { WhatsAppTemplateCard } from './whatsapp-template-card';
@@ -85,7 +85,7 @@ export function WhatsAppTemplatesPanel({
             active = false;
         };
     }, [query, revision, api]);
-    const bind = (purpose: 'invitation' | 'notification', templateId: string | null) =>
+    const bind = (purpose: TemplateUsage, templateId: string | null) =>
         startTransition(async () => {
             try {
                 const result = await api.bind(purpose, templateId);
@@ -97,13 +97,13 @@ export function WhatsAppTemplatesPanel({
                 notify('error', 'Não foi possível selecionar o template. Tente novamente.');
             }
         });
-    const canBind = (template: MessageTemplate, count: number) =>
+    const canBind = (template: MessageTemplate, usage: TemplateUsage) =>
         (simulation && ['APPROVED', 'READY'].includes(template.status)) ||
-        (template.status === (isEvolution ? 'READY' : 'APPROVED') &&
-            template.category === 'UTILITY' &&
-            !template.requiresExtraParameters &&
-            templateVariables(template.bodyText).length === count &&
-            (isEvolution || !template.headerFormat || template.headerFormat === 'TEXT'));
+        fitsUsage(template, usage, provider);
+    const usageOf = (templateId: string) =>
+        data?.bindings
+            .map(binding => (binding.templateId === templateId ? binding.purpose : undefined))
+            .find(isTemplateUsage);
     return (
         <section className="relative mt-6 min-h-56 space-y-5" aria-label="Templates do WhatsApp">
             <LoadingOverlay
@@ -207,44 +207,26 @@ export function WhatsAppTemplatesPanel({
                             key={template.id}
                             template={template}
                             pending={pending}
-                            selectedUsage={(() => {
-                                const purpose = data.bindings.find(
-                                    binding => binding.templateId === template.id,
-                                )?.purpose;
-                                return purpose === 'invitation' || purpose === 'notification'
-                                    ? purpose
-                                    : '';
-                            })()}
+                            selectedUsage={usageOf(template.id) ?? ''}
                             usageOptions={[
                                 {
                                     value: 'invitation',
                                     label: 'Convites de usuários',
-                                    disabled: !canBind(template, 4),
+                                    disabled: !canBind(template, 'invitation'),
                                 },
                                 {
                                     value: 'notification',
                                     label: 'Notificações contábeis',
-                                    disabled: !canBind(template, 3),
+                                    disabled: !canBind(template, 'notification'),
                                 },
                             ]}
                             onEdit={() => setEditor({ mode: 'edit', source: template })}
                             onDuplicate={() => setEditor({ mode: 'duplicate', source: template })}
                             onRemove={() => setRemove(template)}
                             onBind={purpose => {
+                                const current = usageOf(template.id);
                                 if (purpose) bind(purpose, template.id);
-                                else {
-                                    const current = data.bindings.find(
-                                        binding =>
-                                            binding.templateId === template.id &&
-                                            (binding.purpose === 'invitation' ||
-                                                binding.purpose === 'notification'),
-                                    );
-                                    if (current)
-                                        bind(
-                                            current.purpose as 'invitation' | 'notification',
-                                            null,
-                                        );
-                                }
+                                else if (current) bind(current, null);
                             }}
                         />
                     ))}

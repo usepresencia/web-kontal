@@ -26,16 +26,16 @@ const template = {
     language: 'pt_BR',
     category: 'UTILITY',
     status: 'APPROVED',
-    bodyText: '{{1}} {{2}} {{3}} {{4}}',
+    bodyText: '{{1}} {{2}} {{3}}',
     headerFormat: null,
     headerText: null,
     footerText: null,
-    buttons: [],
+    buttons: [{ type: 'URL', text: 'Aceitar convite', url: 'https://kontal.test/convites' }],
     variables: [],
 };
-const page = (bindings: unknown[] = []) => ({
+const page = (bindings: unknown[] = [], items: unknown[] = [template]) => ({
     ok: true,
-    data: { items: [template], page: 1, pageSize: 10, total: 1, bindings },
+    data: { items, page: 1, pageSize: 10, total: 1, bindings },
 });
 
 beforeEach(() => {
@@ -87,6 +87,45 @@ it('remove a seleção de envio sem excluir o template aprovado', async () => {
     fireEvent.click(await screen.findByRole('option', { name: 'Nenhum uso' }));
     await waitFor(() => expect(bind).toHaveBeenCalledWith('invitation', null));
     expect(remove).not.toHaveBeenCalled();
+});
+
+it('libera cada uso pelos botões, sem fixar a quantidade de variáveis', async () => {
+    const notice = {
+        ...template,
+        id: '987654321',
+        name: 'aviso_longo',
+        bodyText: '{{1}} {{2}} {{3}} {{4}} {{5}}',
+        buttons: [],
+    };
+    load.mockResolvedValue(page([], [template, notice]));
+    render(<WhatsAppTemplatesPanel />);
+    const isDisabled = async (name: string) =>
+        (await screen.findByRole('option', { name })).hasAttribute('disabled');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Uso do template convite' }));
+    expect(await isDisabled('Convites de usuários')).toBe(false);
+    expect(await isDisabled('Notificações contábeis')).toBe(true);
+    cleanup();
+
+    render(<WhatsAppTemplatesPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Uso do template aviso_longo' }));
+    expect(await isDisabled('Convites de usuários')).toBe(true);
+    expect(await isDisabled('Notificações contábeis')).toBe(false);
+});
+
+it('vínculo de outra finalidade, como a cobrança, não aparece como uso nem é desfeito', async () => {
+    load.mockResolvedValue(
+        page([
+            { purpose: 'charge', templateId: template.id, name: template.name, language: 'pt_BR' },
+        ]),
+    );
+    render(<WhatsAppTemplatesPanel />);
+    const usage = await screen.findByRole('button', { name: 'Uso do template convite' });
+    expect(usage.textContent).toContain('Selecione o uso');
+    fireEvent.click(usage);
+    fireEvent.click(await screen.findByRole('option', { name: 'Nenhum uso' }));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(bind).not.toHaveBeenCalled();
 });
 
 it('renderiza e gerencia templates locais em dev sem chamar ações da API', async () => {
