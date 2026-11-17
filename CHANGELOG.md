@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.23](https://github.com/usepresencia/web-kontal/compare/v0.1.22...v0.1.23) (2026-11-17)
+
+### Features
+
+- **convites:** exige o WhatsApp do convidado ([fafdad4](https://github.com/usepresencia/web-kontal/commit/fafdad44226de0cb46c6a730f1e5924d51f12d19))
+- **notificacoes:** abre o Kontal pelo link pessoal do e-mail ([469fecd](https://github.com/usepresencia/web-kontal/commit/469fecd1f8ad1af9cc8513a596ce8f6b87bffd03))
+- **notificacoes:** mostra o motivo das falhas nos envios recentes ([a1aaf72](https://github.com/usepresencia/web-kontal/commit/a1aaf72583ef3d7e7e187d98af46ac851f273f7d))
+- **notificacoes:** mostra os avisos do template escolhido na regra ([16ea7f1](https://github.com/usepresencia/web-kontal/commit/16ea7f152c3edc9405f12df5629803da1dc7596d))
+- **whatsapp:** escolhe no editor se o botão de site leva a imagem de prévia ([b2a987b](https://github.com/usepresencia/web-kontal/commit/b2a987be41e8e34ff66729721cf4e617c653d13d))
+- **whatsapp:** escolhe qualquer uso para o template ([93b6de0](https://github.com/usepresencia/web-kontal/commit/93b6de0387b17c70f10b5ffe407a6b0e8c2522a3))
+
+### Bug Fixes
+
+- **cadastros:** nomeia cliente, fornecedor ou os dois conforme o tipo do cadastro ([11b9a5f](https://github.com/usepresencia/web-kontal/commit/11b9a5f8d5ccceb0f7bca2dd7d551b5f99e89161))
+- **convites:** grava a sessão nova depois de definir a senha ([8329a94](https://github.com/usepresencia/web-kontal/commit/8329a9492a05ea73f739af30da4927ed649ceb6d))
+- **notificacoes:** mostra o contador no sino e abre o título no modal padrão ([ef3efd8](https://github.com/usepresencia/web-kontal/commit/ef3efd823d23c598efa576f59fc0aba3a1a9ffd0))
+- **sessao:** encerra a sessão por uma página, e não por rota de API ([8a3adb1](https://github.com/usepresencia/web-kontal/commit/8a3adb104045ee4bb3ed3ad3dfa053c31b1a08a3))
+
 ### [0.1.22](https://github.com/usepresencia/web-kontal/compare/v0.1.21...v0.1.22) (2026-11-17)
 
 ### Features
