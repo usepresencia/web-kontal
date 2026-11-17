@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
+import { BusyProvider } from '@/lib/_components/busy-provider';
 import type { UserNotification } from '@/lib/api/schemas/notification';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render as rtlRender,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationPanel, notificationTime } from './notification-panel';
 const { markAll, markOne, push, notify, load } = vi.hoisted(() => ({
@@ -23,7 +31,15 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/lib/_hooks/use-pagination-query', () => ({
     usePaginationQuery: () => ({ onPageChange: vi.fn(), onPageSizeChange: vi.fn() }),
 }));
+vi.mock('@/actions/titles', () => ({
+    getTitleAction: vi.fn(),
+    getTitleEntriesAction: vi.fn(),
+    getTitlePaymentAccountsAction: vi.fn(),
+    createEntryAction: vi.fn(),
+}));
 vi.mock('@/lib/_utils/notify', () => ({ notify }));
+/** O painel abre os detalhes em modal, que usa o carregamento global do layout. */
+const render = (ui: React.ReactElement) => rtlRender(<BusyProvider>{ui}</BusyProvider>);
 const notifications: UserNotification[] = [
     {
         id: '11111111-1111-4111-8111-111111111111',
@@ -83,22 +99,17 @@ describe('NotificationPanel', () => {
         await waitFor(() => expect(markOne).toHaveBeenCalledWith(notifications[0].id));
         expect(push).not.toHaveBeenCalled();
     });
-    it('aviso de título leva aos detalhes do título, marca como lida e não abre o diálogo', async () => {
-        const onNavigate = vi.fn();
+    it('aviso de título entrega a notificação a quem abre o modal, marca como lida e não troca de página', async () => {
         const onSelect = vi.fn();
         render(
             <NotificationPanel
                 page={{ ...page, items: [payable], total: 1, unreadCount: 1 }}
-                onNavigate={onNavigate}
                 onSelect={onSelect}
             />,
         );
         fireEvent.click(screen.getByRole('button', { name: /Nova conta a pagar criada/ }));
-        expect(push).toHaveBeenCalledWith(
-            '/operacoes/titulos/44444444-4444-4444-8444-444444444444',
-        );
-        expect(onNavigate).toHaveBeenCalled();
-        expect(onSelect).not.toHaveBeenCalled();
+        await waitFor(() => expect(onSelect).toHaveBeenCalledWith(payable));
+        expect(push).not.toHaveBeenCalled();
         expect(screen.queryByRole('dialog')).toBeNull();
         await waitFor(() => expect(markOne).toHaveBeenCalledWith(payable.id));
     });
@@ -121,16 +132,18 @@ describe('NotificationPanel', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Marcar todas como lidas' }));
         await screen.findByRole('button', { name: 'Não lidas (0)' });
         rerender(
-            <NotificationPanel
-                page={{
-                    ...page,
-                    unreadCount: 0,
-                    items: notifications.map(item => ({
-                        ...item,
-                        readAt: '2026-11-08T12:01:00Z',
-                    })),
-                }}
-            />,
+            <BusyProvider>
+                <NotificationPanel
+                    page={{
+                        ...page,
+                        unreadCount: 0,
+                        items: notifications.map(item => ({
+                            ...item,
+                            readAt: '2026-11-08T12:01:00Z',
+                        })),
+                    }}
+                />
+            </BusyProvider>,
         );
         await act(async () => finish({ ok: true }));
         expect(markAll).toHaveBeenCalledOnce();

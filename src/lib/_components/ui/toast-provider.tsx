@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { AlertCircle, AlertTriangle, CheckCircle, Info, X } from 'lucide-react';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { Toaster as SonnerToaster, toast as sonnerToast } from 'sonner';
-import { setToastDismiss, setToastShow } from './toast-registry';
+import { setToastShow } from './toast-registry';
 
 type Variant = 'default' | 'success' | 'error' | 'warning';
 type Position =
@@ -169,10 +169,8 @@ export function ToastProvider() {
 
     useEffect(() => {
         setToastShow((opts: ToastOptions) => toasterRef.current?.show(opts));
-        setToastDismiss(() => sonnerToast.dismiss());
         return () => {
             setToastShow(null);
-            setToastDismiss(null);
         };
     }, []);
 

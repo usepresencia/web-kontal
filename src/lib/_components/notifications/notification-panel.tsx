@@ -16,7 +16,7 @@ import { Bell, CheckCheck, UserRoundPlus } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
-import { NotificationDetailsDialog } from './notification-details-dialog';
+import { NotificationDetails } from './notification-details';
 
 export function notificationTime(createdAt: string, now: number | null): string {
     const date = new Date(createdAt);
@@ -207,16 +207,11 @@ export function NotificationPanel({
                                     >
                                         <button
                                             type="button"
-                                            aria-haspopup={item.titleId ? undefined : 'dialog'}
+                                            aria-haspopup="dialog"
                                             className="focus-visible:ring-ring hover:bg-primary/5 flex w-full items-start gap-3 px-4 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset sm:px-5"
                                             onClick={() => {
                                                 if (pending) return;
-                                                if (item.titleId) {
-                                                    router.push(
-                                                        `/operacoes/titulos/${item.titleId}`,
-                                                    );
-                                                    onNavigate?.();
-                                                } else if (onSelect) onSelect(item);
+                                                if (onSelect) onSelect(item);
                                                 else setSelected(item);
                                                 if (!item.readAt)
                                                     startTransition(async () => {
@@ -300,7 +295,7 @@ export function NotificationPanel({
                 )}
             </section>
             {!onSelect && (
-                <NotificationDetailsDialog
+                <NotificationDetails
                     notification={selected}
                     onClose={() => setSelected(null)}
                     onRestoreFocus={() => filterRef.current?.focus()}
