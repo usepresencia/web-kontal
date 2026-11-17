@@ -13,6 +13,7 @@ describe('proxy: rotas públicas sem sessão', () => {
         '/pagar/token-publico',
         '/simulacao/asaas/pay_1',
         '/convites/token-do-convite',
+        '/sessao-expirada',
     ])('%s não redireciona para o login', path => {
         expect(proxy(request(path)).status).toBe(200);
     });
