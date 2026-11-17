@@ -89,13 +89,23 @@ describe('setPasswordAction', () => {
         });
         expect(apiFetch).not.toHaveBeenCalled();
     });
-    it('define a senha pela API', async () => {
-        apiFetch.mockResolvedValue(undefined);
+    it('define a senha pela API e grava a sessão nova, porque a senha revoga a do link', async () => {
+        apiFetch.mockResolvedValue({ idToken: 'novo.id.token' });
+        createSessionAction.mockResolvedValue({ ok: true });
         expect(await setPasswordAction('senha-segura')).toEqual({ ok: true });
         expect(apiFetch).toHaveBeenCalledWith('/auth/password', expect.anything(), {
             method: 'POST',
             body: { password: 'senha-segura' },
             tenant: false,
+        });
+        expect(createSessionAction).toHaveBeenCalledWith('novo.id.token');
+    });
+    it('sessão nova recusada vira erro, sem seguir para o aceite', async () => {
+        apiFetch.mockResolvedValue({ idToken: 'novo.id.token' });
+        createSessionAction.mockResolvedValue({ ok: false });
+        expect(await setPasswordAction('senha-segura')).toEqual({
+            ok: false,
+            message: 'Senha salva. Entre de novo pelo link do convite.',
         });
     });
 });

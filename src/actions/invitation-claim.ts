@@ -57,19 +57,24 @@ export async function startInvitationSessionAction(token: string): Promise<FormS
     }
 }
 
-/** Define a senha de quem entrou pelo link do convite. */
+/** Define a senha de quem entrou pelo link do convite e grava a sessão nova que a API devolve. */
 export async function setPasswordAction(password: string): Promise<FormState> {
     if (password.length < MIN_PASSWORD) return { ok: false, message: 'Use ao menos 8 caracteres.' };
+    let idToken: string;
     try {
-        await apiFetch('/auth/password', z.undefined(), {
+        ({ idToken } = await apiFetch('/auth/password', z.object({ idToken: z.string().min(1) }), {
             method: 'POST',
             body: { password },
             tenant: false,
-        });
-        return { ok: true };
+        }));
     } catch (error) {
         return stateFromApiError(error);
     }
+    // A senha revoga a sessão aberta pelo link; sem a nova, o aceite voltaria 401.
+    const session = await createSessionAction(idToken);
+    return session.ok
+        ? { ok: true }
+        : { ok: false, message: 'Senha salva. Entre de novo pelo link do convite.' };
 }
 
 /**
