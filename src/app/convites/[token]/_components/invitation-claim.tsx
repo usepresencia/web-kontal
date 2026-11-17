@@ -26,6 +26,8 @@ export function InvitationClaim({
     signedIn: boolean;
 }) {
     const [pending, startTransition] = useTransition();
+    // Só salvar a senha prende o modal; abrir a sessão não.
+    const [saving, startSaving] = useTransition();
     const [error, setError] = useState<string | null>(null);
     const [askPassword, setAskPassword] = useState(false);
     const [otherAccount, setOtherAccount] = useState(false);
@@ -54,7 +56,7 @@ export function InvitationClaim({
             setAskPassword(true);
         });
     const savePassword = (password: string) =>
-        startTransition(async () => {
+        startSaving(async () => {
             const saved = await setPasswordAction(password);
             if (!saved.ok) return setError(saved.message ?? 'Não foi possível salvar a senha.');
             setPasswordSet(true);
@@ -112,7 +114,7 @@ export function InvitationClaim({
             )}
             <SetPasswordDialog
                 open={askPassword}
-                pending={pending}
+                pending={saving}
                 error={error}
                 onSubmit={savePassword}
                 onClose={() => setAskPassword(false)}
