@@ -9,11 +9,13 @@ const writeToken = vi.fn();
 const writeTenantId = vi.fn();
 const clearTenantId = vi.fn();
 const clearSession = vi.fn();
+const takeReturnPath = vi.fn();
 vi.mock('@/lib/auth/session-cookies', () => ({
     writeToken,
     writeTenantId,
     clearTenantId,
     clearSession,
+    takeReturnPath,
 }));
 
 const apiFetch = vi.fn();
@@ -35,6 +37,16 @@ beforeEach(() => {
 });
 
 describe('createSessionAction', () => {
+    it('devolve o caminho guardado antes do login, como o do convite', async () => {
+        verifyToken.mockResolvedValue({ ok: true });
+        takeReturnPath.mockResolvedValue('/convites/abc');
+        expect(await createSessionAction('a.b.c')).toEqual({ ok: true, returnTo: '/convites/abc' });
+    });
+    it('ignora caminho de retorno que sai do app', async () => {
+        verifyToken.mockResolvedValue({ ok: true });
+        takeReturnPath.mockResolvedValue('//evil.test');
+        expect(await createSessionAction('a.b.c')).toEqual({ ok: true });
+    });
     it('recusa token malformado sem chamar a API nem gravar cookie', async () => {
         expect(await createSessionAction('<script>')).toEqual({ ok: false, reason: 'INVALID' });
         expect(verifyToken).not.toHaveBeenCalled();

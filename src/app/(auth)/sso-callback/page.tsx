@@ -35,7 +35,7 @@ export default function SsoCallbackPage() {
 
         createSessionAction(token)
             .then(result => {
-                if (result.ok) router.replace('/empresa');
+                if (result.ok) router.replace(result.returnTo ?? '/empresa');
                 else setError(result.reason);
             })
             .catch(() => setError('UNAVAILABLE'));

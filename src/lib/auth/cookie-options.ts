@@ -4,7 +4,11 @@ export const TOKEN_MAX_AGE_SECONDS = 55 * 60;
 /** Nomes dos cookies de sessão; em produção usam o prefixo __Host-, que exige Secure e path `/`. */
 export function cookieNames(isProduction: boolean) {
     const prefix = isProduction ? '__Host-' : '';
-    return { token: `${prefix}kontal-token`, tenant: `${prefix}kontal-tenant` };
+    return {
+        token: `${prefix}kontal-token`,
+        tenant: `${prefix}kontal-tenant`,
+        returnTo: `${prefix}kontal-return`,
+    };
 }
 
 /** Opções dos cookies de sessão: inacessíveis ao JavaScript e enviados só em navegação do mesmo site. */
