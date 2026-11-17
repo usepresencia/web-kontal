@@ -20,18 +20,15 @@ export function TitleFormGate({
 }) {
     if (options === null)
         return <p className="text-muted-foreground py-8 text-center text-sm">Carregando…</p>;
+    const noun = type === 'EXPENSE' ? 'fornecedor' : 'cliente';
     if (options.parties.length === 0)
         return (
             <EmptyState
-                title={
-                    type === 'EXPENSE'
-                        ? 'Nenhum fornecedor cadastrado'
-                        : 'Nenhum cliente cadastrado'
-                }
-                description="Cadastre o cliente ou fornecedor, com o histórico padrão, antes de criar títulos."
+                title={`Nenhum ${noun} cadastrado`}
+                description={`Cadastre o ${noun}, com o histórico padrão, antes de criar títulos.`}
                 action={
                     <Button asChild variant="outline">
-                        <Link href="/cadastros/clientes-fornecedores">Novo cliente/fornecedor</Link>
+                        <Link href="/cadastros/clientes-fornecedores">Novo {noun}</Link>
                     </Button>
                 }
             />

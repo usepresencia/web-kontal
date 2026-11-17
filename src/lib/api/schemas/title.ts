@@ -125,7 +125,7 @@ const optionalCount = z
 /** Cadastro de título simples, parcelado ou recorrente, como digitado no formulário. */
 export const titleCreateSchema = z
     .object({
-        partyId: z.uuid('Selecione o cliente ou fornecedor'),
+        partyId: z.string().default(''),
         presetId: z
             .string()
             .optional()
@@ -235,6 +235,15 @@ export const titleCreateSchema = z
                 message: 'Informe a quantidade ou a data final (apenas um)',
             });
         }
+    })
+    // Roda mesmo com outros campos inválidos, para o erro do cadastro aparecer junto.
+    .refine(value => z.uuid().safeParse(value.partyId).success, {
+        path: ['partyId'],
+        error: issue =>
+            (issue.input as { type?: string } | undefined)?.type === 'INCOME'
+                ? 'Selecione o cliente'
+                : 'Selecione o fornecedor',
+        when: () => true,
     });
 
 export const titleUpdateSchema = z.object({

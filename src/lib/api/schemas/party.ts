@@ -12,6 +12,17 @@ export const PARTY_KIND_LABELS = {
     BOTH: 'Cliente e fornecedor',
 } as const;
 
+const PARTY_NOUNS: Record<PartyKind, string> = {
+    CLIENT: 'cliente',
+    SUPPLIER: 'fornecedor',
+    BOTH: 'cliente ou fornecedor',
+};
+
+/** Papel no meio da frase: "cliente", "fornecedor" ou, só quando é os dois, "cliente ou fornecedor". */
+export function partyNoun(kind: PartyKind): string {
+    return PARTY_NOUNS[kind];
+}
+
 export const partySchema = z.object({
     id: z.string(),
     kind: z.enum(PARTY_KINDS),

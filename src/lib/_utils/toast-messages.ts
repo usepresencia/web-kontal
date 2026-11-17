@@ -1,3 +1,5 @@
+import { partyNoun, type PartyKind } from '@/lib/api/schemas/party';
+
 /** Título e frase de um toast de confirmação, no formato do web-presencia ("Salvo" + "… com sucesso."). */
 export type ToastText = { title: string; message: string };
 
@@ -37,13 +39,19 @@ export const SUCCESS = {
         'Histórico padrão excluído',
         'O histórico padrão foi excluído com sucesso.',
     ),
-    partyCreated: done('Cadastro criado', 'O cliente ou fornecedor foi criado com sucesso.'),
-    partyUpdated: done(
-        'Cadastro atualizado',
-        'O cliente ou fornecedor foi atualizado com sucesso.',
-    ),
-    partyDeleted: done('Cadastro excluído', 'O cliente ou fornecedor foi excluído com sucesso.'),
     companyCreated: done('Empresa criada', 'A empresa foi criada com sucesso.'),
     companyUpdated: done('Empresa atualizada', 'A empresa foi atualizada com sucesso.'),
     companyDeactivated: done('Empresa desativada', 'A empresa foi desativada com sucesso.'),
 } as const satisfies Record<string, ToastText>;
+
+const PARTY_ACTIONS = {
+    created: ['Cadastro criado', 'criado'],
+    updated: ['Cadastro atualizado', 'atualizado'],
+    deleted: ['Cadastro excluído', 'excluído'],
+} as const;
+
+/** Confirmação de criar, atualizar ou excluir o cadastro, com o papel dele (cliente, fornecedor ou os dois). */
+export function partySuccess(kind: PartyKind, action: keyof typeof PARTY_ACTIONS): ToastText {
+    const [title, verb] = PARTY_ACTIONS[action];
+    return done(title, `O ${partyNoun(kind)} foi ${verb} com sucesso.`);
+}

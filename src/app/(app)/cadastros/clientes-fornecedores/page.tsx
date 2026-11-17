@@ -7,7 +7,12 @@ import { FilterForm } from '@/lib/_components/filter-form';
 import { ActiveStatusFilterField, SearchFilterField } from '@/lib/_components/list-filters';
 import { parsePageParams } from '@/lib/_utils/pagination';
 import { apiFetch } from '@/lib/api/client';
-import { PARTY_KIND_LABELS, PARTY_KINDS, partyPageSchema } from '@/lib/api/schemas/party';
+import {
+    PARTY_KIND_LABELS,
+    PARTY_KINDS,
+    partyNoun,
+    partyPageSchema,
+} from '@/lib/api/schemas/party';
 import { NewPartyDropdown } from './_components/new-party-dropdown';
 import { PartiesTable } from './_components/parties-table';
 
@@ -74,7 +79,7 @@ export default async function PartiesPage({
 
             {parties.items.length === 0 ? (
                 <EmptyState
-                    title="Nenhum cliente ou fornecedor encontrado"
+                    title={`Nenhum ${kind ? partyNoun(kind) : 'cliente ou fornecedor'} encontrado`}
                     description="Cadastre quem se relaciona com a empresa para lançar títulos."
                 />
             ) : (
