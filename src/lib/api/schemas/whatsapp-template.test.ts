@@ -3,6 +3,7 @@ import {
     VARIABLE_FIELD_GROUPS,
     VARIABLE_FIELD_LABELS,
     VARIABLE_SOURCES,
+    templateDraftSchema,
     templatePageSchema,
 } from './whatsapp-template';
 
@@ -101,5 +102,52 @@ describe('fonte de variável do link de pagamento', () => {
         expect(VARIABLE_FIELD_GROUPS.find(group => group.label === 'Cobrança')?.fields).toEqual([
             'PAYMENT_LINK',
         ]);
+    });
+});
+
+describe('botão de site com link do Kontal', () => {
+    const draft = (button: unknown) => ({
+        name: 'aviso',
+        language: 'pt_BR',
+        category: 'UTILITY',
+        bodyText: 'Olá',
+        bodyExamples: [],
+        buttons: [button],
+    });
+    it('o rascunho leva o link e não aceita endereço digitado', () => {
+        expect(
+            templateDraftSchema.safeParse(
+                draft({ type: 'URL', text: 'Abrir', link: 'ACTION_LINK' }),
+            ).success,
+        ).toBe(true);
+        expect(
+            templateDraftSchema.safeParse(
+                draft({ type: 'URL', text: 'Abrir', url: 'https://x.test' }),
+            ).success,
+        ).toBe(false);
+        expect(templateDraftSchema.safeParse(draft({ type: 'URL', text: 'Abrir' })).success).toBe(
+            false,
+        );
+    });
+    it('a listagem traz a URL do app e o link', () => {
+        const payload = {
+            ...page('RECIPIENT_NAME'),
+            items: [
+                {
+                    ...template('RECIPIENT_NAME'),
+                    buttons: [
+                        {
+                            type: 'URL',
+                            text: 'Abrir',
+                            url: 'https://k.test/{{1}}',
+                            link: 'ACTION_LINK',
+                        },
+                    ],
+                },
+            ],
+        };
+        expect(templatePageSchema.parse(payload).items[0].buttons[0]).toMatchObject({
+            link: 'ACTION_LINK',
+        });
     });
 });

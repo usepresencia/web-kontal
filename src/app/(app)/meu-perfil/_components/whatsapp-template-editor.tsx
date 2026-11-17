@@ -18,6 +18,7 @@ import {
 import { cn } from '@/lib/_utils/cn';
 import { notify } from '@/lib/_utils/notify';
 import {
+    editableButtons,
     TEMPLATE_CATEGORY_LABELS,
     templateVariables,
     type MessageTemplate,
@@ -67,7 +68,9 @@ export function WhatsAppTemplateEditor({
     const [headerMode, setHeaderMode] = useState(source?.headerFormat ?? 'NONE');
     const [headerText, setHeaderText] = useState(source?.headerText ?? '');
     const [footer, setFooter] = useState(source?.footerText ?? '');
-    const [buttons, setButtons] = useState<TemplateButton[]>(source?.buttons ?? []);
+    const [buttons, setButtons] = useState<TemplateButton[]>(() =>
+        editableButtons(source?.buttons ?? []),
+    );
     const [examples, setExamples] = useState<Record<number, string>>({});
     const [mappings, setMappings] = useState<Record<number, TemplateVariable>>(() =>
         Object.fromEntries((source?.variables ?? []).map((value, index) => [index + 1, value])),
