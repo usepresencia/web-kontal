@@ -32,7 +32,7 @@ const template = {
     footerText: null,
     buttons: [{ type: 'URL', text: 'Aceitar convite', url: 'https://kontal.test/convites' }],
     variables: [],
-    purposes: ['invitation', 'notification'],
+    uses: ['invitation', 'notification', 'title_created'],
 };
 const page = (bindings: unknown[] = [], items: unknown[] = [template]) => ({
     ok: true,
@@ -50,12 +50,16 @@ afterEach(() => {
     vi.unstubAllEnvs();
 });
 
+const openUsage = async (name = 'convite') =>
+    fireEvent.click(await screen.findByRole('button', { name: `Uso do template ${name}` }));
+const box = (name: string) => screen.findByRole('checkbox', { name });
+
 it('consulta com paginação e filtros e permite escolher o template aprovado para convites', async () => {
     render(<WhatsAppTemplatesPanel />);
     await screen.findByRole('button', { name: 'convite' });
     expect(load).toHaveBeenCalledWith({ page: 1, pageSize: 10, search: '', status: 'ALL' });
-    fireEvent.click(screen.getByRole('button', { name: 'Uso do template convite' }));
-    fireEvent.click(await screen.findByRole('option', { name: 'Convites de usuários' }));
+    await openUsage();
+    fireEvent.click(await box('Convite de usuário'));
     await waitFor(() => expect(bind).toHaveBeenCalledWith('invitation', '123456789'));
     fireEvent.click(screen.getByRole('button', { name: 'Em análise' }));
     await waitFor(() =>
@@ -70,71 +74,53 @@ it('mostra o erro da consulta em um toast e encerra o carregamento', async () =>
     expect(screen.queryByText('Consultando templates…')).toBeNull();
 });
 
+const binding = (purpose: string) => ({
+    purpose,
+    templateId: template.id,
+    name: template.name,
+    language: 'pt_BR',
+});
+
 it('remove a seleção de envio sem excluir o template aprovado', async () => {
-    load.mockResolvedValue(
-        page([
-            {
-                purpose: 'invitation',
-                templateId: template.id,
-                name: template.name,
-                language: 'pt_BR',
-            },
-        ]),
-    );
+    load.mockResolvedValue(page([binding('invitation')]));
     render(<WhatsAppTemplatesPanel />);
-    const usage = await screen.findByRole('button', { name: 'Uso do template convite' });
-    expect(usage.textContent).toContain('Convites de usuários');
-    fireEvent.click(usage);
-    fireEvent.click(await screen.findByRole('option', { name: 'Nenhum uso' }));
+    await openUsage();
+    const invitation = await box('Convite de usuário');
+    expect(invitation.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(invitation);
     await waitFor(() => expect(bind).toHaveBeenCalledWith('invitation', null));
     expect(remove).not.toHaveBeenCalled();
 });
 
-it('libera cada uso conforme os usos que a API calculou para o template', async () => {
-    const notice = { ...template, id: '987654321', name: 'aviso', purposes: ['notification'] };
-    load.mockResolvedValue(page([], [{ ...template, purposes: ['invitation'] }, notice]));
+it('oferece os oito usos e libera só os que a API calculou para o template', async () => {
     render(<WhatsAppTemplatesPanel />);
-    const isDisabled = async (name: string) =>
-        (await screen.findByRole('option', { name })).hasAttribute('disabled');
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Uso do template convite' }));
-    expect(await isDisabled('Convites de usuários')).toBe(false);
-    expect(await isDisabled('Notificações contábeis')).toBe(true);
-    cleanup();
-
-    render(<WhatsAppTemplatesPanel />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Uso do template aviso' }));
-    expect(await isDisabled('Convites de usuários')).toBe(true);
-    expect(await isDisabled('Notificações contábeis')).toBe(false);
+    await openUsage();
+    const disabled = async (name: string) => ((await box(name)) as HTMLButtonElement).disabled;
+    expect(await disabled('Convite de usuário')).toBe(false);
+    expect(await disabled('Título criado')).toBe(false);
+    expect(await disabled('Pedido de consentimento')).toBe(true);
+    expect(await disabled('Cobrança')).toBe(true);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(8);
 });
 
-it('vínculo de outra finalidade, como a cobrança, não aparece como uso nem é desfeito', async () => {
-    load.mockResolvedValue(
-        page([
-            { purpose: 'charge', templateId: template.id, name: template.name, language: 'pt_BR' },
-        ]),
-    );
+it('template vinculado a dois usos mostra os dois, inclusive os feitos pelo Kontal', async () => {
+    load.mockResolvedValue(page([binding('invitation'), binding('charge')]));
     render(<WhatsAppTemplatesPanel />);
     const usage = await screen.findByRole('button', { name: 'Uso do template convite' });
-    expect(usage.textContent).toContain('Selecione o uso');
-    fireEvent.click(usage);
-    fireEvent.click(await screen.findByRole('option', { name: 'Nenhum uso' }));
-    await new Promise(resolve => setTimeout(resolve, 0));
-    expect(bind).not.toHaveBeenCalled();
+    await waitFor(() => expect(usage.textContent).toContain('Convite de usuário, Cobrança'));
 });
 
 it('renderiza e gerencia templates locais em dev sem chamar ações da API', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     render(<WhatsAppTemplatesPanel transport={createWhatsAppDevTemplates('META')} />);
     await screen.findByRole('button', { name: 'convite_usuario' });
-    fireEvent.click(screen.getByRole('button', { name: 'Uso do template convite_usuario' }));
-    fireEvent.click(await screen.findByRole('option', { name: 'Convites de usuários' }));
+    await openUsage('convite_usuario');
+    fireEvent.click(await box('Convite de usuário'));
     const usage = screen.getByRole('button', { name: 'Uso do template convite_usuario' });
-    await waitFor(() => expect(usage.textContent).toContain('Convites de usuários'));
+    await waitFor(() => expect(usage.textContent).toContain('Convite de usuário'));
     await waitFor(() => expect(usage.hasAttribute('disabled')).toBe(false));
-    fireEvent.click(usage);
-    fireEvent.click(await screen.findByRole('option', { name: 'Nenhum uso' }));
-    await waitFor(() => expect(usage.textContent).toContain('Selecione o uso'));
+    fireEvent.click(await box('Convite de usuário'));
+    await waitFor(() => expect(usage.textContent).toContain('Nenhum uso'));
     for (const action of [load, bind, remove, save, upload]) expect(action).not.toHaveBeenCalled();
 });
 

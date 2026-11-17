@@ -152,7 +152,7 @@ export function createWhatsAppDevTemplates(
             const item = templates.find(t => t.id === id);
             if (id && (!item || !['APPROVED', 'READY'].includes(item.status)))
                 return { ok: false, message: 'Escolha um template aprovado e compatível.' };
-            bindings = bindings.filter(b => b.purpose !== purpose && (!id || b.templateId !== id));
+            bindings = bindings.filter(b => b.purpose !== purpose);
             if (item)
                 bindings.push({
                     purpose,

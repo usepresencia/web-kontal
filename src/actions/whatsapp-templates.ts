@@ -1,4 +1,5 @@
 'use server';
+import { TEMPLATE_USAGES } from '@/app/(app)/meu-perfil/_utils/template-usage';
 import { apiFetch } from '@/lib/api/client';
 import {
     templateDraftSchema,
@@ -58,7 +59,7 @@ export async function deleteWhatsAppTemplateAction(id: string) {
     );
 }
 export async function bindWhatsAppTemplateAction(purpose: unknown, templateId: unknown) {
-    const p = z.enum(['invitation', 'notification']).safeParse(purpose),
+    const p = z.enum(TEMPLATE_USAGES).safeParse(purpose),
         id = idSchema.nullable().safeParse(templateId);
     if (!p.success || !id.success) return { ok: false as const, message: 'Seleção inválida.' };
     return result(() =>

@@ -18,7 +18,12 @@ import {
 } from '@/lib/api/schemas/whatsapp-template';
 import { FileText, Plus, RefreshCw, Search } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
-import { isTemplateUsage, type TemplateUsage } from '../_utils/template-usage';
+import {
+    isTemplateUsage,
+    TEMPLATE_USAGE_LABELS,
+    TEMPLATE_USAGES,
+    type TemplateUsage,
+} from '../_utils/template-usage';
 import { isWhatsAppDevMode } from '../_utils/whatsapp-preview';
 import type { WhatsAppTemplateTransport } from '../_utils/whatsapp-template-transport';
 import { WhatsAppTemplateCard } from './whatsapp-template-card';
@@ -99,11 +104,12 @@ export function WhatsAppTemplatesPanel({
         });
     const canBind = (template: MessageTemplate, usage: TemplateUsage) =>
         (simulation && ['APPROVED', 'READY'].includes(template.status)) ||
-        !!template.purposes?.includes(usage);
-    const usageOf = (templateId: string) =>
-        data?.bindings
-            .map(binding => (binding.templateId === templateId ? binding.purpose : undefined))
-            .find(isTemplateUsage);
+        !!(template.uses ?? template.purposes)?.includes(usage);
+    const usagesOf = (templateId: string): TemplateUsage[] =>
+        (data?.bindings ?? [])
+            .filter(binding => binding.templateId === templateId)
+            .map(binding => binding.purpose)
+            .filter(isTemplateUsage);
     return (
         <section className="relative mt-6 min-h-56 space-y-5" aria-label="Templates do WhatsApp">
             <LoadingOverlay
@@ -207,27 +213,16 @@ export function WhatsAppTemplatesPanel({
                             key={template.id}
                             template={template}
                             pending={pending}
-                            selectedUsage={usageOf(template.id) ?? ''}
-                            usageOptions={[
-                                {
-                                    value: 'invitation',
-                                    label: 'Convites de usuários',
-                                    disabled: !canBind(template, 'invitation'),
-                                },
-                                {
-                                    value: 'notification',
-                                    label: 'Notificações contábeis',
-                                    disabled: !canBind(template, 'notification'),
-                                },
-                            ]}
+                            selectedUsages={usagesOf(template.id)}
+                            usageOptions={TEMPLATE_USAGES.map(usage => ({
+                                value: usage,
+                                label: TEMPLATE_USAGE_LABELS[usage],
+                                disabled: !canBind(template, usage),
+                            }))}
                             onEdit={() => setEditor({ mode: 'edit', source: template })}
                             onDuplicate={() => setEditor({ mode: 'duplicate', source: template })}
                             onRemove={() => setRemove(template)}
-                            onBind={purpose => {
-                                const current = usageOf(template.id);
-                                if (purpose) bind(purpose, template.id);
-                                else if (current) bind(current, null);
-                            }}
+                            onBind={(usage, bound) => bind(usage, bound ? template.id : null)}
                         />
                     ))}
                 </div>
