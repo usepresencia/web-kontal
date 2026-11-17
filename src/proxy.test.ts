@@ -10,6 +10,7 @@ describe('proxy: rotas públicas sem sessão', () => {
         '/api/health',
         '/acesso-negado',
         '/sso-callback',
+        '/acesso-email',
         '/pagar/token-publico',
         '/simulacao/asaas/pay_1',
         '/convites/token-do-convite',
