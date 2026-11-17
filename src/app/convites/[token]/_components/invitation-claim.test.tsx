@@ -84,3 +84,30 @@ it('logado com o e-mail certo, outra falha mostra a mensagem e não oferece troc
     expect(await screen.findByText('Este convite não vale mais.')).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Sair e entrar com outra conta' })).toBeNull();
 });
+
+it('fechar o modal da senha e aceitar de novo volta ao modal, sem abrir outra sessão', async () => {
+    actions.startInvitationSessionAction.mockResolvedValue({ ok: true });
+    render(<InvitationClaim token={TOKEN} preview={preview} signedIn={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
+    await screen.findByRole('dialog', { name: 'Defina sua senha' });
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
+    await screen.findByRole('dialog', { name: 'Defina sua senha' });
+    expect(actions.startInvitationSessionAction).toHaveBeenCalledTimes(1);
+});
+
+it('depois de salvar a senha mostra o carregamento até entrar na empresa', async () => {
+    actions.startInvitationSessionAction.mockResolvedValue({ ok: true });
+    actions.setPasswordAction.mockResolvedValue({ ok: true });
+    actions.acceptFromLinkAction.mockReturnValue(new Promise(() => undefined));
+    render(<InvitationClaim token={TOKEN} preview={preview} signedIn={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
+    await screen.findByRole('dialog', { name: 'Defina sua senha' });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senha-segura' } });
+    fireEvent.change(screen.getByLabelText('Confirme a senha'), {
+        target: { value: 'senha-segura' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar e entrar' }));
+    expect(await screen.findByText('Entrando na empresa…')).toBeDefined();
+});

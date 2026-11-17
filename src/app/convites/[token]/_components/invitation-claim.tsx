@@ -8,6 +8,7 @@ import {
     switchAccountAction,
 } from '@/actions/invitation-claim';
 import { Button } from '@/lib/_components/ui/button';
+import { LoadingOverlay } from '@/lib/_components/ui/loading-overlay';
 import type { InvitationPreview } from '@/lib/api/schemas/invitation-claim';
 import { membershipRoleLabel } from '@/lib/api/schemas/tenant';
 import { Building2, Check } from 'lucide-react';
@@ -28,30 +29,42 @@ export function InvitationClaim({
     const [error, setError] = useState<string | null>(null);
     const [askPassword, setAskPassword] = useState(false);
     const [otherAccount, setOtherAccount] = useState(false);
+    // Etapas já feitas nesta tela: a sessão aberta pelo link e a senha salva.
+    const [sessionStarted, setSessionStarted] = useState(false);
+    const [passwordSet, setPasswordSet] = useState(false);
+    const [entering, setEntering] = useState(false);
 
     const accept = async () => {
+        setEntering(true);
         const result = await acceptFromLinkAction(preview.id);
+        setEntering(false);
         if (result.otherAccount) setOtherAccount(true);
         else setError(result.message ?? 'Não foi possível aceitar o convite.');
     };
     const start = () =>
         startTransition(async () => {
             setError(null);
-            if (signedIn) return accept();
+            if (signedIn || passwordSet) return accept();
+            if (sessionStarted) return setAskPassword(true);
             if (preview.account === 'PASSWORD') return loginToAcceptAction(token);
             const session = await startInvitationSessionAction(token);
-            if (session.ok) setAskPassword(true);
-            else setError(session.message ?? 'Não foi possível abrir o convite.');
+            if (!session.ok)
+                return setError(session.message ?? 'Não foi possível abrir o convite.');
+            setSessionStarted(true);
+            setAskPassword(true);
         });
     const savePassword = (password: string) =>
         startTransition(async () => {
             const saved = await setPasswordAction(password);
             if (!saved.ok) return setError(saved.message ?? 'Não foi possível salvar a senha.');
+            setPasswordSet(true);
+            setAskPassword(false);
             await accept();
         });
 
     return (
         <section className="bg-card space-y-4 rounded-2xl p-5 shadow-sm">
+            <LoadingOverlay isLoading={entering} message="Entrando na empresa…" />
             <div className="flex items-start gap-3">
                 <Building2 className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
@@ -92,7 +105,7 @@ export function InvitationClaim({
                     {pending && !askPassword ? 'Abrindo…' : 'Aceitar convite'}
                 </Button>
             )}
-            {error && !askPassword && (
+            {error && !askPassword && !entering && (
                 <p role="alert" className="text-destructive text-sm">
                     {error}
                 </p>
