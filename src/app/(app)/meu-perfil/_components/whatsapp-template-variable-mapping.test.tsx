@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { TemplateVariable } from '@/lib/api/schemas/whatsapp-template';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WhatsAppTemplateVariableMapping } from './whatsapp-template-variable-mapping';
@@ -167,4 +167,15 @@ it('oferece as categorias Empresa e Título com as fontes novas', () => {
     expect(screen.getByRole('button', { name: 'Vencimento do título' })).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Nome da empresa' }));
     expect(onChange).toHaveBeenLastCalledWith(1, { source: 'COMPANY_NAME', fallback: undefined });
+});
+
+it('mostra o e-mail entre os campos do destinatário e grava a escolha', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('combobox', { name: 'Campo da variável 1' }));
+    const recipient = screen.getByRole('button', { name: 'Destinatário' }).parentElement!;
+    fireEvent.click(within(recipient).getByRole('button', { name: 'E-mail' }));
+    expect(onChange).toHaveBeenLastCalledWith(1, {
+        source: 'RECIPIENT_EMAIL',
+        fallback: undefined,
+    });
 });

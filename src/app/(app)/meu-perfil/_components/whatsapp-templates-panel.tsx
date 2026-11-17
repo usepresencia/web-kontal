@@ -18,7 +18,7 @@ import {
 } from '@/lib/api/schemas/whatsapp-template';
 import { FileText, Plus, RefreshCw, Search } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
-import { fitsUsage, isTemplateUsage, type TemplateUsage } from '../_utils/template-usage';
+import { isTemplateUsage, type TemplateUsage } from '../_utils/template-usage';
 import { isWhatsAppDevMode } from '../_utils/whatsapp-preview';
 import type { WhatsAppTemplateTransport } from '../_utils/whatsapp-template-transport';
 import { WhatsAppTemplateCard } from './whatsapp-template-card';
@@ -99,7 +99,7 @@ export function WhatsAppTemplatesPanel({
         });
     const canBind = (template: MessageTemplate, usage: TemplateUsage) =>
         (simulation && ['APPROVED', 'READY'].includes(template.status)) ||
-        fitsUsage(template, usage, provider);
+        !!template.purposes?.includes(usage);
     const usageOf = (templateId: string) =>
         data?.bindings
             .map(binding => (binding.templateId === templateId ? binding.purpose : undefined))
