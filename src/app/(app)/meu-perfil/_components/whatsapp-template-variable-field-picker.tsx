@@ -11,10 +11,12 @@ import {
 import { ChevronDown, UserRound, X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 
-const FIELD_GROUPS = VARIABLE_FIELD_GROUPS.map(group => ({
-    label: group.label,
-    options: group.fields.map(field => ({ value: field, label: VARIABLE_FIELD_LABELS[field] })),
-}));
+const toOptions = (groups: readonly { label: string; fields: readonly VariableField[] }[]) =>
+    groups.map(group => ({
+        label: group.label,
+        options: group.fields.map(field => ({ value: field, label: VARIABLE_FIELD_LABELS[field] })),
+    }));
+const FIELD_GROUPS = toOptions(VARIABLE_FIELD_GROUPS);
 
 const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -24,11 +26,20 @@ export function FieldPicker({
     field,
     onPick,
     onClear,
+    groups: allowed,
+    label,
+    fixedValue,
 }: {
     number: number;
     field: VariableField | null;
     onPick: (field: VariableField) => void;
     onClear: () => void;
+    /** Grupos oferecidos; por padrão, todos os campos do Kontal. */
+    groups?: readonly { label: string; fields: readonly VariableField[] }[];
+    /** Nome acessível do campo; por padrão, "Campo da variável N". */
+    label?: string;
+    /** Texto fixo, não editável, mostrado no campo no lugar da busca. */
+    fixedValue?: string;
 }) {
     const listId = useId();
     const [open, setOpen] = useState(false);
@@ -37,10 +48,12 @@ export function FieldPicker({
     const anchor = useRef<HTMLDivElement>(null);
     const input = useRef<HTMLInputElement>(null);
     const term = normalize(query.trim());
-    const groups = FIELD_GROUPS.map(group => ({
-        ...group,
-        options: group.options.filter(option => normalize(option.label).includes(term)),
-    })).filter(group => group.options.length > 0);
+    const groups = (allowed ? toOptions(allowed) : FIELD_GROUPS)
+        .map(group => ({
+            ...group,
+            options: group.options.filter(option => normalize(option.label).includes(term)),
+        }))
+        .filter(group => group.options.length > 0);
 
     const close = () => {
         setOpen(false);
@@ -83,12 +96,16 @@ export function FieldPicker({
                         <input
                             ref={input}
                             role="combobox"
-                            aria-label={`Campo da variável ${number}`}
+                            aria-label={label ?? `Campo da variável ${number}`}
+                            readOnly={fixedValue !== undefined}
                             aria-expanded={open}
                             aria-controls={listId}
                             aria-haspopup="listbox"
                             placeholder="Nenhum campo escolhido"
-                            value={open ? query : field ? VARIABLE_FIELD_LABELS[field] : ''}
+                            value={
+                                fixedValue ??
+                                (open ? query : field ? VARIABLE_FIELD_LABELS[field] : '')
+                            }
                             onChange={event => {
                                 setQuery(event.target.value);
                                 setOpen(true);
@@ -102,7 +119,7 @@ export function FieldPicker({
                             }}
                             className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
                         />
-                        {open && (query || field) && (
+                        {fixedValue === undefined && open && (query || field) && (
                             <button
                                 type="button"
                                 aria-label="Limpar campo"

@@ -48,18 +48,19 @@ const templateVariableSchema = z.strictObject({
 });
 export type TemplateVariable = z.infer<typeof templateVariableSchema>;
 export const templateIdSchema = z.union([z.string().regex(/^\d{5,30}$/), z.uuid()]);
+/** Campos de link do Kontal que preenchem o botão de site. */
+export const LINK_FIELDS = [
+    'ACTION_LINK',
+    'PAYMENT_LINK',
+] as const satisfies readonly VariableField[];
+export type LinkField = (typeof LINK_FIELDS)[number];
+/** Botão no editor: o de site leva o link do Kontal, escolhido no seletor (vazio até escolher). */
 const templateButtonSchema = z.discriminatedUnion('type', [
     z.strictObject({ type: z.literal('QUICK_REPLY'), text: z.string().min(1).max(25) }),
     z.strictObject({
         type: z.literal('URL'),
         text: z.string().min(1).max(25),
-        url: z
-            .url()
-            .max(2000)
-            .refine(
-                value =>
-                    ['http:', 'https:'].includes(new URL(value).protocol) && !value.includes('{{'),
-            ),
+        link: z.enum(LINK_FIELDS).optional(),
     }),
     z.strictObject({
         type: z.literal('PHONE_NUMBER'),
@@ -67,34 +68,43 @@ const templateButtonSchema = z.discriminatedUnion('type', [
         phoneNumber: z.string().regex(/^\+?[1-9]\d{7,14}$/),
     }),
 ]);
-/** Botão de um template já salvo: a URL pode ter a variável `{{1}}`, como a do link de pagamento. */
+/** Botão de um template já salvo: o de site tem a URL do app com `{{1}}` e o link mapeado. */
 const listedButtonSchema = z.discriminatedUnion('type', [
     templateButtonSchema.options[0],
-    templateButtonSchema.options[1].extend({ url: z.string().min(1).max(2000) }),
+    z.strictObject({
+        type: z.literal('URL'),
+        text: z.string().min(1).max(25),
+        url: z.string().min(1).max(2000),
+        link: z.enum(LINK_FIELDS).optional(),
+    }),
     templateButtonSchema.options[2],
 ]);
-export const templateDraftSchema = z.strictObject({
-    name: z
-        .string()
-        .trim()
-        .regex(/^[a-z][a-z0-9_]{0,99}$/),
-    language: z.string().regex(/^[a-z]{2,3}(?:_[A-Z]{2,3})?$/),
-    category: z.enum(['UTILITY', 'MARKETING', 'AUTHENTICATION']),
-    bodyText: z.string().max(1024),
-    bodyExamples: z.array(z.string().min(1).max(200)).max(20),
-    header: z
-        .strictObject({
-            format: z.enum(['TEXT', 'IMAGE', 'VIDEO', 'DOCUMENT']),
-            text: z.string().max(60).optional(),
-            mediaId: z.uuid().optional(),
-        })
-        .optional(),
-    footerText: z.string().max(60).optional(),
-    buttons: z.array(templateButtonSchema).max(10),
-    securityRecommendation: z.boolean().optional(),
-    codeExpirationMinutes: z.number().int().min(1).max(90).optional(),
-    variables: z.array(templateVariableSchema).max(20).optional(),
-});
+export const templateDraftSchema = z
+    .strictObject({
+        name: z
+            .string()
+            .trim()
+            .regex(/^[a-z][a-z0-9_]{0,99}$/),
+        language: z.string().regex(/^[a-z]{2,3}(?:_[A-Z]{2,3})?$/),
+        category: z.enum(['UTILITY', 'MARKETING', 'AUTHENTICATION']),
+        bodyText: z.string().max(1024),
+        bodyExamples: z.array(z.string().min(1).max(200)).max(20),
+        header: z
+            .strictObject({
+                format: z.enum(['TEXT', 'IMAGE', 'VIDEO', 'DOCUMENT']),
+                text: z.string().max(60).optional(),
+                mediaId: z.uuid().optional(),
+            })
+            .optional(),
+        footerText: z.string().max(60).optional(),
+        buttons: z.array(templateButtonSchema).max(10),
+        securityRecommendation: z.boolean().optional(),
+        codeExpirationMinutes: z.number().int().min(1).max(90).optional(),
+        variables: z.array(templateVariableSchema).max(20).optional(),
+    })
+    .refine(draft => draft.buttons.every(button => button.type !== 'URL' || button.link), {
+        message: 'Escolha o link do botão Abrir site.',
+    });
 const messageTemplateSchema = z.object({
     id: templateIdSchema,
     name: z.string(),
@@ -123,6 +133,14 @@ export const templatePageSchema = pageSchema(messageTemplateSchema).extend({
 export type MessageTemplate = z.infer<typeof messageTemplateSchema>;
 export type TemplateDraft = z.infer<typeof templateDraftSchema>;
 export type TemplateButton = z.infer<typeof templateButtonSchema>;
+export type ListedButton = z.infer<typeof listedButtonSchema>;
+
+/** Botões de um template salvo como o editor os usa: o de site só com o link. */
+export function editableButtons(buttons: ListedButton[]): TemplateButton[] {
+    return buttons.map(button =>
+        button.type === 'URL' ? { type: 'URL', text: button.text, link: button.link } : button,
+    );
+}
 export type TemplatePage = z.infer<typeof templatePageSchema>;
 export const TEMPLATE_STATUS_LABELS: Record<string, string> = {
     APPROVED: 'Aprovado',

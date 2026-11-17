@@ -6,11 +6,16 @@ describe('cookieNames', () => {
         expect(cookieNames(true)).toEqual({
             token: '__Host-kontal-token',
             tenant: '__Host-kontal-tenant',
+            returnTo: '__Host-kontal-return',
         });
     });
 
     it('usa nomes simples em desenvolvimento, sem HTTPS', () => {
-        expect(cookieNames(false)).toEqual({ token: 'kontal-token', tenant: 'kontal-tenant' });
+        expect(cookieNames(false)).toEqual({
+            token: 'kontal-token',
+            tenant: 'kontal-tenant',
+            returnTo: 'kontal-return',
+        });
     });
 });
 

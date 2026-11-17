@@ -6,11 +6,21 @@ import { PillInput, PillSelect } from '@/lib/_components/pill-fields';
 import { Button } from '@/lib/_components/ui/button';
 import { cn } from '@/lib/_utils/cn';
 import { maskInternationalPhone, toInternationalPhone } from '@/lib/_utils/document';
-import type { TemplateButton } from '@/lib/api/schemas/whatsapp-template';
+import {
+    LINK_FIELDS,
+    VARIABLE_FIELD_LABELS,
+    type LinkField,
+    type TemplateButton,
+} from '@/lib/api/schemas/whatsapp-template';
+import { SITE } from '@/lib/config/site';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useState, type Dispatch, type SetStateAction } from 'react';
+import { FieldPicker } from './whatsapp-template-variable-field-picker';
 
 const PAGE_SIZE = 3;
+/** URL fixa do botão de site: o `{{1}}` recebe o caminho do link escolhido. */
+const APP_LINK_URL = `${SITE.url}/{{1}}`;
+const LINK_GROUPS = [{ label: 'Links do Kontal', fields: LINK_FIELDS }];
 
 const BUTTON_TYPE_OPTIONS = [
     { value: 'QUICK_REPLY', label: 'Resposta rápida' },
@@ -26,7 +36,7 @@ function maxButtons(isEvolution: boolean, buttons: TemplateButton[]): number {
 
 /** Botão do novo tipo, mantendo o texto já digitado. */
 function withType(button: TemplateButton, type: string): TemplateButton {
-    if (type === 'URL') return { type: 'URL', text: button.text, url: 'https://' };
+    if (type === 'URL') return { type: 'URL', text: button.text };
     if (type === 'PHONE_NUMBER')
         return { type: 'PHONE_NUMBER', text: button.text, phoneNumber: '' };
     return { type: 'QUICK_REPLY', text: button.text };
@@ -154,15 +164,24 @@ export function WhatsAppTemplateButtons({
                                     className={FILTER_PILL_CLASS}
                                 />
                                 {button.type === 'URL' && (
-                                    <PillInput
-                                        label="URL"
-                                        name={`button-url-${index}`}
-                                        type="url"
-                                        value={button.url}
-                                        onChange={e => update(index, { url: e.target.value })}
-                                        required
-                                        className={FILTER_PILL_CLASS}
-                                    />
+                                    <div className="space-y-1.5">
+                                        <FieldPicker
+                                            number={index + 1}
+                                            label={`Link do botão ${index + 1}`}
+                                            fixedValue={APP_LINK_URL}
+                                            groups={LINK_GROUPS}
+                                            field={button.link ?? null}
+                                            onPick={field =>
+                                                update(index, { link: field as LinkField })
+                                            }
+                                            onClear={() => update(index, { link: undefined })}
+                                        />
+                                        <p className="text-muted-foreground text-xs">
+                                            {button.link
+                                                ? `Preenchido com: ${VARIABLE_FIELD_LABELS[button.link]}`
+                                                : 'Escolha o link do Kontal que preenche o {{1}}.'}
+                                        </p>
+                                    </div>
                                 )}
                                 {button.type === 'PHONE_NUMBER' && (
                                     <PillInput

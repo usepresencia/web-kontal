@@ -3,6 +3,7 @@ import {
     type MessageTemplate,
     type TemplatePage,
 } from '@/lib/api/schemas/whatsapp-template';
+import { SITE } from '@/lib/config/site';
 import { isWhatsAppDevMode } from './whatsapp-preview';
 import type { WhatsAppTemplateTransport } from './whatsapp-template-transport';
 export function createWhatsAppDevTemplates(
@@ -131,7 +132,9 @@ export function createWhatsAppDevTemplates(
                 headerFormat: draft.header?.format ?? null,
                 headerText: draft.header?.text ?? null,
                 footerText: draft.footerText ?? null,
-                buttons: draft.buttons,
+                buttons: draft.buttons.map(button =>
+                    button.type === 'URL' ? { ...button, url: `${SITE.url}/{{1}}` } : button,
+                ),
                 variables: draft.variables ?? [],
             };
             templates = id ? templates.map(t => (t.id === id ? item : t)) : [item, ...templates];

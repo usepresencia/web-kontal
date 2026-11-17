@@ -12,15 +12,19 @@ describe('proxy: rotas públicas sem sessão', () => {
         '/sso-callback',
         '/pagar/token-publico',
         '/simulacao/asaas/pay_1',
+        '/convites/token-do-convite',
     ])('%s não redireciona para o login', path => {
         expect(proxy(request(path)).status).toBe(200);
     });
 
-    it.each(['/', '/home', '/operacoes/pagar'])('%s redireciona para a sessão expirada', path => {
-        const response = proxy(request(path));
-        expect(response.status).toBe(307);
-        expect(response.headers.get('location')).toBe(
-            'https://kontal.web.presencia.com.br/api/session/expired',
-        );
-    });
+    it.each(['/', '/home', '/operacoes/pagar', '/convites'])(
+        '%s redireciona para a sessão expirada',
+        path => {
+            const response = proxy(request(path));
+            expect(response.status).toBe(307);
+            expect(response.headers.get('location')).toBe(
+                'https://kontal.web.presencia.com.br/api/session/expired',
+            );
+        },
+    );
 });

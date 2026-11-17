@@ -30,6 +30,27 @@ export async function writeTenantId(companyId: string): Promise<void> {
     );
 }
 
+const RETURN_MAX_AGE_SECONDS = 10 * 60;
+
+/** Guarda para onde voltar depois do login (ex.: o convite), por dez minutos. */
+export async function writeReturnPath(path: string): Promise<void> {
+    const store = await cookies();
+    store.set(
+        cookieNames(isProduction()).returnTo,
+        path,
+        sessionCookieOptions(RETURN_MAX_AGE_SECONDS, isProduction()),
+    );
+}
+
+/** Lê e apaga o caminho de volta guardado antes do login. */
+export async function takeReturnPath(): Promise<string | null> {
+    const store = await cookies();
+    const name = cookieNames(isProduction()).returnTo;
+    const path = store.get(name)?.value ?? null;
+    if (path) store.delete(name);
+    return path;
+}
+
 /** Apaga os cookies de sessão. */
 export async function clearSession(): Promise<void> {
     const store = await cookies();

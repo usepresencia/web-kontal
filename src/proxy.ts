@@ -14,8 +14,12 @@ const PUBLIC_PATHS = [
     '/design',
 ];
 
+/** Páginas públicas só com algo depois do prefixo: o link do convite, mas não a lista. */
+const PUBLIC_PREFIXES = ['/convites/'];
+
 const isPublic = (pathname: string) =>
-    PUBLIC_PATHS.some(path => pathname === path || pathname.startsWith(`${path}/`));
+    PUBLIC_PATHS.some(path => pathname === path || pathname.startsWith(`${path}/`)) ||
+    PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix) && pathname.length > prefix.length);
 
 /**
  * Aplica CSP com nonce e cabeçalhos de segurança a toda página e faz a checagem otimista de

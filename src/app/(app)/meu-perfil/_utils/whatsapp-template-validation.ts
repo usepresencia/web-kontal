@@ -24,6 +24,8 @@ export function checkTemplateForm(values: TemplateFormValues): TemplateFormCheck
     if (!auth && !body.trim()) return { error: 'Informe o corpo da mensagem.' };
     if (!auth && variables.some((number, index) => number !== index + 1))
         return { error: 'As variáveis devem começar em {{1}} e seguir em sequência.' };
+    if (buttons.some(button => button.type === 'URL' && !button.link))
+        return { error: 'Escolha o link do botão Abrir site.' };
     const needsExamples = !isEvolution && !auth && variables.length > 0;
     if (needsExamples && step === 'form') return { next: 'examples' };
     if (needsExamples && variables.some(number => !examples[number]?.trim()))

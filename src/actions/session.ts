@@ -3,13 +3,21 @@
 import { apiFetch } from '@/lib/api/client';
 import { tenantsSchema } from '@/lib/api/schemas/tenant';
 import { verifyToken } from '@/lib/api/verify-token';
-import { clearSession, clearTenantId, writeTenantId, writeToken } from '@/lib/auth/session-cookies';
+import { isSafeInternalPath } from '@/lib/auth/safe-redirect';
+import {
+    clearSession,
+    clearTenantId,
+    takeReturnPath,
+    writeTenantId,
+    writeToken,
+} from '@/lib/auth/session-cookies';
 import { isWellFormedToken } from '@/lib/auth/token';
 import { presenciaUrl } from '@/lib/config/env';
 import { redirect } from 'next/navigation';
 
 export type CreateSessionResult =
-    { ok: true } | { ok: false; reason: 'INVALID' | 'FORBIDDEN' | 'UNAVAILABLE' };
+    | { ok: true; returnTo?: string }
+    | { ok: false; reason: 'INVALID' | 'FORBIDDEN' | 'UNAVAILABLE' };
 
 const MAX_COMPANY_ID_LENGTH = 64;
 
@@ -22,7 +30,8 @@ export async function createSessionAction(token: string): Promise<CreateSessionR
 
     await writeToken(token);
     await clearTenantId();
-    return { ok: true };
+    const returnTo = await takeReturnPath();
+    return returnTo && isSafeInternalPath(returnTo) ? { ok: true, returnTo } : { ok: true };
 }
 
 /** Confere que o usuário acessa a empresa ativa informada e a grava no cookie. */

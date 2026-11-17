@@ -57,3 +57,21 @@ it('pagina de três em três e leva ao botão novo na última página', () => {
     expect(screen.getByText('Opção 1')).toBeDefined();
     expect(header(0).getAttribute('aria-expanded')).toBe('true');
 });
+
+it('o botão Abrir site mostra a URL do app fixa e escolhe o link num seletor', () => {
+    function LinkHarness() {
+        const [buttons, setButtons] = useState<TemplateButton[]>([{ type: 'URL', text: 'Pagar' }]);
+        return (
+            <WhatsAppTemplateButtons buttons={buttons} onChange={setButtons} isEvolution={false} />
+        );
+    }
+    render(<LinkHarness />);
+    fireEvent.click(header(0));
+    const field = screen.getByRole('combobox', { name: 'Link do botão 1' }) as HTMLInputElement;
+    expect(field.readOnly).toBe(true);
+    expect(field.value).toBe('https://kontal.web.presencia.com.br/{{1}}');
+    fireEvent.click(field);
+    expect(screen.queryByRole('button', { name: 'Nome' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Link de pagamento' }));
+    expect(screen.getByText('Preenchido com: Link de pagamento')).toBeDefined();
+});

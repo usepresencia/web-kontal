@@ -37,7 +37,7 @@ it('na Evolution dispensa exemplos e limita os botões', () => {
             isEvolution: true,
             buttons: [
                 { type: 'QUICK_REPLY', text: 'Sim' },
-                { type: 'URL', text: 'Site', url: 'https://kontal.test' },
+                { type: 'URL', text: 'Site', link: 'ACTION_LINK' },
             ],
         }),
     ).toMatchObject({ error: expect.stringContaining('sem misturar') });
@@ -52,4 +52,17 @@ it('na Evolution dispensa exemplos e limita os botões', () => {
 
 it('templates de autenticação não exigem corpo nem exemplos', () => {
     expect(check({ auth: true, body: '', variables: [] })).toBeNull();
+});
+
+it('botão Abrir site precisa do link escolhido', () => {
+    expect(check({ buttons: [{ type: 'URL', text: 'Abrir' }] })).toEqual({
+        error: 'Escolha o link do botão Abrir site.',
+    });
+    expect(
+        check({
+            buttons: [{ type: 'URL', text: 'Abrir', link: 'ACTION_LINK' }],
+            step: 'examples',
+            examples: { 1: 'Ana' },
+        }),
+    ).toBeNull();
 });
