@@ -20,10 +20,16 @@ const base = {
 };
 
 describe('titleCreateSchema: contraparte e preset', () => {
-    it('exige o cliente ou fornecedor', () => {
-        const withoutParty = { ...base, partyId: undefined };
-        expect(titleCreateSchema.safeParse(withoutParty).success).toBe(false);
-        expect(titleCreateSchema.safeParse({ ...base, partyId: 'x' }).success).toBe(false);
+    it('exige o fornecedor no título a pagar e o cliente no a receber', () => {
+        const partyError = (input: object) =>
+            titleCreateSchema.safeParse(input).error?.issues.find(i => i.path[0] === 'partyId')
+                ?.message;
+        expect(partyError({ ...base, partyId: undefined })).toBe('Selecione o fornecedor');
+        expect(partyError({ ...base, partyId: 'x' })).toBe('Selecione o fornecedor');
+        expect(partyError({ ...base, type: 'INCOME', partyId: '' })).toBe('Selecione o cliente');
+        expect(partyError({ ...base, partyId: '', description: '' })).toBe(
+            'Selecione o fornecedor',
+        );
     });
 
     it('aceita o preset vazio ou ausente, para valer o padrão da contraparte', () => {

@@ -10,7 +10,7 @@ import { ConfirmationDialog } from '@/lib/_components/ui/confirmation-dialog';
 import { Dialog, DialogContent, DialogHeader, MODAL_CLASS } from '@/lib/_components/ui/dialog';
 import { formatDocument } from '@/lib/_utils/document';
 import { notifyResult } from '@/lib/_utils/notify';
-import { SUCCESS } from '@/lib/_utils/toast-messages';
+import { partySuccess } from '@/lib/_utils/toast-messages';
 import { PARTY_KIND_LABELS, type Party } from '@/lib/api/schemas/party';
 import { useState } from 'react';
 import { PartyForm } from './party-form';
@@ -70,7 +70,7 @@ export function PartyDialog({ party, presets, onClose }: PartyDialogProps) {
                                 );
                                 notifyResult(
                                     result,
-                                    SUCCESS.partyDeleted,
+                                    partySuccess(party.kind, 'deleted'),
                                     'Não foi possível excluir.',
                                 );
                                 setConfirming(false);

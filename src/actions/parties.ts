@@ -1,7 +1,7 @@
 'use server';
 
 import { formDataToObject, stateFromZodError, type FormState } from '@/lib/_utils/form';
-import { SUCCESS } from '@/lib/_utils/toast-messages';
+import { partySuccess } from '@/lib/_utils/toast-messages';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { stateFromApiError } from '@/lib/api/form-state';
@@ -26,7 +26,7 @@ export async function createPartyAction(_prev: FormState, formData: FormData): P
         return stateFromApiError(error);
     }
     revalidatePath(PARTIES_PATH);
-    return { ok: true, ...SUCCESS.partyCreated };
+    return { ok: true, ...partySuccess(parsed.data.kind, 'created') };
 }
 
 /** Atualiza os dados de um cliente ou fornecedor. */
@@ -45,7 +45,7 @@ export async function updatePartyAction(
         return stateFromApiError(error);
     }
     revalidatePath(PARTIES_PATH);
-    return { ok: true, ...SUCCESS.partyUpdated };
+    return { ok: true, ...partySuccess(parsed.data.kind, 'updated') };
 }
 
 /** Exclui um cliente ou fornecedor sem títulos. */

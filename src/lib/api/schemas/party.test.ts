@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { partyInputSchema } from './party';
+import { partyInputSchema, partyNoun } from './party';
 
 const valid = {
     kind: 'SUPPLIER',
@@ -44,5 +44,13 @@ describe('partyInputSchema', () => {
         expect(partyInputSchema.parse({ ...valid, isActive: 'false' }).isActive).toBe(false);
         expect(partyInputSchema.safeParse({ ...valid, kind: 'X' }).success).toBe(false);
         expect(partyInputSchema.safeParse({ ...valid, name: ' ' }).success).toBe(false);
+    });
+});
+
+describe('partyNoun', () => {
+    it('usa "cliente ou fornecedor" só quando o cadastro é os dois', () => {
+        expect(partyNoun('CLIENT')).toBe('cliente');
+        expect(partyNoun('SUPPLIER')).toBe('fornecedor');
+        expect(partyNoun('BOTH')).toBe('cliente ou fornecedor');
     });
 });
