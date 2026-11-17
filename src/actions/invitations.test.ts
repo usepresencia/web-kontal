@@ -19,6 +19,7 @@ const form = () => {
     data.set('name', 'Ana');
     data.set('role', 'ACCOUNTANT');
     data.append('deliveryChannels', 'EMAIL');
+    data.set('phone', '(11) 98765-4321');
     return data;
 };
 beforeEach(() => vi.clearAllMocks());
@@ -99,16 +100,25 @@ it('exige um WhatsApp válido do convidado quando o WhatsApp é escolhido', asyn
     data.set('phone', '(11) 9');
     const result = await inviteUserAction({ ok: false }, data);
     expect(result.ok).toBe(false);
-    expect(JSON.stringify(result)).toContain('Informe um WhatsApp válido');
+    expect(JSON.stringify(result)).toContain('Informe o WhatsApp do convidado.');
     expect(apiFetch).not.toHaveBeenCalled();
 });
 
-it('não envia o telefone quando o convite sai somente por e-mail', async () => {
+it('mantém o telefone quando o convite sai somente por e-mail', async () => {
     const data = form();
     data.set('phone', '(11) 98765-4321');
     vi.mocked(apiFetch).mockResolvedValueOnce({ id, deliveryStatus: 'PENDING' });
     await inviteUserAction({ ok: false }, data);
     const body = vi.mocked(apiFetch).mock.calls[0][2]?.body as Record<string, unknown>;
     expect(body.deliveryChannels).toEqual(['EMAIL']);
-    expect(body.phone).toBeUndefined();
+    expect(body.phone).toBe('(11) 98765-4321');
+});
+
+it('convite só por e-mail também exige o WhatsApp do convidado', async () => {
+    const data = form();
+    data.delete('phone');
+    const result = await inviteUserAction({ ok: false }, data);
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).toContain('Informe o WhatsApp do convidado.');
+    expect(apiFetch).not.toHaveBeenCalled();
 });

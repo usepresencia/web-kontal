@@ -85,26 +85,29 @@ function InviteUserForm({
                     placeholder="Escolha ao menos um método"
                     className={FILTER_PILL_CLASS}
                 />
-                {whatsapp && (
-                    <>
-                        <PillInput
-                            id="invite-phone"
-                            name="phone"
-                            label="WhatsApp do convidado"
-                            type="tel"
-                            inputMode="tel"
-                            autoComplete="tel"
-                            placeholder="(00) 00000-0000"
-                            maxLength={15}
-                            required
-                            value={phone}
-                            onChange={event => setPhone(maskPhone(event.target.value))}
-                            errors={state.fieldErrors?.phone}
-                            className={FILTER_PILL_CLASS}
-                        />
-                        <InvitationTemplateStatus onReady={setTemplateReady} />
-                    </>
-                )}
+                <div>
+                    <PillInput
+                        id="invite-phone"
+                        name="phone"
+                        label="WhatsApp do convidado"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        placeholder="(00) 00000-0000"
+                        maxLength={15}
+                        required
+                        aria-describedby="invite-phone-hint"
+                        value={phone}
+                        onChange={event => setPhone(maskPhone(event.target.value))}
+                        errors={state.fieldErrors?.phone}
+                        className={FILTER_PILL_CLASS}
+                    />
+                    <p id="invite-phone-hint" className="text-muted-foreground mt-1 pl-4 text-xs">
+                        Quando aceitar, o convidado recebe neste número o pedido para receber avisos
+                        por WhatsApp.
+                    </p>
+                </div>
+                {whatsapp && <InvitationTemplateStatus onReady={setTemplateReady} />}
                 {state.message && !state.ok && (
                     <p role="alert" className="text-destructive text-sm">
                         {state.message}
