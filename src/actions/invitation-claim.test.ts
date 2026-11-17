@@ -7,7 +7,11 @@ vi.mock('@/actions/session', () => ({ createSessionAction }));
 const apiFetch = vi.fn();
 vi.mock('@/lib/api/client', () => ({ apiFetch }));
 const writeReturnPath = vi.fn();
-vi.mock('@/lib/auth/session-cookies', () => ({ writeReturnPath }));
+const writeTenantId = vi.fn();
+const clearSession = vi.fn();
+vi.mock('@/lib/auth/session-cookies', () => ({ writeReturnPath, writeTenantId, clearSession }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+const { ApiError } = await import('@/lib/api/errors');
 vi.mock('@/lib/config/env', () => ({
     kontalApiUrl: () => 'http://api.test',
     presenciaUrl: () => 'http://presencia.test',
@@ -25,6 +29,8 @@ const {
     startInvitationSessionAction,
     setPasswordAction,
     loginToAcceptAction,
+    acceptFromLinkAction,
+    switchAccountAction,
 } = await import('./invitation-claim');
 
 const TOKEN = 'a'.repeat(43);
@@ -99,6 +105,37 @@ describe('loginToAcceptAction', () => {
         await expect(loginToAcceptAction(TOKEN)).rejects.toThrow(
             'REDIRECT:http://presencia.test/login?next=kontal',
         );
+        expect(writeReturnPath).toHaveBeenCalledWith(`/convites/${TOKEN}`);
+    });
+});
+
+describe('acceptFromLinkAction', () => {
+    const ID = '11111111-1111-4111-8111-111111111111';
+    it('aceita, grava a empresa e vai para a home', async () => {
+        apiFetch.mockResolvedValue({ companyId: '22222222-2222-4222-8222-222222222222' });
+        await expect(acceptFromLinkAction(ID)).rejects.toThrow('REDIRECT:/home');
+        expect(writeTenantId).toHaveBeenCalledWith('22222222-2222-4222-8222-222222222222');
+    });
+    it('e-mail de outra conta é diferente dos demais erros', async () => {
+        apiFetch.mockRejectedValue(new ApiError(403, 'FORBIDDEN', 'Entre com o e-mail convidado.'));
+        expect(await acceptFromLinkAction(ID)).toEqual({ ok: false, otherAccount: true });
+        apiFetch.mockRejectedValue(
+            new ApiError(410, 'INVITATION_UNAVAILABLE', 'Este convite não vale mais.'),
+        );
+        expect(await acceptFromLinkAction(ID)).toEqual({
+            ok: false,
+            otherAccount: false,
+            message: 'Este convite não vale mais.',
+        });
+    });
+});
+
+describe('switchAccountAction', () => {
+    it('sai da sessão, guarda a volta ao convite e passa pela saída do Presencia', async () => {
+        await expect(switchAccountAction(TOKEN)).rejects.toThrow(
+            'REDIRECT:http://presencia.test/api/logout',
+        );
+        expect(clearSession).toHaveBeenCalled();
         expect(writeReturnPath).toHaveBeenCalledWith(`/convites/${TOKEN}`);
     });
 });

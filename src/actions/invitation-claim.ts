@@ -2,13 +2,15 @@
 import { createSessionAction } from '@/actions/session';
 import { type FormState } from '@/lib/_utils/form';
 import { apiFetch } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/errors';
 import { stateFromApiError } from '@/lib/api/form-state';
 import {
     invitationPreviewSchema,
     type InvitationPreview,
 } from '@/lib/api/schemas/invitation-claim';
-import { writeReturnPath } from '@/lib/auth/session-cookies';
+import { clearSession, writeReturnPath, writeTenantId } from '@/lib/auth/session-cookies';
 import { kontalApiUrl, presenciaUrl } from '@/lib/config/env';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
@@ -68,6 +70,41 @@ export async function setPasswordAction(password: string): Promise<FormState> {
     } catch (error) {
         return stateFromApiError(error);
     }
+}
+
+/**
+ * Aceita o convite aberto pelo link e entra na empresa. Separa o caso do e-mail de outra conta,
+ * que a tela resolve trocando de conta, dos demais erros.
+ */
+export async function acceptFromLinkAction(
+    id: string,
+): Promise<{ ok: false; otherAccount: boolean; message?: string }> {
+    if (!z.uuid().safeParse(id).success)
+        return { ok: false, otherAccount: false, message: 'Convite inválido.' };
+    let companyId: string;
+    try {
+        ({ companyId } = await apiFetch(
+            `/invitations/${id}/accept`,
+            z.object({ companyId: z.uuid() }),
+            { method: 'POST', tenant: false },
+        ));
+    } catch (error) {
+        if (error instanceof ApiError && error.code === 'FORBIDDEN')
+            return { ok: false, otherAccount: true };
+        const state = stateFromApiError(error);
+        return { ok: false, otherAccount: false, message: state.message };
+    }
+    await writeTenantId(companyId);
+    revalidatePath('/', 'layout');
+    redirect('/home');
+}
+
+/** Sai da sessão atual e do Presencia, guardando a volta ao convite para entrar com outra conta. */
+export async function switchAccountAction(token: string): Promise<void> {
+    if (!tokenSchema.safeParse(token).success) return;
+    await clearSession();
+    await writeReturnPath(`/convites/${token}`);
+    redirect(`${presenciaUrl() ?? ''}/api/logout`);
 }
 
 /** Quem já tem senha entra pelo login do Presencia e volta para o convite. */

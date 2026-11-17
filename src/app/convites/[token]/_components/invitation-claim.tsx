@@ -1,12 +1,12 @@
 'use client';
 
 import {
+    acceptFromLinkAction,
     loginToAcceptAction,
     setPasswordAction,
     startInvitationSessionAction,
+    switchAccountAction,
 } from '@/actions/invitation-claim';
-import { acceptInvitationAction } from '@/actions/invitations';
-import { logoutAction } from '@/actions/session';
 import { Button } from '@/lib/_components/ui/button';
 import type { InvitationPreview } from '@/lib/api/schemas/invitation-claim';
 import { membershipRoleLabel } from '@/lib/api/schemas/tenant';
@@ -30,9 +30,8 @@ export function InvitationClaim({
     const [otherAccount, setOtherAccount] = useState(false);
 
     const accept = async () => {
-        const result = await acceptInvitationAction(preview.id);
-        if (result.ok) return;
-        if (signedIn && !askPassword) setOtherAccount(true);
+        const result = await acceptFromLinkAction(preview.id);
+        if (result.otherAccount) setOtherAccount(true);
         else setError(result.message ?? 'Não foi possível aceitar o convite.');
     };
     const start = () =>
@@ -76,7 +75,7 @@ export function InvitationClaim({
                         variant="cancel"
                         size="action"
                         className="w-full"
-                        onClick={() => startTransition(() => logoutAction())}
+                        onClick={() => startTransition(() => switchAccountAction(token))}
                     >
                         Sair e entrar com outra conta
                     </Button>

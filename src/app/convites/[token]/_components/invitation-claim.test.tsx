@@ -6,14 +6,10 @@ const actions = vi.hoisted(() => ({
     startInvitationSessionAction: vi.fn(),
     setPasswordAction: vi.fn(),
     loginToAcceptAction: vi.fn(),
-    acceptInvitationAction: vi.fn(),
-    logoutAction: vi.fn(),
+    acceptFromLinkAction: vi.fn(),
+    switchAccountAction: vi.fn(),
 }));
 vi.mock('@/actions/invitation-claim', () => actions);
-vi.mock('@/actions/invitations', () => ({
-    acceptInvitationAction: actions.acceptInvitationAction,
-}));
-vi.mock('@/actions/session', () => ({ logoutAction: actions.logoutAction }));
 
 const { InvitationClaim } = await import('./invitation-claim');
 
@@ -32,13 +28,13 @@ afterEach(cleanup);
 it('primeiro acesso: aceitar abre a sessão e pede a senha antes de aceitar', async () => {
     actions.startInvitationSessionAction.mockResolvedValue({ ok: true });
     actions.setPasswordAction.mockResolvedValue({ ok: true });
-    actions.acceptInvitationAction.mockResolvedValue({ ok: true });
+    actions.acceptFromLinkAction.mockResolvedValue({ ok: true });
     render(<InvitationClaim token={TOKEN} preview={preview} signedIn={false} />);
     expect(screen.getByText('Presencia Ltda')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
     await screen.findByRole('dialog', { name: 'Defina sua senha' });
     expect(actions.startInvitationSessionAction).toHaveBeenCalledWith(TOKEN);
-    expect(actions.acceptInvitationAction).not.toHaveBeenCalled();
+    expect(actions.acceptFromLinkAction).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senha-segura' } });
     fireEvent.change(screen.getByLabelText('Confirme a senha'), { target: { value: 'outra' } });
@@ -50,7 +46,7 @@ it('primeiro acesso: aceitar abre a sessão e pede a senha antes de aceitar', as
         target: { value: 'senha-segura' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar e entrar' }));
-    await waitFor(() => expect(actions.acceptInvitationAction).toHaveBeenCalledWith(preview.id));
+    await waitFor(() => expect(actions.acceptFromLinkAction).toHaveBeenCalledWith(preview.id));
     expect(actions.setPasswordAction).toHaveBeenCalledWith('senha-segura');
 });
 
@@ -68,14 +64,23 @@ it('quem já tem senha vai ao login e volta para o convite', async () => {
 });
 
 it('logado com outro e-mail: avisa para quem é o convite e oferece trocar de conta', async () => {
-    actions.acceptInvitationAction.mockResolvedValue({
-        ok: false,
-        message: 'Entre com o e-mail convidado e verificado para aceitar este convite.',
-    });
+    actions.acceptFromLinkAction.mockResolvedValue({ ok: false, otherAccount: true });
     render(<InvitationClaim token={TOKEN} preview={preview} signedIn />);
     fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
     expect(await screen.findByText('Este convite é para na***@gmail.com.')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Sair e entrar com outra conta' }));
-    await waitFor(() => expect(actions.logoutAction).toHaveBeenCalled());
+    await waitFor(() => expect(actions.switchAccountAction).toHaveBeenCalledWith(TOKEN));
     expect(actions.startInvitationSessionAction).not.toHaveBeenCalled();
+});
+
+it('logado com o e-mail certo, outra falha mostra a mensagem e não oferece trocar de conta', async () => {
+    actions.acceptFromLinkAction.mockResolvedValue({
+        ok: false,
+        otherAccount: false,
+        message: 'Este convite não vale mais.',
+    });
+    render(<InvitationClaim token={TOKEN} preview={preview} signedIn />);
+    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
+    expect(await screen.findByText('Este convite não vale mais.')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Sair e entrar com outra conta' })).toBeNull();
 });
