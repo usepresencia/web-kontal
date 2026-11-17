@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.21](https://github.com/usepresencia/web-kontal/compare/v0.1.20...v0.1.21) (2026-11-17)
+
+### Features
+
+- **whatsapp:** libera os usos do template pela API e mostra os campos de e-mail e link ([86fffd1](https://github.com/usepresencia/web-kontal/commit/86fffd1a93a06eff1f388d61f7e3225275ea322f))
+
 ### [0.1.20](https://github.com/usepresencia/web-kontal/compare/v0.1.19...v0.1.20) (2026-11-16)
 
 ### Bug Fixes
