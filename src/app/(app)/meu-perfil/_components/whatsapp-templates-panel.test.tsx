@@ -32,6 +32,7 @@ const template = {
     footerText: null,
     buttons: [{ type: 'URL', text: 'Aceitar convite', url: 'https://kontal.test/convites' }],
     variables: [],
+    purposes: ['invitation', 'notification'],
 };
 const page = (bindings: unknown[] = [], items: unknown[] = [template]) => ({
     ok: true,
@@ -89,15 +90,9 @@ it('remove a seleção de envio sem excluir o template aprovado', async () => {
     expect(remove).not.toHaveBeenCalled();
 });
 
-it('libera cada uso pelos botões, sem fixar a quantidade de variáveis', async () => {
-    const notice = {
-        ...template,
-        id: '987654321',
-        name: 'aviso_longo',
-        bodyText: '{{1}} {{2}} {{3}} {{4}} {{5}}',
-        buttons: [],
-    };
-    load.mockResolvedValue(page([], [template, notice]));
+it('libera cada uso conforme os usos que a API calculou para o template', async () => {
+    const notice = { ...template, id: '987654321', name: 'aviso', purposes: ['notification'] };
+    load.mockResolvedValue(page([], [{ ...template, purposes: ['invitation'] }, notice]));
     render(<WhatsAppTemplatesPanel />);
     const isDisabled = async (name: string) =>
         (await screen.findByRole('option', { name })).hasAttribute('disabled');
@@ -108,7 +103,7 @@ it('libera cada uso pelos botões, sem fixar a quantidade de variáveis', async 
     cleanup();
 
     render(<WhatsAppTemplatesPanel />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Uso do template aviso_longo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Uso do template aviso' }));
     expect(await isDisabled('Convites de usuários')).toBe(true);
     expect(await isDisabled('Notificações contábeis')).toBe(false);
 });

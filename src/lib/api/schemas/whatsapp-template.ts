@@ -13,16 +13,19 @@ export const VARIABLE_SOURCES = [
     'TITLE_AMOUNT',
     'TITLE_DUE_DATE',
     'PAYMENT_LINK',
+    'RECIPIENT_EMAIL',
+    'ACTION_LINK',
 ] as const;
 export type VariableSource = (typeof VARIABLE_SOURCES)[number];
 /** Campos do Kontal que podem preencher uma variável, agrupados como no seletor do editor. */
 export type VariableField = Exclude<VariableSource, 'MANUAL' | 'FIXED'>;
 export const VARIABLE_FIELD_GROUPS: { label: string; fields: VariableField[] }[] = [
-    { label: 'Destinatário', fields: ['RECIPIENT_NAME', 'RECIPIENT_PHONE'] },
+    { label: 'Destinatário', fields: ['RECIPIENT_NAME', 'RECIPIENT_PHONE', 'RECIPIENT_EMAIL'] },
     { label: 'Solicitação', fields: ['REQUEST_TITLE', 'REQUEST_DETAIL'] },
     { label: 'Empresa', fields: ['OWNER_FIRST_NAME', 'COMPANY_NAME'] },
     { label: 'Título', fields: ['TITLE_DESCRIPTION', 'TITLE_AMOUNT', 'TITLE_DUE_DATE'] },
     { label: 'Cobrança', fields: ['PAYMENT_LINK'] },
+    { label: 'Acesso', fields: ['ACTION_LINK'] },
 ];
 export const VARIABLE_FIELD_LABELS: Record<VariableField, string> = {
     RECIPIENT_NAME: 'Nome',
@@ -35,6 +38,8 @@ export const VARIABLE_FIELD_LABELS: Record<VariableField, string> = {
     TITLE_AMOUNT: 'Valor do título',
     TITLE_DUE_DATE: 'Vencimento do título',
     PAYMENT_LINK: 'Link de pagamento',
+    RECIPIENT_EMAIL: 'E-mail',
+    ACTION_LINK: 'Link de acesso',
 };
 const templateVariableSchema = z.strictObject({
     source: z.enum(VARIABLE_SOURCES),
@@ -103,6 +108,8 @@ const messageTemplateSchema = z.object({
     buttons: z.array(listedButtonSchema),
     requiresExtraParameters: z.boolean().optional(),
     variables: z.array(templateVariableSchema).optional(),
+    /** Finalidades que o template atende, calculadas pela API com o mapeamento. */
+    purposes: z.array(z.string()).optional(),
 });
 const bindingSchema = z.object({
     purpose: z.string(),
