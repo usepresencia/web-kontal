@@ -118,7 +118,9 @@ const messageTemplateSchema = z.object({
     buttons: z.array(listedButtonSchema),
     requiresExtraParameters: z.boolean().optional(),
     variables: z.array(templateVariableSchema).optional(),
-    /** Finalidades que o template atende, calculadas pela API com o mapeamento. */
+    /** Usos que o template atende, calculados pela API com o mapeamento. */
+    uses: z.array(z.string()).optional(),
+    /** Nome antigo de `uses`, de APIs anteriores. */
     purposes: z.array(z.string()).optional(),
 });
 const bindingSchema = z.object({

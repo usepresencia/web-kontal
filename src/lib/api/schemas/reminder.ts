@@ -25,6 +25,8 @@ export const reminderTemplateSchema = z.object({
     id: z.string(),
     name: z.string(),
     bodyText: z.string(),
+    /** Campos que o template pede e que podem faltar neste uso. */
+    warnings: z.array(z.string()).optional(),
 });
 export const reminderTemplatesSchema = z.array(reminderTemplateSchema);
 
@@ -41,10 +43,14 @@ export const eventRulesSchema = z.array(eventRuleSchema);
 const reminderDeliverySchema = z.object({
     id: z.uuid(),
     titleDescription: z.string().nullable(),
-    kind: reminderKindSchema,
-    timing: reminderTimingSchema,
-    days: z.number().int().nonnegative(),
+    /** Tipo de conta, momento e dias: só nos envios de título e lembrete. */
+    kind: reminderKindSchema.nullable(),
+    timing: reminderTimingSchema.nullable(),
+    days: z.number().int().nonnegative().nullable(),
+    /** O que foi enviado, como a API o descreve. */
+    label: z.string().optional(),
     recipientLabel: z.string(),
+    failureReason: z.string().nullable().optional(),
     channel: z.enum(['EMAIL', 'WHATSAPP']),
     status: reminderDeliveryStatusSchema,
     at: z.iso.datetime(),

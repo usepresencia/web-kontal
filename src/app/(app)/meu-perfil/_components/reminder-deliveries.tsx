@@ -5,9 +5,22 @@ import { Pagination } from '@/lib/_components/pagination';
 import { cn } from '@/lib/_utils/cn';
 import { formatDateTime } from '@/lib/_utils/dates';
 import { notify } from '@/lib/_utils/notify';
-import type { ReminderDeliveriesPage, ReminderDeliveryStatus } from '@/lib/api/schemas/reminder';
+import type {
+    ReminderDeliveriesPage,
+    ReminderDelivery,
+    ReminderDeliveryStatus,
+} from '@/lib/api/schemas/reminder';
 import { useRef, useState } from 'react';
 import { deliveryStatusLabel, ruleLabel } from '../_utils/reminder-labels';
+
+/** Rótulo do envio: o da API ou, em APIs anteriores, montado a partir do lembrete. */
+function deliveryLabel(item: ReminderDelivery): string {
+    if (item.label) return item.label;
+    const kind = item.kind === 'PAYABLE' ? 'Conta a pagar' : 'Conta a receber';
+    return item.timing && item.days !== null
+        ? `${kind} · ${ruleLabel({ timing: item.timing, days: item.days })}`
+        : kind;
+}
 
 const FILTERS: { label: string; status: ReminderDeliveryStatus | null }[] = [
     { label: 'Todos', status: null },
@@ -86,12 +99,14 @@ export function ReminderDeliveries({ initial }: { initial: ReminderDeliveriesPag
                         >
                             <div className="min-w-0">
                                 <b className="block truncate text-sm">
-                                    {item.titleDescription ?? 'Título removido'}
+                                    {item.titleDescription ??
+                                        (item.kind ? 'Título removido' : deliveryLabel(item))}
                                 </b>
-                                <span className="text-muted-foreground block truncate text-xs">
-                                    {item.kind === 'PAYABLE' ? 'Conta a pagar' : 'Conta a receber'}{' '}
-                                    · {ruleLabel(item)}
-                                </span>
+                                {item.kind && (
+                                    <span className="text-muted-foreground block truncate text-xs">
+                                        {deliveryLabel(item)}
+                                    </span>
+                                )}
                             </div>
                             <div className="min-w-0">
                                 <span className="block truncate text-sm">
@@ -112,6 +127,11 @@ export function ReminderDeliveries({ initial }: { initial: ReminderDeliveriesPag
                             >
                                 {deliveryStatusLabel(item.status)}
                             </span>
+                            {item.failureReason && (
+                                <p className="text-negative col-span-full text-xs">
+                                    {item.failureReason}
+                                </p>
+                            )}
                         </li>
                     ))}
                 </ul>

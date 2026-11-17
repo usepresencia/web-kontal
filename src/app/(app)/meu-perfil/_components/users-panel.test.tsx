@@ -204,16 +204,14 @@ describe('UsersPanel integrado', () => {
         ).toBe(true);
     });
 
-    it('pede o WhatsApp do convidado com máscara apenas quando o WhatsApp é escolhido', () => {
+    it('pede sempre o WhatsApp do convidado, com máscara, mesmo no convite por e-mail', () => {
         openInvite();
-        expect(screen.queryByLabelText('WhatsApp do convidado')).toBeNull();
-        fireEvent.click(channels());
-        fireEvent.click(screen.getByRole('checkbox', { name: 'WhatsApp' }));
         const phone = screen.getByLabelText('WhatsApp do convidado') as HTMLInputElement;
         expect(phone.required).toBe(true);
         fireEvent.change(phone, { target: { value: '11987654321' } });
         expect(phone.value).toBe('(11) 98765-4321');
+        fireEvent.click(channels());
         fireEvent.click(screen.getByRole('checkbox', { name: 'WhatsApp' }));
-        expect(screen.queryByLabelText('WhatsApp do convidado')).toBeNull();
+        expect(screen.getByLabelText('WhatsApp do convidado')).toBe(phone);
     });
 });

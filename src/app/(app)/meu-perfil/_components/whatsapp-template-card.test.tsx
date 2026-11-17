@@ -2,9 +2,11 @@
 import type { MessageTemplate } from '@/lib/api/schemas/whatsapp-template';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import type { TemplateUsage } from '../_utils/template-usage';
 import { WhatsAppTemplateCard } from './whatsapp-template-card';
 
-type UsageOption = { value: 'invitation' | 'notification'; label: string; disabled: boolean };
+type UsageOption = { value: TemplateUsage; label: string; disabled: boolean };
+const onBind = vi.fn();
 
 afterEach(cleanup);
 
@@ -22,17 +24,21 @@ const template = (overrides: Partial<MessageTemplate> = {}): MessageTemplate => 
     ...overrides,
 });
 
-const show = (item: MessageTemplate, usageOptions: UsageOption[] = []) =>
+const show = (
+    item: MessageTemplate,
+    usageOptions: UsageOption[] = [],
+    selectedUsages: TemplateUsage[] = [],
+) =>
     render(
         <WhatsAppTemplateCard
             template={item}
             pending={false}
             usageOptions={usageOptions}
-            selectedUsage=""
+            selectedUsages={selectedUsages}
             onEdit={vi.fn()}
             onDuplicate={vi.fn()}
             onRemove={vi.fn()}
-            onBind={vi.fn()}
+            onBind={onBind}
         />,
     );
 
@@ -49,23 +55,35 @@ it('não avisa quando todas as variáveis têm origem ou o template não tem var
     expect(screen.queryByText('Variáveis sem mapeamento')).toBeNull();
 });
 
-it('o campo "Usar em" abre ao clicar em qualquer ponto e fecha ao clicar de novo ou com Escape', async () => {
-    show(template(), [{ value: 'invitation', label: 'Convites', disabled: false }]);
+const options: UsageOption[] = [
+    { value: 'invitation', label: 'Convite de usuário', disabled: false },
+    { value: 'title_created', label: 'Título criado', disabled: false },
+    { value: 'consent', label: 'Pedido de consentimento', disabled: true },
+];
+const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLButtonElement;
+
+it('o "Usar em" marca os usos vinculados e desabilita os que o template não atende', () => {
+    show(template(), options, ['invitation', 'title_created']);
     const usage = screen.getByRole('button', { name: 'Uso do template aviso' });
+    expect(usage.textContent).toContain('Convite de usuário, Título criado');
     fireEvent.click(usage);
-    expect(await screen.findByRole('option', { name: 'Convites' })).toBeDefined();
-    fireEvent.click(usage);
-    await waitFor(() => expect(screen.queryByRole('option', { name: 'Convites' })).toBeNull());
-    fireEvent.click(usage);
-    expect(await screen.findByRole('option', { name: 'Convites' })).toBeDefined();
-    fireEvent.keyDown(usage, { key: 'Escape' });
-    await waitFor(() => expect(screen.queryByRole('option', { name: 'Convites' })).toBeNull());
+    expect(box('Convite de usuário').getAttribute('aria-checked')).toBe('true');
+    expect(box('Título criado').getAttribute('aria-checked')).toBe('true');
+    expect(box('Pedido de consentimento').disabled).toBe(true);
 });
 
-it('lista o uso incompatível desabilitado', () => {
-    show(template(), [{ value: 'invitation', label: 'Convites', disabled: true }]);
+it('marcar vincula o uso e desmarcar desvincula, um uso de cada vez', async () => {
+    onBind.mockClear();
+    show(template(), options, ['invitation']);
     fireEvent.click(screen.getByRole('button', { name: 'Uso do template aviso' }));
-    expect((screen.getByRole('option', { name: 'Convites' }) as HTMLButtonElement).disabled).toBe(
-        true,
-    );
+    fireEvent.click(box('Título criado'));
+    await waitFor(() => expect(onBind).toHaveBeenCalledWith('title_created', true));
+    fireEvent.click(box('Convite de usuário'));
+    await waitFor(() => expect(onBind).toHaveBeenCalledWith('invitation', false));
+});
+
+it('uso vinculado que o template deixou de atender ainda pode ser desmarcado', () => {
+    show(template(), options, ['consent']);
+    fireEvent.click(screen.getByRole('button', { name: 'Uso do template aviso' }));
+    expect(box('Pedido de consentimento').disabled).toBe(false);
 });

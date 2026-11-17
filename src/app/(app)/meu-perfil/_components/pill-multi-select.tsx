@@ -11,10 +11,14 @@ type PillMultiSelectProps = {
     name: string;
     values: string[];
     onChange: (values: string[]) => void;
-    options: { value: string; label: string }[];
+    /** Opção desabilitada só pode ser desmarcada, nunca marcada. */
+    options: { value: string; label: string; disabled?: boolean }[];
     placeholder?: string;
     errors?: string[];
     className?: string;
+    /** Nome acessível do campo, quando o rótulo visível não basta. */
+    ariaLabel?: string;
+    disabled?: boolean;
 };
 
 /** Seleção em pílula com lista de caixas de seleção, para escolher vários valores sem fechar a lista. */
@@ -27,6 +31,8 @@ export function PillMultiSelect({
     placeholder = 'Selecione',
     errors,
     className,
+    ariaLabel,
+    disabled,
 }: PillMultiSelectProps) {
     const [open, setOpen] = useState(false);
     const chosen = options.filter(option => values.includes(option.value));
@@ -47,8 +53,9 @@ export function PillMultiSelect({
                 <PopoverTrigger asChild>
                     <button
                         type="button"
-                        aria-label={label}
+                        aria-label={ariaLabel ?? label}
                         aria-haspopup="listbox"
+                        disabled={disabled}
                         className={cn(
                             PILL_CLASS,
                             'flex w-full items-center justify-between gap-2',
@@ -88,8 +95,9 @@ export function PillMultiSelect({
                                 type="button"
                                 role="checkbox"
                                 aria-checked={checked}
+                                disabled={option.disabled && !checked}
                                 onClick={() => toggle(option.value)}
-                                className="hover:bg-muted/50 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm"
+                                className="hover:bg-muted/50 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <span
                                     className={cn(

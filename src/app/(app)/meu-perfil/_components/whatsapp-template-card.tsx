@@ -1,6 +1,5 @@
 'use client';
 import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
-import { PillCombobox } from '@/lib/_components/pill-combobox';
 import { Button } from '@/lib/_components/ui/button';
 import { cn } from '@/lib/_utils/cn';
 import {
@@ -11,6 +10,8 @@ import {
 } from '@/lib/api/schemas/whatsapp-template';
 import { Copy, Globe, Info, KeyRound, Megaphone, Trash2, TriangleAlert } from 'lucide-react';
 import { isFullyMapped } from '../_utils/conversation-variables';
+import type { TemplateUsage } from '../_utils/template-usage';
+import { PillMultiSelect } from './pill-multi-select';
 
 const CATEGORY_ICONS = { UTILITY: Info, MARKETING: Megaphone, AUTHENTICATION: KeyRound };
 const STATUS_TONES: Record<string, string> = {
@@ -24,7 +25,7 @@ export function WhatsAppTemplateCard({
     template,
     pending,
     usageOptions,
-    selectedUsage,
+    selectedUsages,
     onEdit,
     onDuplicate,
     onRemove,
@@ -32,12 +33,13 @@ export function WhatsAppTemplateCard({
 }: {
     template: MessageTemplate;
     pending: boolean;
-    usageOptions: { value: 'invitation' | 'notification'; label: string; disabled: boolean }[];
-    selectedUsage: 'invitation' | 'notification' | '';
+    usageOptions: { value: TemplateUsage; label: string; disabled: boolean }[];
+    selectedUsages: TemplateUsage[];
     onEdit: () => void;
     onDuplicate: () => void;
     onRemove: () => void;
-    onBind: (purpose: 'invitation' | 'notification' | null) => void;
+    /** Vincula (true) ou desvincula (false) o template do uso. */
+    onBind: (usage: TemplateUsage, bound: boolean) => void;
 }) {
     const Icon = CATEGORY_ICONS[template.category as keyof typeof CATEGORY_ICONS] ?? Info;
     const count = templateVariables(template.bodyText).length;
@@ -130,21 +132,22 @@ export function WhatsAppTemplateCard({
             {['APPROVED', 'READY'].includes(template.status) && (
                 <div className="col-span-2 min-w-0 sm:pl-15">
                     <div className="relative z-10 w-full sm:max-w-72">
-                        <PillCombobox
+                        <PillMultiSelect
                             label="Usar em"
                             ariaLabel={`Uso do template ${template.name}`}
                             name={`template-usage-${template.id}`}
-                            value={selectedUsage}
+                            values={selectedUsages}
                             disabled={pending}
-                            searchable={false}
-                            allowEmpty
-                            emptyLabel="Nenhum uso"
-                            placeholder="Selecione o uso"
+                            placeholder="Nenhum uso"
                             className={FILTER_PILL_CLASS}
                             options={usageOptions}
-                            onChange={value => {
-                                const option = usageOptions.find(item => item.value === value);
-                                onBind(option ? option.value : null);
+                            onChange={next => {
+                                const added = next.find(
+                                    value => !selectedUsages.includes(value as TemplateUsage),
+                                );
+                                const removed = selectedUsages.find(value => !next.includes(value));
+                                if (added) onBind(added as TemplateUsage, true);
+                                else if (removed) onBind(removed, false);
                             }}
                         />
                     </div>

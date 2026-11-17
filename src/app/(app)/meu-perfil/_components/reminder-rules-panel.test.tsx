@@ -53,14 +53,34 @@ const EVENTS: EventRule[] = [
 beforeEach(() => {
     vi.mocked(saveEventRuleAction).mockResolvedValue({ ok: true });
     vi.mocked(loadEventTemplatesAction).mockResolvedValue([
-        { id: 'ev-1', name: 'aviso_movimentacao', bodyText: 'Movimentação em {{2}}.' },
-        { id: 'ev-2', name: 'confirmacao_curta', bodyText: 'Confirmado: {{2}}.' },
+        {
+            id: 'ev-1',
+            name: 'aviso_movimentacao',
+            bodyText: 'Movimentação em {{2}}.',
+            warnings: [],
+        },
+        {
+            id: 'ev-2',
+            name: 'confirmacao_curta',
+            bodyText: 'Confirmado: {{2}}.',
+            warnings: ['Usa o e-mail do destinatário, que não existe neste uso: o envio falha.'],
+        },
     ]);
     vi.mocked(saveReminderRuleAction).mockResolvedValue({ ok: true });
     vi.mocked(deleteReminderRuleAction).mockResolvedValue({ ok: true });
     vi.mocked(loadReminderTemplatesAction).mockResolvedValue([
-        { id: 'tpl-1', name: 'lembrete_vencimento', bodyText: 'Olá, {{1}}! Vence em {{4}}.' },
-        { id: 'tpl-2', name: 'vencimento_curto', bodyText: '{{1}}: {{2}} vence {{4}}.' },
+        {
+            id: 'tpl-1',
+            name: 'lembrete_vencimento',
+            bodyText: 'Olá, {{1}}! Vence em {{4}}.',
+            warnings: [],
+        },
+        {
+            id: 'tpl-2',
+            name: 'vencimento_curto',
+            bodyText: '{{1}}: {{2}} vence {{4}}.',
+            warnings: ['Usa o link de pagamento no botão: em títulos sem cobrança o envio falha.'],
+        },
     ]);
 });
 afterEach(() => {
@@ -232,6 +252,21 @@ it('oferece só os templates compatíveis e mostra a prévia do escolhido', asyn
     expect(within(payable()).getByText('{{1}}: {{2}} vence {{4}}.')).toBeDefined();
 });
 
+it('escolher template com aviso mostra o aviso abaixo do seletor, sem impedir a escolha', async () => {
+    render(<ReminderRulesPanel rules={RULES} />);
+    const trigger = await within(payable()).findByRole('button', { name: 'Template da mensagem' });
+    await waitFor(() => expect(loadReminderTemplatesAction).toHaveBeenCalled());
+    expect(within(payable()).queryByRole('note')).toBeNull();
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole('option', { name: 'vencimento_curto' }));
+    expect(within(payable()).getByRole('note').textContent).toContain(
+        'Usa o link de pagamento no botão: em títulos sem cobrança o envio falha.',
+    );
+    await waitFor(() =>
+        expect(saveReminderRuleAction).toHaveBeenCalledWith({ id: id(1), templateId: 'tpl-2' }),
+    );
+});
+
 it('voltar para o template padrão limpa a escolha', async () => {
     render(
         <ReminderRulesPanel
@@ -393,6 +428,16 @@ describe('avisos de movimentação', () => {
         await waitFor(() =>
             expect(saveEventRuleAction).toHaveBeenCalledWith(id(102), { templateId: 'ev-2' }),
         );
+    });
+
+    it('o aviso de movimentação mostra os avisos do template escolhido', async () => {
+        const withTemplate = EVENTS.map(e => (e.id === id(102) ? { ...e, templateId: 'ev-2' } : e));
+        render(<ReminderRulesPanel rules={RULES} events={withTemplate} />);
+        expect(
+            await within(payable()).findByText(
+                'Usa o e-mail do destinatário, que não existe neste uso: o envio falha.',
+            ),
+        ).toBeDefined();
     });
 
     it('voltar ao template padrão limpa a escolha do aviso', async () => {

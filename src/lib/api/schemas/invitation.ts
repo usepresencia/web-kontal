@@ -20,20 +20,16 @@ export const inviteInputSchema = z
             .transform(value => value || undefined),
         role: z.enum(['OWNER', 'OPERATIONAL', 'ACCOUNTANT', 'SUPPORT']),
     })
+    // Todo convite leva o WhatsApp: é para ele que vai o pedido de consentimento do novo membro.
     .superRefine((input, ctx) => {
-        if (input.deliveryChannels.includes('WHATSAPP')) {
-            const digits = (input.phone ?? '').replace(/\D/g, '');
-            if (digits.length < 10 || digits.length > 13)
-                ctx.addIssue({
-                    code: 'custom',
-                    path: ['phone'],
-                    message: 'Informe um WhatsApp válido para enviar o convite.',
-                });
-        }
-    })
-    .transform(input =>
-        input.deliveryChannels.includes('WHATSAPP') ? input : { ...input, phone: undefined },
-    );
+        const digits = (input.phone ?? '').replace(/\D/g, '');
+        if (digits.length < 10 || digits.length > 13)
+            ctx.addIssue({
+                code: 'custom',
+                path: ['phone'],
+                message: 'Informe o WhatsApp do convidado.',
+            });
+    });
 
 const companyUserSchema = z.object({
     deliveryChannels: z.array(channelSchema).nullable().optional(),

@@ -6,7 +6,8 @@ import 'server-only';
 import type { z } from 'zod';
 import { ApiError } from './errors';
 
-const SESSION_ENDED_PATH = '/api/session/expired';
+/** Página que encerra a sessão; uma página, porque um redirect de server action não renderiza rota de API. */
+const SESSION_ENDED_PATH = '/sessao-expirada';
 
 type ApiFetchInit = {
     method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
