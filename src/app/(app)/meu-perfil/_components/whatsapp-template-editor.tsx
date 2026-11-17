@@ -75,6 +75,7 @@ export function WhatsAppTemplateEditor({
     const [mappings, setMappings] = useState<Record<number, TemplateVariable>>(() =>
         Object.fromEntries((source?.variables ?? []).map((value, index) => [index + 1, value])),
     );
+    const [linkPreview, setLinkPreview] = useState(source?.linkPreview ?? true);
     const [file, setFile] = useState<File | null>(null);
     const [expiry, setExpiry] = useState('10');
     const [step, setStep] = useState<'form' | 'examples'>('form');
@@ -146,6 +147,7 @@ export function WhatsAppTemplateEditor({
                     : variables.map(number => mappings[number] ?? { source: 'MANUAL' }),
                 ...(header ? { header } : {}),
                 ...(!auth && footer ? { footerText: footer } : {}),
+                ...(isEvolution && !linkPreview ? { linkPreview: false } : {}),
                 ...(auth
                     ? { securityRecommendation: true, codeExpirationMinutes: Number(expiry) }
                     : {}),
@@ -368,6 +370,28 @@ export function WhatsAppTemplateEditor({
                                                 onChange={setButtons}
                                                 isEvolution={isEvolution}
                                             />
+                                            {isEvolution &&
+                                                (headerMode === 'NONE' || headerMode === 'TEXT') &&
+                                                buttons.some(button => button.type === 'URL') && (
+                                                    <label className="flex items-start gap-2 pl-4 text-sm">
+                                                        <input
+                                                            type="checkbox"
+                                                            aria-label="Enviar imagem de prévia do link"
+                                                            className="accent-primary mt-0.5 size-4"
+                                                            checked={linkPreview}
+                                                            onChange={event =>
+                                                                setLinkPreview(event.target.checked)
+                                                            }
+                                                        />
+                                                        <span>
+                                                            Enviar imagem de prévia do link
+                                                            <span className="text-muted-foreground block text-xs">
+                                                                A imagem do Kontal aparece junto do
+                                                                botão de site.
+                                                            </span>
+                                                        </span>
+                                                    </label>
+                                                )}
                                         </>
                                     )}
                                 </>

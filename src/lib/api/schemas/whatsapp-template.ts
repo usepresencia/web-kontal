@@ -101,6 +101,8 @@ export const templateDraftSchema = z
         securityRecommendation: z.boolean().optional(),
         codeExpirationMinutes: z.number().int().min(1).max(90).optional(),
         variables: z.array(templateVariableSchema).max(20).optional(),
+        /** Imagem de prévia do link junto do botão de site (Evolution); ausente vale como ligada. */
+        linkPreview: z.boolean().optional(),
     })
     .refine(draft => draft.buttons.every(button => button.type !== 'URL' || button.link), {
         message: 'Escolha o link do botão Abrir site.',
@@ -118,6 +120,7 @@ const messageTemplateSchema = z.object({
     buttons: z.array(listedButtonSchema),
     requiresExtraParameters: z.boolean().optional(),
     variables: z.array(templateVariableSchema).optional(),
+    linkPreview: z.boolean().optional(),
     /** Usos que o template atende, calculados pela API com o mapeamento. */
     uses: z.array(z.string()).optional(),
     /** Nome antigo de `uses`, de APIs anteriores. */
