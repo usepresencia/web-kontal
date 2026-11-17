@@ -18,10 +18,18 @@ type TransactionDialogProps = {
     onClose: () => void;
     /** Quando informado, mostra o chevron de voltar antes do título dos detalhes (ex.: de volta ao parcelamento). */
     onBack?: () => void;
+    /** Quando informado, leva o foco a quem abriu o modal ao fechá-lo (o botão original pode já não existir). */
+    onRestoreFocus?: () => void;
 };
 
 /** Modal de detalhes da transação: dados do título e as baixas, carregadas ao abrir. */
-export function TransactionDialog({ title, ago, onClose, onBack }: TransactionDialogProps) {
+export function TransactionDialog({
+    title,
+    ago,
+    onClose,
+    onBack,
+    onRestoreFocus,
+}: TransactionDialogProps) {
     const [entries, setEntries] = useState<TitleEntry[] | null>(null);
     const [copied, setCopied] = useState(false);
     const [step, setStep] = useState<'details' | 'pay'>('details');
@@ -56,7 +64,14 @@ export function TransactionDialog({ title, ago, onClose, onBack }: TransactionDi
 
     return (
         <Dialog open={title !== null} onOpenChange={open => !open && onClose()}>
-            <DialogContent className={MODAL_CLASS}>
+            <DialogContent
+                className={MODAL_CLASS}
+                onCloseAutoFocus={event => {
+                    if (!onRestoreFocus) return;
+                    event.preventDefault();
+                    onRestoreFocus();
+                }}
+            >
                 <DialogHeader>
                     {step === 'details' ? (
                         <StepTitle onBack={onBack}>Detalhes da transação</StepTitle>

@@ -1,10 +1,10 @@
 'use client';
+import { NotificationDetails } from '@/lib/_components/notifications/notification-details';
+import { NotificationPanel } from '@/lib/_components/notifications/notification-panel';
 import { Popover, PopoverContent, PopoverTrigger } from '@/lib/_components/ui/popover';
 import type { NotificationPage, UserNotification } from '@/lib/api/schemas/notification';
 import { Bell } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { NotificationDetailsDialog } from '../../../../lib/_components/notifications/notification-details-dialog';
-import { NotificationPanel } from '../../../../lib/_components/notifications/notification-panel';
 
 export function NotificationBell({ notifications }: { notifications: NotificationPage }) {
     const [open, setOpen] = useState(false);
@@ -25,8 +25,10 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
                         {unread > 0 && (
                             <span
                                 aria-hidden="true"
-                                className="bg-accent absolute top-1.5 right-1.5 size-2 rounded-full"
-                            />
+                                className="bg-accent text-accent-foreground ring-background absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold ring-2"
+                            >
+                                {unread > 99 ? '99+' : unread}
+                            </span>
                         )}
                     </button>
                 </PopoverTrigger>
@@ -50,7 +52,7 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
                     />
                 </PopoverContent>
             </Popover>
-            <NotificationDetailsDialog
+            <NotificationDetails
                 notification={selected}
                 onClose={() => setSelected(null)}
                 onRestoreFocus={() => triggerRef.current?.focus()}
