@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.22](https://github.com/usepresencia/web-kontal/compare/v0.1.21...v0.1.22) (2026-11-17)
+
+### Features
+
+- **convites:** abre o convite pelo link e pede a senha no primeiro acesso ([db6d020](https://github.com/usepresencia/web-kontal/commit/db6d0207e057e340841c6be76769cc49e9c8f404))
+- **whatsapp:** escolhe o link do Kontal no botão do template ([6a4875e](https://github.com/usepresencia/web-kontal/commit/6a4875e505c76dcb62e1385a71b19486b33e9cd0))
+
+### Bug Fixes
+
+- **convites:** mostra o carregamento ao entrar e retoma a senha se o modal for fechado ([1008611](https://github.com/usepresencia/web-kontal/commit/100861116656a3deea00f20bd1d2c0874ab47b45))
+- **convites:** separa o e-mail de outra conta dos demais erros e guarda a volta ao trocar de conta ([77cb7e5](https://github.com/usepresencia/web-kontal/commit/77cb7e5d217ace8bd303cb687c3c381fea5b8c99))
+- **convites:** só o salvamento da senha prende o modal ([75a9e38](https://github.com/usepresencia/web-kontal/commit/75a9e38369512da3cc4caba8b179e03f8ac2fb57))
+
 ### [0.1.21](https://github.com/usepresencia/web-kontal/compare/v0.1.20...v0.1.21) (2026-11-17)
 
 ### Features
