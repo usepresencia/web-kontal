@@ -10,6 +10,7 @@ const PUBLIC_PATHS = [
     '/robots.txt',
     '/acesso-negado',
     '/descadastro',
+    '/acesso-email',
     '/pagar',
     '/simulacao',
     '/design',
