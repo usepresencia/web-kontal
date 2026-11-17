@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { loadDevReminderTemplates } from '../_utils/reminder-dev-templates';
 import { ruleLabel, ruleSummary } from '../_utils/reminder-labels';
 import { isWhatsAppDevMode } from '../_utils/whatsapp-preview';
+import { TemplateWarnings } from './template-warnings';
 
 const TIMING_OPTIONS: { value: ReminderTiming; label: string }[] = [
     { value: 'BEFORE', label: 'antes do vencimento' },
@@ -177,6 +178,7 @@ export function ReminderRuleCard({
                                 {chosen.bodyText}
                             </p>
                         )}
+                        <TemplateWarnings warnings={chosen?.warnings} />
                     </div>
                     <div className="flex justify-end">
                         <button

@@ -25,6 +25,8 @@ export const reminderTemplateSchema = z.object({
     id: z.string(),
     name: z.string(),
     bodyText: z.string(),
+    /** Campos que o template pede e que podem faltar neste uso. */
+    warnings: z.array(z.string()).optional(),
 });
 export const reminderTemplatesSchema = z.array(reminderTemplateSchema);
 

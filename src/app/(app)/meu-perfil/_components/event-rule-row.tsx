@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { loadDevReminderTemplates } from '../_utils/reminder-dev-templates';
 import { eventHint, eventLabel } from '../_utils/reminder-labels';
 import { isWhatsAppDevMode } from '../_utils/whatsapp-preview';
+import { TemplateWarnings } from './template-warnings';
 
 export type EventRuleChange = { isActive?: boolean; templateId?: string | null };
 
@@ -65,6 +66,9 @@ export function EventRuleRow({
                         onChange({ templateId: next });
                     }}
                     className={FILTER_PILL_CLASS}
+                />
+                <TemplateWarnings
+                    warnings={templates.find(template => template.id === templateId)?.warnings}
                 />
             </div>
             <button
