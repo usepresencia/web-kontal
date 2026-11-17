@@ -69,3 +69,51 @@ it('pagina pelo servidor', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
     await waitFor(() => expect(loadReminderDeliveriesAction).toHaveBeenCalledWith(null, 2));
 });
+
+it('mostra o rótulo vindo da API, inclusive para o pedido de consentimento', () => {
+    render(
+        <ReminderDeliveries
+            initial={{
+                ...initial,
+                items: [
+                    { ...item(1, 'SENT', 'Mensalidade'), label: 'Conta a receber · título criado' },
+                    {
+                        ...item(2, 'SENT', ''),
+                        titleDescription: null,
+                        kind: null,
+                        timing: null,
+                        days: null,
+                        label: 'Pedido de consentimento',
+                    },
+                ],
+            }}
+        />,
+    );
+    expect(screen.getByText('Conta a receber · título criado')).toBeDefined();
+    expect(screen.getByText('Pedido de consentimento')).toBeDefined();
+    expect(screen.queryByText('Título removido')).toBeNull();
+});
+
+it('mostra o motivo da falha abaixo do envio', () => {
+    render(
+        <ReminderDeliveries
+            initial={{
+                ...initial,
+                items: [
+                    {
+                        ...item(1, 'SENT', 'Mensalidade'),
+                        status: 'FAILED',
+                        label: 'Conta a receber · vence em 3 dias',
+                        failureReason:
+                            'O template lembrete usa o link de pagamento no botão, mas este título não tem cobrança.',
+                    },
+                ],
+            }}
+        />,
+    );
+    expect(
+        screen.getByText(
+            'O template lembrete usa o link de pagamento no botão, mas este título não tem cobrança.',
+        ),
+    ).toBeDefined();
+});
