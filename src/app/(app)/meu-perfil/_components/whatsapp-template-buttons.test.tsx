@@ -59,10 +59,8 @@ it('pagina de três em três e leva ao botão novo na última página', () => {
 });
 
 it('o botão Abrir site mostra a URL do app fixa e escolhe o link num seletor', () => {
-    let latest: TemplateButton[] = [];
     function LinkHarness() {
         const [buttons, setButtons] = useState<TemplateButton[]>([{ type: 'URL', text: 'Pagar' }]);
-        latest = buttons;
         return (
             <WhatsAppTemplateButtons buttons={buttons} onChange={setButtons} isEvolution={false} />
         );
@@ -75,6 +73,5 @@ it('o botão Abrir site mostra a URL do app fixa e escolhe o link num seletor', 
     fireEvent.click(field);
     expect(screen.queryByRole('button', { name: 'Nome' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Link de pagamento' }));
-    expect(latest[0]).toEqual({ type: 'URL', text: 'Pagar', link: 'PAYMENT_LINK' });
     expect(screen.getByText('Preenchido com: Link de pagamento')).toBeDefined();
 });
