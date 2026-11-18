@@ -17,7 +17,7 @@ import {
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
-export type ReminderActionResult = { ok: true } | { ok: false; message: string };
+type ReminderActionResult = { ok: true } | { ok: false; message: string };
 
 const days = z.number().int().min(0).max(30);
 const sameShape = (rule: { timing?: string; days?: number }) =>

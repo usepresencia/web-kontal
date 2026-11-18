@@ -11,7 +11,7 @@ type Variant = 'default' | 'success' | 'error' | 'warning';
 type Position =
     'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
-export interface ToastOptions {
+interface ToastOptions {
     title?: string;
     message: string;
     variant?: Variant;

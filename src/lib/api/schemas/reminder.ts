@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { pageSchema } from './page';
 
-export const reminderKindSchema = z.enum(['PAYABLE', 'RECEIVABLE']);
+const reminderKindSchema = z.enum(['PAYABLE', 'RECEIVABLE']);
 export const reminderTimingSchema = z.enum(['BEFORE', 'ON_DUE', 'AFTER']);
-export const reminderDeliveryStatusSchema = z.enum([
+const reminderDeliveryStatusSchema = z.enum([
     'SENT',
     'SCHEDULED',
     'CANCELLED',
@@ -21,7 +21,7 @@ export const reminderRuleSchema = z.object({
 });
 export const reminderRulesSchema = z.array(reminderRuleSchema);
 
-export const reminderTemplateSchema = z.object({
+const reminderTemplateSchema = z.object({
     id: z.string(),
     name: z.string(),
     bodyText: z.string(),

@@ -2,7 +2,7 @@
 import { kontalApiUrl } from '@/lib/config/env';
 import { z } from 'zod';
 
-export type DescribeUnsubscribeResult = { ok: true; partyName: string } | { ok: false };
+type DescribeUnsubscribeResult = { ok: true; partyName: string } | { ok: false };
 
 const tokenSchema = z
     .string()

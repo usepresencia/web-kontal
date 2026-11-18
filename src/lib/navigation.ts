@@ -26,7 +26,7 @@ export type NavItem = {
     platformOnly?: boolean;
 };
 
-export type NavSection = {
+type NavSection = {
     title: string;
     items: NavItem[];
 };

@@ -140,7 +140,6 @@ function RuleColumn({
                                         setExpanded(open => (open === rule.id ? null : rule.id))
                                     }
                                     onChange={(change: RuleChange) => {
-                                        // Os templates da simulação não existem na API: a escolha fica só na tela.
                                         if (
                                             isWhatsAppDevMode() &&
                                             Object.keys(change).join() === 'templateId'
@@ -180,7 +179,6 @@ function RuleColumn({
                                     rule={event}
                                     busy={pending}
                                     onChange={(change: EventRuleChange) => {
-                                        // Os templates da simulação não existem na API: a escolha fica só na tela.
                                         if (
                                             isWhatsAppDevMode() &&
                                             Object.keys(change).join() === 'templateId'

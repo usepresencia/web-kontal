@@ -12,7 +12,7 @@ import { ptBR } from 'react-day-picker/locale';
 export const FIELD_TRIGGER_CLASS =
     'border-input bg-background text-foreground focus-visible:ring-ring flex h-10 w-full items-center justify-between gap-2 rounded-md border px-3 text-left text-sm focus-visible:ring-2 focus-visible:outline-none';
 
-export type DatePickerFieldProps = {
+type DatePickerFieldProps = {
     name: string;
     id?: string;
     /** Data inicial em `YYYY-MM-DD`. */

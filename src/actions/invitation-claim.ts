@@ -15,7 +15,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{20,100}$/);
-const MIN_PASSWORD = 8;
+const passwordSchema = z.string().min(8).max(256);
 const endpoint = (token: string, suffix = '') =>
     `${kontalApiUrl()}/public/invitations/${token}${suffix}`;
 
@@ -59,18 +59,18 @@ export async function startInvitationSessionAction(token: string): Promise<FormS
 
 /** Define a senha de quem entrou pelo link do convite e grava a sessão nova que a API devolve. */
 export async function setPasswordAction(password: string): Promise<FormState> {
-    if (password.length < MIN_PASSWORD) return { ok: false, message: 'Use ao menos 8 caracteres.' };
+    const parsed = passwordSchema.safeParse(password);
+    if (!parsed.success) return { ok: false, message: 'Use de 8 a 256 caracteres.' };
     let idToken: string;
     try {
         ({ idToken } = await apiFetch('/auth/password', z.object({ idToken: z.string().min(1) }), {
             method: 'POST',
-            body: { password },
+            body: { password: parsed.data },
             tenant: false,
         }));
     } catch (error) {
         return stateFromApiError(error);
     }
-    // A senha revoga a sessão aberta pelo link; sem a nova, o aceite voltaria 401.
     const session = await createSessionAction(idToken);
     return session.ok
         ? { ok: true }

@@ -18,23 +18,45 @@ import {
 import { cn } from '@/lib/_utils/cn';
 import { notify } from '@/lib/_utils/notify';
 import {
-    editableButtons,
     TEMPLATE_CATEGORY_LABELS,
     templateVariables,
     type MessageTemplate,
-    type TemplateButton,
     type TemplateDraft,
-    type TemplateVariable,
 } from '@/lib/api/schemas/whatsapp-template';
-import { ArrowRight, Save, Upload } from 'lucide-react';
+import { ArrowRight, Save } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useTemplateFields } from '../_hooks/use-template-fields';
 import { isWhatsAppDevMode } from '../_utils/whatsapp-preview';
+import { buildTemplateDraft } from '../_utils/whatsapp-template-draft';
 import type { WhatsAppTemplateTransport } from '../_utils/whatsapp-template-transport';
 import { checkTemplateForm } from '../_utils/whatsapp-template-validation';
 import { WhatsAppTemplateBodyField } from './whatsapp-template-body-field';
 import { WhatsAppTemplateButtons } from './whatsapp-template-buttons';
+import { WhatsAppTemplateExampleFields } from './whatsapp-template-example-fields';
+import { WhatsAppTemplateHeaderFields } from './whatsapp-template-header-fields';
 import { WhatsAppTemplatePreview } from './whatsapp-template-preview';
 import { WhatsAppTemplateVariableMapping } from './whatsapp-template-variable-mapping';
+const LOCKED_FIELD_CLASS = 'bg-muted/25 text-muted-foreground border-border/50 border shadow-none';
+
+const TITLES = { create: 'Novo template', edit: 'Editar template', duplicate: 'Duplicar template' };
+
+/** Descrição do modal pelo ambiente: simulação local, Evolution ou Meta. */
+function describeEditor(isEvolution: boolean): string {
+    if (isWhatsAppDevMode()) return 'Crie e teste mensagens na simulação local.';
+    return isEvolution
+        ? 'Crie uma mensagem para usar nos envios da empresa.'
+        : 'Crie uma mensagem e envie para aprovação da Meta.';
+}
+
+/** Aviso de sucesso depois de salvar o template. */
+function savedMessage(isEvolution: boolean): string {
+    if (isWhatsAppDevMode()) return 'Template salvo na simulação local.';
+    return isEvolution
+        ? 'Template salvo e pronto para uso.'
+        : 'Template enviado para análise da Meta.';
+}
+
+/** Modal de criação, edição e duplicação de template, em uma ou duas etapas. */
 export function WhatsAppTemplateEditor({
     source,
     mode,
@@ -56,31 +78,10 @@ export function WhatsAppTemplateEditor({
             ? transport
             : { save: saveWhatsAppTemplateAction, upload: uploadWhatsAppTemplateMediaAction };
     const contentRef = useRef<HTMLDivElement>(null);
-    const fileRef = useRef<HTMLInputElement>(null);
-    const [name, setName] = useState(
-        source ? source.name + (mode === 'duplicate' ? '_copia' : '') : '',
-    );
-    const [category, setCategory] = useState<TemplateDraft['category']>(
-        (source?.category as TemplateDraft['category']) ?? 'UTILITY',
-    );
-    const [language, setLanguage] = useState(source?.language ?? 'pt_BR');
-    const [body, setBody] = useState(source?.bodyText ?? '');
-    const [headerMode, setHeaderMode] = useState(source?.headerFormat ?? 'NONE');
-    const [headerText, setHeaderText] = useState(source?.headerText ?? '');
-    const [footer, setFooter] = useState(source?.footerText ?? '');
-    const [buttons, setButtons] = useState<TemplateButton[]>(() =>
-        editableButtons(source?.buttons ?? []),
-    );
-    const [examples, setExamples] = useState<Record<number, string>>({});
-    const [mappings, setMappings] = useState<Record<number, TemplateVariable>>(() =>
-        Object.fromEntries((source?.variables ?? []).map((value, index) => [index + 1, value])),
-    );
-    const [linkPreview, setLinkPreview] = useState(source?.linkPreview ?? true);
-    const [file, setFile] = useState<File | null>(null);
-    const [expiry, setExpiry] = useState('10');
+    const [f, set] = useTemplateFields(source, mode);
     const [step, setStep] = useState<'form' | 'examples'>('form');
-    const [pending, setPending] = useState(false),
-        [error, setError] = useState('');
+    const [pending, setPending] = useState(false);
+    const [error, setError] = useState('');
     useEffect(() => {
         if (!contentRef.current) return;
         contentRef.current.scrollTop = 0;
@@ -88,21 +89,38 @@ export function WhatsAppTemplateEditor({
             .querySelector<HTMLInputElement>(step === 'examples' ? '#example-1' : '#template-name')
             ?.focus({ preventScroll: true });
     }, [step]);
-    const variables = templateVariables(body);
-    const auth = !isEvolution && category === 'AUTHENTICATION';
+    const variables = templateVariables(f.body);
+    const auth = !isEvolution && f.category === 'AUTHENTICATION';
+    const locked = mode === 'edit' && !isEvolution;
+
+    /** Envia o arquivo do cabeçalho, quando houver, e devolve o cabeçalho do rascunho. */
+    const resolveHeader = async (): Promise<TemplateDraft['header'] | { error: string }> => {
+        if (auth || f.headerMode === 'NONE') return undefined;
+        if (f.headerMode === 'TEXT') return { format: 'TEXT', text: f.headerText };
+        if (!f.file) return { error: 'Selecione a mídia do cabeçalho.' };
+        const data = new FormData();
+        data.set('file', f.file);
+        const upload = await api.upload(data);
+        if (!upload.ok) return { error: upload.message ?? 'Não foi possível enviar o arquivo.' };
+        return {
+            format: f.headerMode as 'IMAGE' | 'VIDEO' | 'DOCUMENT',
+            mediaId: upload.data.mediaId,
+        };
+    };
+
     const submit = async (event: FormEvent) => {
         event.preventDefault();
         setError('');
         const check = checkTemplateForm({
-            name,
-            body,
+            name: f.name,
+            body: f.body,
             auth,
             isEvolution,
             variables,
             step,
-            examples,
-            buttons,
-            headerMode,
+            examples: f.examples,
+            buttons: f.buttons,
+            headerMode: f.headerMode,
         });
         if (check && 'error' in check) {
             setError(check.error);
@@ -114,57 +132,18 @@ export function WhatsAppTemplateEditor({
         }
         setPending(true);
         try {
-            let header: TemplateDraft['header'];
-            if (!auth && headerMode !== 'NONE') {
-                if (headerMode === 'TEXT') header = { format: 'TEXT', text: headerText };
-                else {
-                    if (!file) {
-                        setError('Selecione a mídia do cabeçalho.');
-                        return;
-                    }
-                    const data = new FormData();
-                    data.set('file', file);
-                    const upload = await api.upload(data);
-                    if (!upload.ok) {
-                        setError(upload.message ?? 'Não foi possível enviar o arquivo.');
-                        return;
-                    }
-                    header = {
-                        format: headerMode as 'IMAGE' | 'VIDEO' | 'DOCUMENT',
-                        mediaId: upload.data.mediaId,
-                    };
-                }
+            const header = await resolveHeader();
+            if (header && 'error' in header) {
+                setError(header.error);
+                return;
             }
-            const draft: TemplateDraft = {
-                name,
-                language,
-                category,
-                bodyText: auth ? '' : body,
-                bodyExamples: auth || isEvolution ? [] : variables.map(number => examples[number]),
-                buttons: auth ? [] : buttons,
-                variables: auth
-                    ? []
-                    : variables.map(number => mappings[number] ?? { source: 'MANUAL' }),
-                ...(header ? { header } : {}),
-                ...(!auth && footer ? { footerText: footer } : {}),
-                ...(isEvolution && !linkPreview ? { linkPreview: false } : {}),
-                ...(auth
-                    ? { securityRecommendation: true, codeExpirationMinutes: Number(expiry) }
-                    : {}),
-            };
+            const draft = buildTemplateDraft(f, { auth, isEvolution, header });
             const result = await api.save(draft, mode === 'edit' ? source?.id : undefined);
             if (!result.ok) {
                 setError(result.message ?? 'Não foi possível salvar o template.');
                 return;
             }
-            notify(
-                'success',
-                isWhatsAppDevMode()
-                    ? 'Template salvo na simulação local.'
-                    : isEvolution
-                      ? 'Template salvo e pronto para uso.'
-                      : 'Template enviado para análise da Meta.',
-            );
+            notify('success', savedMessage(isEvolution));
             onSaved();
         } catch {
             setError('Não foi possível concluir. Tente novamente.');
@@ -172,6 +151,22 @@ export function WhatsAppTemplateEditor({
             setPending(false);
         }
     };
+
+    const continues = !isEvolution && !auth && variables.length > 0 && step === 'form';
+    const submitLabel = pending
+        ? isEvolution
+            ? 'Salvando…'
+            : 'Enviando…'
+        : continues
+          ? 'Continuar'
+          : isEvolution
+            ? 'Salvar template'
+            : 'Enviar para aprovação';
+    const showsLinkPreview =
+        isEvolution &&
+        (f.headerMode === 'NONE' || f.headerMode === 'TEXT') &&
+        f.buttons.some(button => button.type === 'URL');
+
     return (
         <Dialog
             open
@@ -188,19 +183,9 @@ export function WhatsAppTemplateEditor({
             >
                 <DialogHeader className="pr-6">
                     <DialogTitle className="font-display text-xl font-bold tracking-tight">
-                        {mode === 'edit'
-                            ? 'Editar template'
-                            : mode === 'duplicate'
-                              ? 'Duplicar template'
-                              : 'Novo template'}
+                        {TITLES[mode]}
                     </DialogTitle>
-                    <DialogDescription>
-                        {isWhatsAppDevMode()
-                            ? 'Crie e teste mensagens na simulação local.'
-                            : isEvolution
-                              ? 'Crie uma mensagem para usar nos envios da empresa.'
-                              : 'Crie uma mensagem e envie para aprovação da Meta.'}
-                    </DialogDescription>
+                    <DialogDescription>{describeEditor(isEvolution)}</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit}>
                     <fieldset
@@ -213,16 +198,14 @@ export function WhatsAppTemplateEditor({
                                     <PillInput
                                         label="Nome"
                                         name="template-name"
-                                        value={name}
-                                        onChange={e => setName(e.target.value)}
+                                        value={f.name}
+                                        onChange={e => set('name', e.target.value)}
                                         required
                                         maxLength={100}
-                                        readOnly={mode === 'edit' && !isEvolution}
+                                        readOnly={locked}
                                         className={cn(
                                             FILTER_PILL_CLASS,
-                                            mode === 'edit' &&
-                                                !isEvolution &&
-                                                'bg-muted/25 text-muted-foreground border-border/50 border shadow-none',
+                                            locked && LOCKED_FIELD_CLASS,
                                         )}
                                     />
                                     <div className="grid gap-4 sm:grid-cols-2">
@@ -230,10 +213,8 @@ export function WhatsAppTemplateEditor({
                                             className={FILTER_PILL_CLASS}
                                             label="Categoria"
                                             name="template-category"
-                                            value={category}
-                                            onChange={v =>
-                                                setCategory(v as TemplateDraft['category'])
-                                            }
+                                            value={f.category}
+                                            onChange={v => set('category', v as typeof f.category)}
                                             options={Object.entries(TEMPLATE_CATEGORY_LABELS)
                                                 .filter(
                                                     ([value]) =>
@@ -244,16 +225,14 @@ export function WhatsAppTemplateEditor({
                                         <PillInput
                                             label="Idioma"
                                             name="template-language"
-                                            value={language}
-                                            onChange={e => setLanguage(e.target.value)}
+                                            value={f.language}
+                                            onChange={e => set('language', e.target.value)}
                                             required
-                                            readOnly={mode === 'edit' && !isEvolution}
+                                            readOnly={locked}
                                             maxLength={10}
                                             className={cn(
                                                 FILTER_PILL_CLASS,
-                                                mode === 'edit' &&
-                                                    !isEvolution &&
-                                                    'bg-muted/25 text-muted-foreground border-border/50 border shadow-none',
+                                                locked && LOCKED_FIELD_CLASS,
                                             )}
                                         />
                                     </div>
@@ -269,179 +248,90 @@ export function WhatsAppTemplateEditor({
                                                 type="number"
                                                 min={1}
                                                 max={90}
-                                                value={expiry}
-                                                onChange={e => setExpiry(e.target.value)}
+                                                value={f.expiry}
+                                                onChange={e => set('expiry', e.target.value)}
                                                 className={FILTER_PILL_CLASS}
                                             />
                                         </div>
                                     ) : (
                                         <>
-                                            <PillSelect
-                                                className={FILTER_PILL_CLASS}
-                                                label="Cabeçalho"
-                                                name="template-header"
-                                                value={headerMode}
-                                                onChange={value => {
-                                                    setHeaderMode(value);
-                                                    setFile(null);
-                                                }}
-                                                options={[
-                                                    { value: 'NONE', label: 'Sem cabeçalho' },
-                                                    { value: 'TEXT', label: 'Texto' },
-                                                    { value: 'IMAGE', label: 'Imagem' },
-                                                    { value: 'VIDEO', label: 'Vídeo' },
-                                                    { value: 'DOCUMENT', label: 'Documento PDF' },
-                                                ]}
+                                            <WhatsAppTemplateHeaderFields
+                                                mode={f.headerMode}
+                                                text={f.headerText}
+                                                file={f.file}
+                                                onModeChange={value => set('headerMode', value)}
+                                                onTextChange={value => set('headerText', value)}
+                                                onFileChange={value => set('file', value)}
                                             />
-                                            {headerMode === 'TEXT' && (
-                                                <PillInput
-                                                    label="Texto do cabeçalho"
-                                                    name="template-header-text"
-                                                    value={headerText}
-                                                    onChange={e => setHeaderText(e.target.value)}
-                                                    maxLength={60}
-                                                    required
-                                                    className={FILTER_PILL_CLASS}
-                                                />
-                                            )}
-                                            {!['NONE', 'TEXT'].includes(headerMode) && (
-                                                <div className="bg-background rounded-2xl p-4">
-                                                    <label
-                                                        htmlFor="template-media"
-                                                        className="mb-2 flex items-center gap-2 text-sm"
-                                                    >
-                                                        <Upload className="size-4" />
-                                                        Mídia do cabeçalho
-                                                    </label>
-                                                    <input
-                                                        ref={fileRef}
-                                                        id="template-media"
-                                                        type="file"
-                                                        accept={
-                                                            headerMode === 'IMAGE'
-                                                                ? 'image/jpeg,image/png'
-                                                                : headerMode === 'VIDEO'
-                                                                  ? 'video/mp4'
-                                                                  : 'application/pdf'
-                                                        }
-                                                        onChange={e =>
-                                                            setFile(e.target.files?.[0] ?? null)
-                                                        }
-                                                        className="sr-only"
-                                                        tabIndex={-1}
-                                                    />
-                                                    <Button
-                                                        type="button"
-                                                        variant="save"
-                                                        size="action"
-                                                        className="max-w-full"
-                                                        onClick={() => fileRef.current?.click()}
-                                                    >
-                                                        <Upload
-                                                            className="text-accent size-4"
-                                                            aria-hidden="true"
-                                                        />
-                                                        <span className="truncate">
-                                                            {file?.name ?? 'Selecionar arquivo'}
-                                                        </span>
-                                                    </Button>
-                                                    <p className="text-muted-foreground mt-2 text-xs">
-                                                        Imagens até 5 MB; vídeos e PDFs até 16 MB.
-                                                        Na edição ou duplicação, selecione o arquivo
-                                                        novamente.
-                                                    </p>
-                                                </div>
-                                            )}
                                             <WhatsAppTemplateBodyField
-                                                body={body}
-                                                onChange={setBody}
+                                                body={f.body}
+                                                onChange={value => set('body', value)}
                                                 variables={variables}
                                             />
                                             <PillInput
                                                 label="Rodapé (opcional)"
                                                 name="template-footer"
-                                                value={footer}
-                                                onChange={e => setFooter(e.target.value)}
+                                                value={f.footer}
+                                                onChange={e => set('footer', e.target.value)}
                                                 maxLength={60}
                                                 className={FILTER_PILL_CLASS}
                                             />
                                             <WhatsAppTemplateButtons
-                                                buttons={buttons}
-                                                onChange={setButtons}
+                                                buttons={f.buttons}
+                                                onChange={value => set('buttons', value)}
                                                 isEvolution={isEvolution}
                                             />
-                                            {isEvolution &&
-                                                (headerMode === 'NONE' || headerMode === 'TEXT') &&
-                                                buttons.some(button => button.type === 'URL') && (
-                                                    <label className="flex items-start gap-2 pl-4 text-sm">
-                                                        <input
-                                                            type="checkbox"
-                                                            aria-label="Enviar imagem de prévia do link"
-                                                            className="accent-primary mt-0.5 size-4"
-                                                            checked={linkPreview}
-                                                            onChange={event =>
-                                                                setLinkPreview(event.target.checked)
-                                                            }
-                                                        />
-                                                        <span>
-                                                            Enviar imagem de prévia do link
-                                                            <span className="text-muted-foreground block text-xs">
-                                                                A imagem do Kontal aparece junto do
-                                                                botão de site.
-                                                            </span>
+                                            {showsLinkPreview && (
+                                                <label className="flex items-start gap-2 pl-4 text-sm">
+                                                    <input
+                                                        type="checkbox"
+                                                        aria-label="Enviar imagem de prévia do link"
+                                                        className="accent-primary mt-0.5 size-4"
+                                                        checked={f.linkPreview}
+                                                        onChange={event =>
+                                                            set('linkPreview', event.target.checked)
+                                                        }
+                                                    />
+                                                    <span>
+                                                        Enviar imagem de prévia do link
+                                                        <span className="text-muted-foreground block text-xs">
+                                                            A imagem do Kontal aparece junto do
+                                                            botão de site.
                                                         </span>
-                                                    </label>
-                                                )}
+                                                    </span>
+                                                </label>
+                                            )}
                                         </>
                                     )}
                                 </>
                             ) : (
-                                <>
-                                    <h3 className="font-medium">Exemplos das variáveis</h3>
-                                    <p className="text-muted-foreground text-sm">
-                                        A Meta usa estes exemplos na análise. Não informe dados
-                                        reais de clientes.
-                                    </p>
-                                    {variables.map(number => (
-                                        <PillInput
-                                            key={number}
-                                            label={`Exemplo de {{${number}}}`}
-                                            name={`example-${number}`}
-                                            value={examples[number] ?? ''}
-                                            onChange={e =>
-                                                setExamples(current => ({
-                                                    ...current,
-                                                    [number]: e.target.value,
-                                                }))
-                                            }
-                                            required
-                                            maxLength={200}
-                                            className={FILTER_PILL_CLASS}
-                                        />
-                                    ))}
-                                </>
+                                <WhatsAppTemplateExampleFields
+                                    variables={variables}
+                                    examples={f.examples}
+                                    onChange={value => set('examples', value)}
+                                />
                             )}
                         </div>
                         <div className="min-w-0 space-y-4">
                             {!auth && (
                                 <WhatsAppTemplateVariableMapping
-                                    body={body}
+                                    body={f.body}
                                     variables={variables}
-                                    mappings={mappings}
+                                    mappings={f.mappings}
                                     onChange={(number, variable) =>
-                                        setMappings(current => ({ ...current, [number]: variable }))
+                                        set('mappings', { ...f.mappings, [number]: variable })
                                     }
                                 />
                             )}
                             <WhatsAppTemplatePreview
                                 auth={auth}
-                                headerMode={headerMode}
-                                headerText={headerText}
-                                fileName={file?.name}
-                                body={body}
-                                examples={examples}
-                                footer={footer}
-                                buttons={buttons}
+                                headerMode={f.headerMode}
+                                headerText={f.headerText}
+                                fileName={f.file?.name}
+                                body={f.body}
+                                examples={f.examples}
+                                footer={f.footer}
+                                buttons={f.buttons}
                             />
                         </div>
                     </fieldset>
@@ -461,20 +351,12 @@ export function WhatsAppTemplateEditor({
                             {step === 'examples' ? 'Voltar' : 'Cancelar'}
                         </Button>
                         <Button type="submit" variant="save" size="action" disabled={pending}>
-                            {!isEvolution && !auth && variables.length > 0 && step === 'form' ? (
+                            {continues ? (
                                 <ArrowRight className="text-accent size-4" aria-hidden="true" />
                             ) : (
                                 <Save className="text-accent size-4" aria-hidden="true" />
                             )}
-                            {pending
-                                ? isEvolution
-                                    ? 'Salvando…'
-                                    : 'Enviando…'
-                                : !isEvolution && !auth && variables.length && step === 'form'
-                                  ? 'Continuar'
-                                  : isEvolution
-                                    ? 'Salvar template'
-                                    : 'Enviar para aprovação'}
+                            {submitLabel}
                         </Button>
                     </DialogFooter>
                 </form>

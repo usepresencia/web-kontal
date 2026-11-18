@@ -6,7 +6,7 @@ import { partyConsentSchema, type PartyConsent } from '@/lib/api/schemas/party-c
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
-export type ConsentActionResult =
+type ConsentActionResult =
     { ok: true } | { ok: false; message: string; needsConfirmation?: boolean };
 
 const idSchema = z.uuid();

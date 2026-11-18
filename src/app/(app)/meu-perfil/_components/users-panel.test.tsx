@@ -85,7 +85,7 @@ describe('UsersPanel integrado', () => {
             ),
         );
         fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Convidar usuário' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Convidar usuário' }));
         expect(screen.queryByText('Convite indisponível')).toBeNull();
     });
 

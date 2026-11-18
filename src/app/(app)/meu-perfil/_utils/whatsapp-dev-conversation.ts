@@ -10,7 +10,7 @@ import type { WhatsAppTemplateTransport } from './whatsapp-template-transport';
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 const REPLY_DELAY_MS = 3000;
 
-/** Simula a conversa de um contato: a Meta só abre a janela depois da resposta, a Evolution aceita texto livre. */
+/** Simula a conversa de um contato na Meta (janela aberta pela resposta) e na Evolution (texto livre). */
 export function createWhatsAppDevConversation(source: {
     connectionId: string;
     provider: () => 'META' | 'EVOLUTION';

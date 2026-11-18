@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const autoReplyKindSchema = z.enum(['ACCEPTED', 'REFUSED']);
-export const autoReplySchema = z.object({
+const autoReplySchema = z.object({
     kind: autoReplyKindSchema,
     text: z.string(),
     button: z.string(),

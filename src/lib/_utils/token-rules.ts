@@ -10,7 +10,7 @@ const RULES: RegExp[] = [
     /\b(?:bg|text|border)-(?:white|black)\b/,
 ];
 
-export type TokenViolation = { line: number; match: string };
+type TokenViolation = { line: number; match: string };
 
 /** Devolve as linhas do código-fonte que usam cor fora dos tokens do tema. */
 export function findTokenViolations(source: string): TokenViolation[] {

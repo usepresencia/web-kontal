@@ -13,7 +13,7 @@ export interface TemplateFormValues {
 }
 
 /** Resultado da validação: um erro para mostrar, a passagem para a etapa de exemplos ou nada a corrigir. */
-export type TemplateFormCheck = { error: string } | { next: 'examples' } | null;
+type TemplateFormCheck = { error: string } | { next: 'examples' } | null;
 
 /** Valida os campos do template antes do envio, na ordem em que o usuário os preenche. */
 export function checkTemplateForm(values: TemplateFormValues): TemplateFormCheck {

@@ -2,7 +2,7 @@ import { kontalApiUrl } from '@/lib/config/env';
 import 'server-only';
 import { sessionSchema, type SessionBootstrap } from './schemas/session';
 
-export type VerifyTokenResult =
+type VerifyTokenResult =
     | { ok: true; session: SessionBootstrap }
     | { ok: false; reason: 'INVALID' | 'FORBIDDEN' | 'UNAVAILABLE' };
 

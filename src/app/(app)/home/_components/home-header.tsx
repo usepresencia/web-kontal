@@ -23,7 +23,6 @@ type HomeHeaderProps = { name: string; query: string; notifications: Notificatio
 export function HomeHeader({ name, query, notifications }: HomeHeaderProps) {
     const [now, setNow] = useState<Date | null>(null);
 
-    // Preenche a data somente no cliente.
     useEffect(() => setNow(new Date()), []);
 
     return (

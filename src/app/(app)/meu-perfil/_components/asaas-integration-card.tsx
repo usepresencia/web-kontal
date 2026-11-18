@@ -12,7 +12,7 @@ const STATUS_LABEL = {
     DISCONNECTED: 'Desconectado',
 };
 
-/** Logo oficial do Asaas (ícone do aplicativo), em arquivo local para não depender do site deles. */
+/** Logo oficial do Asaas (ícone do aplicativo), servido como arquivo local. */
 function AsaasLogo() {
     return (
         <Image

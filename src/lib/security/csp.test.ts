@@ -43,9 +43,7 @@ const directives = (csp: string) =>
 describe('buildCsp', () => {
     it('amarra scripts ao nonce e bloqueia frames, base e objetos', () => {
         const d = directives(buildCsp({ nonce: 'abc', isDev: false }));
-        expect(d['script-src']).toBe(
-            "script-src 'self' 'nonce-abc' 'strict-dynamic' 'unsafe-eval' https://connect.facebook.net",
-        );
+        expect(d['script-src']).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");
         expect(d['frame-ancestors']).toBe("frame-ancestors 'none'");
         expect(d['base-uri']).toBe("base-uri 'none'");
         expect(d['object-src']).toBe("object-src 'none'");
@@ -53,10 +51,19 @@ describe('buildCsp', () => {
         expect(d['default-src']).toBe("default-src 'self'");
     });
 
-    it('libera conexões externas apenas para a BrasilAPI e o SDK da Meta', () => {
+    it('libera conexões externas só para a BrasilAPI fora da página da Meta', () => {
         const d = directives(buildCsp({ nonce: 'abc', isDev: false }));
+        expect(d['connect-src']).toBe("connect-src 'self' https://brasilapi.com.br");
+        expect(d['frame-src']).toBe("frame-src 'self'");
+    });
+
+    it('na página da Meta libera o SDK, as conexões e os frames do Facebook', () => {
+        const d = directives(buildCsp({ nonce: 'abc', isDev: false, meta: true }));
         expect(d['connect-src']).toBe(
             "connect-src 'self' https://brasilapi.com.br https://www.facebook.com https://connect.facebook.net https://graph.facebook.com",
+        );
+        expect(d['frame-src']).toBe(
+            "frame-src 'self' https://www.facebook.com https://web.facebook.com https://business.facebook.com",
         );
     });
 
@@ -70,11 +77,19 @@ describe('buildCsp', () => {
         expect(style).toBe("style-src 'self' 'unsafe-inline'");
     });
 
-    it('permite unsafe-eval e o SDK da Meta, e não aceita inline no script-src', () => {
-        const csp = buildCsp({ nonce: 'abc', isDev: false });
-        expect(csp).toContain("'unsafe-eval'");
-        expect(csp).toContain('https://connect.facebook.net');
-        expect(directives(csp)['script-src']).not.toContain('unsafe-inline');
+    it('em produção só a página da Meta aceita unsafe-eval e o SDK', () => {
+        const meta = directives(buildCsp({ nonce: 'abc', isDev: false, meta: true }))['script-src'];
+        expect(meta).toBe(
+            "script-src 'self' 'nonce-abc' 'strict-dynamic' 'unsafe-eval' https://connect.facebook.net",
+        );
+        const other = buildCsp({ nonce: 'abc', isDev: false });
+        expect(other).not.toContain('unsafe-eval');
+        expect(other).not.toContain('facebook.net');
+        expect(directives(other)['script-src']).not.toContain('unsafe-inline');
+    });
+
+    it('em desenvolvimento aceita unsafe-eval para o recarregamento de módulos', () => {
+        expect(buildCsp({ nonce: 'abc', isDev: true })).toContain("'unsafe-eval'");
     });
 });
 
@@ -86,6 +101,13 @@ describe('buildSecurityHeaders', () => {
         expect(headers['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
         expect(headers['Strict-Transport-Security']).toContain('max-age=');
         expect(headers['Content-Security-Policy']).toContain("'nonce-n'");
+    });
+
+    it('aplica a política da Meta só em /meu-perfil', () => {
+        const csp = (pathname: string) =>
+            buildSecurityHeaders({ pathname, nonce: 'n', isDev: false })['Content-Security-Policy'];
+        expect(csp('/meu-perfil')).toContain('connect.facebook.net');
+        expect(csp('/home')).not.toContain('facebook');
     });
 
     it('não envia referrer na página de callback do SSO', () => {

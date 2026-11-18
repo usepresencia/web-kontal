@@ -1,4 +1,5 @@
 import { resolvePayLinkAction } from '@/actions/pay-link';
+import { isWebAddress } from '@/lib/security/web-address';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { PayMethodPicker } from './_components/pay-method-picker';
@@ -10,8 +11,6 @@ const MESSAGES = {
     CANCELLED: 'Esta cobrança foi cancelada. Fale com quem enviou o link.',
     UNAVAILABLE: 'Este link de pagamento é inválido ou não está mais disponível.',
 } as const;
-
-const isWebAddress = (value: string) => /^https?:\/\//i.test(value);
 
 export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {
     const { token } = await params;

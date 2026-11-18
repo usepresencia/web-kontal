@@ -16,7 +16,7 @@ export const VARIABLE_SOURCES = [
     'RECIPIENT_EMAIL',
     'ACTION_LINK',
 ] as const;
-export type VariableSource = (typeof VARIABLE_SOURCES)[number];
+type VariableSource = (typeof VARIABLE_SOURCES)[number];
 /** Campos do Kontal que podem preencher uma variável, agrupados como no seletor do editor. */
 export type VariableField = Exclude<VariableSource, 'MANUAL' | 'FIXED'>;
 export const VARIABLE_FIELD_GROUPS: { label: string; fields: VariableField[] }[] = [
@@ -138,7 +138,7 @@ export const templatePageSchema = pageSchema(messageTemplateSchema).extend({
 export type MessageTemplate = z.infer<typeof messageTemplateSchema>;
 export type TemplateDraft = z.infer<typeof templateDraftSchema>;
 export type TemplateButton = z.infer<typeof templateButtonSchema>;
-export type ListedButton = z.infer<typeof listedButtonSchema>;
+type ListedButton = z.infer<typeof listedButtonSchema>;
 
 /** Botões de um template salvo como o editor os usa: o de site só com o link. */
 export function editableButtons(buttons: ListedButton[]): TemplateButton[] {

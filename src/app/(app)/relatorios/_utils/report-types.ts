@@ -9,7 +9,7 @@ export type ReportRow = {
     tone?: 'positive' | 'negative';
 };
 
-export type ReportColumn = { label: string; align?: 'right' };
+type ReportColumn = { label: string; align?: 'right' };
 
 /** Bloco de um relatório (um cartão na tela e uma tabela no PDF). */
 export type ReportSection = {

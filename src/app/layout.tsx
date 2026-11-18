@@ -26,7 +26,6 @@ export default async function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    // Lê os cabeçalhos para renderizar dinamicamente e aplicar o nonce da CSP.
     const nonce = (await headers()).get('x-nonce') ?? '';
 
     return (

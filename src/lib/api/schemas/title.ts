@@ -236,7 +236,6 @@ export const titleCreateSchema = z
             });
         }
     })
-    // Roda mesmo com outros campos inválidos, para o erro do cadastro aparecer junto.
     .refine(value => z.uuid().safeParse(value.partyId).success, {
         path: ['partyId'],
         error: issue =>

@@ -20,7 +20,6 @@ export const inviteInputSchema = z
             .transform(value => value || undefined),
         role: z.enum(['OWNER', 'OPERATIONAL', 'ACCOUNTANT', 'SUPPORT']),
     })
-    // Todo convite leva o WhatsApp: é para ele que vai o pedido de consentimento do novo membro.
     .superRefine((input, ctx) => {
         const digits = (input.phone ?? '').replace(/\D/g, '');
         if (digits.length < 10 || digits.length > 13)
