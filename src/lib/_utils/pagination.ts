@@ -6,7 +6,7 @@ export type Page<T> = {
     total: number;
 };
 
-export type PageWindowItem = number | 'gap';
+type PageWindowItem = number | 'gap';
 
 /** Quantidade de páginas para o total de itens (no mínimo 1). */
 export function pageCount(total: number, pageSize: number): number {

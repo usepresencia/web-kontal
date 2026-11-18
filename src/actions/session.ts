@@ -15,7 +15,7 @@ import { isWellFormedToken } from '@/lib/auth/token';
 import { presenciaUrl } from '@/lib/config/env';
 import { redirect } from 'next/navigation';
 
-export type CreateSessionResult =
+type CreateSessionResult =
     | { ok: true; returnTo?: string }
     | { ok: false; reason: 'INVALID' | 'FORBIDDEN' | 'UNAVAILABLE' };
 

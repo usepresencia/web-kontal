@@ -8,7 +8,7 @@ import { useCallback, useRef, useState, type Dispatch, type SetStateAction } fro
  * Preenche só o que o usuário não digitou: um campo é trocado se estiver vazio ou se ainda tem o
  * valor que uma consulta anterior pôs nele. Chaves que o formulário não tem são ignoradas.
  */
-export function mergeLookup<T extends Record<string, string>>(
+function mergeLookup<T extends Record<string, string>>(
     current: T,
     fetched: Record<string, string>,
     previouslyFilled: Record<string, string>,

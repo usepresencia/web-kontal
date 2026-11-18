@@ -46,7 +46,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccountForm } from './account-form';
 import { PlanForm } from './plan-form';
 
-export type AccountsTreeTableProps = {
+type AccountsTreeTableProps = {
     plan: BillingPlan;
     initialAccounts: BillingAccount[];
 };

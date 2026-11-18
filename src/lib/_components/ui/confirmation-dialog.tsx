@@ -15,7 +15,7 @@ import {
 } from '@/lib/_components/ui/alert-dialog';
 import { buttonVariants } from '@/lib/_components/ui/button';
 
-export interface ConfirmationDialogProps {
+interface ConfirmationDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     title: string;

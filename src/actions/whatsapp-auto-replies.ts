@@ -8,7 +8,7 @@ import {
 } from '@/lib/api/schemas/whatsapp-auto-reply';
 import { z } from 'zod';
 
-export type AutoReplyResult = { ok: true } | { ok: false; message: string };
+type AutoReplyResult = { ok: true } | { ok: false; message: string };
 
 const replySchema = z.strictObject({
     text: z.string().trim().min(1).max(1024),

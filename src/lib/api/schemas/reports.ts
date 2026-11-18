@@ -13,7 +13,7 @@ type TreeNode = {
 };
 
 /** Nó da árvore de contas com o valor do relatório. */
-export const treeNodeSchema: z.ZodType<TreeNode> = z.lazy(() =>
+const treeNodeSchema: z.ZodType<TreeNode> = z.lazy(() =>
     z.object({
         id: z.string(),
         code: z.string(),
