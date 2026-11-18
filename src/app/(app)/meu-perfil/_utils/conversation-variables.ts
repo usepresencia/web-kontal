@@ -24,7 +24,6 @@ function fieldValue(field: VariableField, context: VariableContext): string {
         OWNER_FIRST_NAME: context.ownerFirstName,
         COMPANY_NAME: context.companyName,
     };
-    // Os campos de título só existem nos lembretes; na solicitação ficam vazios.
     return values[field] ?? '';
 }
 

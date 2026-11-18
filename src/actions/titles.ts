@@ -70,7 +70,6 @@ export async function createTitleAction(_prev: FormState, formData: FormData): P
         chargeMethods,
         ...title
     } = parsed.data;
-    // Recebimento na hora quita o título: nunca gera cobrança.
     const charge =
         repeat !== 'NONE' || isOpening || chargeEnabled === undefined
             ? undefined

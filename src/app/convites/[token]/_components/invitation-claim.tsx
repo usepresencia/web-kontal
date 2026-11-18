@@ -26,12 +26,10 @@ export function InvitationClaim({
     signedIn: boolean;
 }) {
     const [pending, startTransition] = useTransition();
-    // Só salvar a senha prende o modal; abrir a sessão não.
     const [saving, startSaving] = useTransition();
     const [error, setError] = useState<string | null>(null);
     const [askPassword, setAskPassword] = useState(false);
     const [otherAccount, setOtherAccount] = useState(false);
-    // Etapas já feitas nesta tela: a sessão aberta pelo link e a senha salva.
     const [sessionStarted, setSessionStarted] = useState(false);
     const [passwordSet, setPasswordSet] = useState(false);
     const [entering, setEntering] = useState(false);
