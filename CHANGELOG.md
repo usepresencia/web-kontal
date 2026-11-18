@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.24](https://github.com/usepresencia/web-kontal/compare/v0.1.23...v0.1.24) (2026-11-18)
+
+### Bug Fixes
+
+- **deps:** atualiza next para 16.4.6 ([7ea7543](https://github.com/usepresencia/web-kontal/commit/7ea75434f3cadead2b4795c459c88f05315f3cfb))
+
 ### [0.1.23](https://github.com/usepresencia/web-kontal/compare/v0.1.22...v0.1.23) (2026-11-17)
 
 ### Features
