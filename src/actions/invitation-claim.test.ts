@@ -85,8 +85,12 @@ describe('setPasswordAction', () => {
     it('recusa senha curta sem chamar a API', async () => {
         expect(await setPasswordAction('curta')).toEqual({
             ok: false,
-            message: 'Use ao menos 8 caracteres.',
+            message: 'Use de 8 a 256 caracteres.',
         });
+        expect(apiFetch).not.toHaveBeenCalled();
+    });
+    it('recusa senha acima de 256 caracteres sem chamar a API', async () => {
+        expect((await setPasswordAction('a'.repeat(257))).ok).toBe(false);
         expect(apiFetch).not.toHaveBeenCalled();
     });
     it('define a senha pela API e grava a sessão nova, porque a senha revoga a do link', async () => {

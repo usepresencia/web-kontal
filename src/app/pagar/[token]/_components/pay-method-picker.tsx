@@ -5,6 +5,7 @@ import { ASAAS_METHOD_LABELS } from '@/lib/_utils/asaas-labels';
 import { formatAmount } from '@/lib/_utils/money';
 import { formatDate } from '@/lib/_utils/title-labels';
 import type { AsaasMethod } from '@/lib/api/schemas/asaas';
+import { isWebAddress } from '@/lib/security/web-address';
 import { useState } from 'react';
 
 /** Página do cliente: mostra a cobrança e deixa escolher entre os meios que a empresa aceita. */
@@ -30,7 +31,7 @@ export function PayMethodPicker({
         setPending(method);
         setFailed(false);
         const result = await choosePayMethodAction(token, method);
-        if (result.ok) {
+        if (result.ok && isWebAddress(result.url)) {
             window.location.assign(result.url);
             return;
         }
