@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.25](https://github.com/usepresencia/web-kontal/compare/v0.1.24...v0.1.25) (2026-11-18)
+
+### Bug Fixes
+
+- **security:** restringe a CSP da Meta à página de integração e valida endereços e senha ([6dc39e9](https://github.com/usepresencia/web-kontal/commit/6dc39e9d1c0d692010d3bb91b1dd517159ba943e))
+
 ### [0.1.24](https://github.com/usepresencia/web-kontal/compare/v0.1.23...v0.1.24) (2026-11-18)
 
 ### Bug Fixes
