@@ -1,13 +1,11 @@
-import { cookieNames } from '@/lib/auth/cookie-options';
+import { accessToken, sessionEndedFromHere } from '@/lib/auth/current-session';
+import { COMPANY_SELECTION_PATH } from '@/lib/auth/paths';
+import { readTenantId } from '@/lib/auth/session-cookies';
 import { kontalApiUrl } from '@/lib/config/env';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import 'server-only';
 import type { z } from 'zod';
 import { ApiError } from './errors';
-
-/** Página que encerra a sessão expirada. */
-const SESSION_ENDED_PATH = '/sessao-expirada';
 
 type ApiFetchInit = {
     method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -48,24 +46,20 @@ async function readError(response: Response): Promise<ErrorDetails> {
 }
 
 /**
- * Chama a api-kontal no servidor com o token e a empresa dos cookies e valida a resposta com zod.
- * Sem token ou com 401 encerra a sessão; demais erros viram ApiError.
+ * Chama a api-kontal no servidor com o token da sessão e a empresa ativa e valida a resposta com
+ * zod. Sem sessão ou com 401 vai à sessão expirada; demais erros viram ApiError.
  */
 export async function apiFetch<S extends z.ZodType>(
     path: string,
     schema: S,
     { method = 'GET', body, tenant = true }: ApiFetchInit = {},
 ): Promise<z.infer<S>> {
-    const store = await cookies();
-    const names = cookieNames(process.env.NODE_ENV === 'production');
-    const token = store.get(names.token)?.value;
-    if (!token) redirect(SESSION_ENDED_PATH);
-
+    const token = await accessToken();
     const headers: Record<string, string> = {
         Authorization: `Bearer ${token}`,
         Accept: 'application/json',
     };
-    const tenantId = tenant ? store.get(names.tenant)?.value : undefined;
+    const tenantId = tenant ? await readTenantId() : null;
     if (tenantId) headers['X-Tenant-Id'] = tenantId;
     const multipart = body instanceof FormData;
     if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
@@ -77,9 +71,10 @@ export async function apiFetch<S extends z.ZodType>(
         cache: 'no-store',
     });
 
-    if (response.status === 401) redirect(SESSION_ENDED_PATH);
+    if (response.status === 401) redirect(await sessionEndedFromHere('recusada'));
     if (!response.ok) {
         const { code, message, fieldErrors } = await readError(response);
+        if (code === 'TENANT_REQUIRED') redirect(COMPANY_SELECTION_PATH);
         throw new ApiError(response.status, code, message, fieldErrors);
     }
 

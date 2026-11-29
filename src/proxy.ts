@@ -1,16 +1,18 @@
-import { cookieNames } from '@/lib/auth/cookie-options';
+import { loginPath, REQUEST_PATH_HEADER } from '@/lib/auth/paths';
+import { sessionCookieName } from '@/lib/auth/session-cookie-name';
+import { appUrl } from '@/lib/config/app-env';
 import { buildSecurityHeaders } from '@/lib/security/csp';
 import { NextResponse, type NextRequest } from 'next/server';
 
 const PUBLIC_PATHS = [
+    '/api/auth',
     '/sso-callback',
-    '/api/session/expired',
     '/sessao-expirada',
+    '/erro-de-acesso',
     '/api/health',
     '/robots.txt',
     '/acesso-negado',
     '/descadastro',
-    '/acesso-email',
     '/pagar',
     '/simulacao',
     '/design',
@@ -33,14 +35,16 @@ export function proxy(request: NextRequest) {
     const nonce = btoa(crypto.randomUUID());
     const securityHeaders = buildSecurityHeaders({ pathname, nonce, isDev: !isProduction });
 
-    if (!isPublic(pathname) && !request.cookies.get(cookieNames(isProduction).token)) {
-        const response = NextResponse.redirect(new URL('/api/session/expired', request.url));
+    if (!isPublic(pathname) && !request.cookies.get(sessionCookieName())) {
+        const login = new URL(loginPath(pathname + request.nextUrl.search), appUrl());
+        const response = NextResponse.redirect(login);
         Object.entries(securityHeaders).forEach(([key, value]) => response.headers.set(key, value));
         return response;
     }
 
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-nonce', nonce);
+    requestHeaders.set(REQUEST_PATH_HEADER, pathname + request.nextUrl.search);
     requestHeaders.set('Content-Security-Policy', securityHeaders['Content-Security-Policy']);
 
     const response = NextResponse.next({ request: { headers: requestHeaders } });

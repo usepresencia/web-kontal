@@ -1,6 +1,5 @@
 'use server';
-import { createSessionAction } from '@/actions/session';
-import { type FormState } from '@/lib/_utils/form';
+import { logoutAction } from '@/actions/session';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { stateFromApiError } from '@/lib/api/form-state';
@@ -8,14 +7,15 @@ import {
     invitationPreviewSchema,
     type InvitationPreview,
 } from '@/lib/api/schemas/invitation-claim';
-import { clearSession, writeReturnPath, writeTenantId } from '@/lib/auth/session-cookies';
-import { kontalApiUrl, presenciaUrl } from '@/lib/config/env';
+import { loginToInvitationPath } from '@/lib/auth/paths';
+import { writeReturnPath, writeTenantId } from '@/lib/auth/session-cookies';
+import { appUrl } from '@/lib/config/app-env';
+import { authIssuer, kontalApiUrl } from '@/lib/config/env';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{20,100}$/);
-const passwordSchema = z.string().min(8).max(256);
 const endpoint = (token: string, suffix = '') =>
     `${kontalApiUrl()}/public/invitations/${token}${suffix}`;
 
@@ -34,47 +34,35 @@ export async function previewInvitationAction(
     }
 }
 
-/** Abre a sessão de quem ainda não tem senha, pelo link do convite. */
-export async function startInvitationSessionAction(token: string): Promise<FormState> {
+const OPEN_FAILED = {
+    ok: false as const,
+    message: 'Não foi possível abrir o convite. Tente de novo.',
+};
+
+/**
+ * Pede à api-kontal o código da primeira senha e monta o endereço da tela do auth, que grava a
+ * senha, abre a sessão central e volta ao convite passando pelo login.
+ */
+export async function createPasswordUrlAction(
+    token: string,
+): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
     if (!tokenSchema.safeParse(token).success) return { ok: false, message: 'Convite inválido.' };
     try {
-        const response = await fetch(endpoint(token, '/session'), {
+        const response = await fetch(endpoint(token, '/password-code'), {
             method: 'POST',
             cache: 'no-store',
         });
-        const body = (await response.json().catch(() => ({}))) as {
-            idToken?: string;
-            message?: string;
-        };
-        if (!response.ok || !body.idToken)
-            return { ok: false, message: body.message ?? 'Não foi possível abrir o convite.' };
-        const session = await createSessionAction(body.idToken);
-        return session.ok
-            ? { ok: true }
-            : { ok: false, message: 'Não foi possível entrar. Tente de novo.' };
+        const body = (await response.json()) as { code?: string; message?: string };
+        if (!response.ok || !body.code)
+            return { ok: false, message: body.message ?? OPEN_FAILED.message };
+        const fragment = new URLSearchParams({
+            code: body.code,
+            returnTo: appUrl() + loginToInvitationPath(token),
+        });
+        return { ok: true, url: `${authIssuer()}/password/create#${fragment}` };
     } catch {
-        return { ok: false, message: 'Não foi possível abrir o convite. Tente de novo.' };
+        return OPEN_FAILED;
     }
-}
-
-/** Define a senha de quem entrou pelo link do convite e grava a sessão nova que a API devolve. */
-export async function setPasswordAction(password: string): Promise<FormState> {
-    const parsed = passwordSchema.safeParse(password);
-    if (!parsed.success) return { ok: false, message: 'Use de 8 a 256 caracteres.' };
-    let idToken: string;
-    try {
-        ({ idToken } = await apiFetch('/auth/password', z.object({ idToken: z.string().min(1) }), {
-            method: 'POST',
-            body: { password: parsed.data },
-            tenant: false,
-        }));
-    } catch (error) {
-        return stateFromApiError(error);
-    }
-    const session = await createSessionAction(idToken);
-    return session.ok
-        ? { ok: true }
-        : { ok: false, message: 'Senha salva. Entre de novo pelo link do convite.' };
 }
 
 /**
@@ -104,17 +92,9 @@ export async function acceptFromLinkAction(
     redirect('/home');
 }
 
-/** Sai da sessão atual e do Presencia, guardando a volta ao convite para entrar com outra conta. */
+/** Sai da sessão atual, guardando a volta ao convite para entrar com outra conta. */
 export async function switchAccountAction(token: string): Promise<void> {
     if (!tokenSchema.safeParse(token).success) return;
-    await clearSession();
     await writeReturnPath(`/convites/${token}`);
-    redirect(`${presenciaUrl() ?? ''}/api/logout`);
-}
-
-/** Quem já tem senha entra pelo login do Presencia e volta para o convite. */
-export async function loginToAcceptAction(token: string): Promise<void> {
-    if (!tokenSchema.safeParse(token).success) return;
-    await writeReturnPath(`/convites/${token}`);
-    redirect(`${presenciaUrl() ?? ''}/login?next=kontal`);
+    await logoutAction();
 }

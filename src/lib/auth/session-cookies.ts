@@ -1,66 +1,50 @@
+import { isSecureApp } from '@/lib/config/app-env';
 import { cookies } from 'next/headers';
 import 'server-only';
-import { cookieNames, sessionCookieOptions, TOKEN_MAX_AGE_SECONDS } from './cookie-options';
-
-const isProduction = () => process.env.NODE_ENV === 'production';
+import {
+    cookieNames,
+    RETURN_MAX_AGE_SECONDS,
+    SESSION_MAX_AGE_SECONDS,
+    sessionCookieOptions,
+} from './cookie-options';
 
 /** Empresa ativa da sessão, lida do cookie httpOnly. */
 export async function readTenantId(): Promise<string | null> {
     const store = await cookies();
-    return store.get(cookieNames(isProduction()).tenant)?.value ?? null;
+    return store.get(cookieNames(isSecureApp()).tenant)?.value ?? null;
 }
 
-/** Grava o token da sessão em cookie httpOnly. */
-export async function writeToken(token: string): Promise<void> {
-    const store = await cookies();
-    store.set(
-        cookieNames(isProduction()).token,
-        token,
-        sessionCookieOptions(TOKEN_MAX_AGE_SECONDS, isProduction()),
-    );
-}
-
-/** Grava a empresa ativa em cookie httpOnly, com a mesma validade do token. */
+/** Grava a empresa ativa em cookie httpOnly, com a mesma validade da sessão. */
 export async function writeTenantId(companyId: string): Promise<void> {
     const store = await cookies();
     store.set(
-        cookieNames(isProduction()).tenant,
+        cookieNames(isSecureApp()).tenant,
         companyId,
-        sessionCookieOptions(TOKEN_MAX_AGE_SECONDS, isProduction()),
+        sessionCookieOptions(SESSION_MAX_AGE_SECONDS, isSecureApp()),
     );
 }
-
-const RETURN_MAX_AGE_SECONDS = 10 * 60;
 
 /** Guarda para onde voltar depois do login (ex.: o convite), por dez minutos. */
 export async function writeReturnPath(path: string): Promise<void> {
     const store = await cookies();
     store.set(
-        cookieNames(isProduction()).returnTo,
+        cookieNames(isSecureApp()).returnTo,
         path,
-        sessionCookieOptions(RETURN_MAX_AGE_SECONDS, isProduction()),
+        sessionCookieOptions(RETURN_MAX_AGE_SECONDS, isSecureApp()),
     );
 }
 
 /** Lê e apaga o caminho de volta guardado antes do login. */
 export async function takeReturnPath(): Promise<string | null> {
     const store = await cookies();
-    const name = cookieNames(isProduction()).returnTo;
+    const name = cookieNames(isSecureApp()).returnTo;
     const path = store.get(name)?.value ?? null;
-    if (path) store.delete(name);
+    if (path) store.set(name, '', sessionCookieOptions(0, isSecureApp()));
     return path;
 }
 
-/** Apaga os cookies de sessão. */
-export async function clearSession(): Promise<void> {
-    const store = await cookies();
-    const names = cookieNames(isProduction());
-    store.delete(names.token);
-    store.delete(names.tenant);
-}
-
-/** Apaga só a empresa ativa. */
+/** Apaga a empresa ativa. */
 export async function clearTenantId(): Promise<void> {
     const store = await cookies();
-    store.delete(cookieNames(isProduction()).tenant);
+    store.set(cookieNames(isSecureApp()).tenant, '', sessionCookieOptions(0, isSecureApp()));
 }

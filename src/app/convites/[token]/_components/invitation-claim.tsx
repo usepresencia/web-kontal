@@ -2,20 +2,18 @@
 
 import {
     acceptFromLinkAction,
-    loginToAcceptAction,
-    setPasswordAction,
-    startInvitationSessionAction,
+    createPasswordUrlAction,
     switchAccountAction,
 } from '@/actions/invitation-claim';
 import { Button } from '@/lib/_components/ui/button';
 import { LoadingOverlay } from '@/lib/_components/ui/loading-overlay';
 import type { InvitationPreview } from '@/lib/api/schemas/invitation-claim';
 import { membershipRoleLabel } from '@/lib/api/schemas/tenant';
+import { loginToInvitationPath } from '@/lib/auth/paths';
 import { Building2, Check } from 'lucide-react';
-import { useState, useTransition } from 'react';
-import { SetPasswordDialog } from './set-password-dialog';
+import { useEffect, useState, useTransition } from 'react';
 
-/** Convite aberto pelo link: aceitar entra no Kontal, pedindo a senha no primeiro acesso. */
+/** Convite aberto pelo link: sem sessão, leva ao auth; com sessão, aceita e entra. */
 export function InvitationClaim({
     token,
     preview,
@@ -26,13 +24,18 @@ export function InvitationClaim({
     signedIn: boolean;
 }) {
     const [pending, startTransition] = useTransition();
-    const [saving, startSaving] = useTransition();
     const [error, setError] = useState<string | null>(null);
-    const [askPassword, setAskPassword] = useState(false);
     const [otherAccount, setOtherAccount] = useState(false);
-    const [sessionStarted, setSessionStarted] = useState(false);
-    const [passwordSet, setPasswordSet] = useState(false);
     const [entering, setEntering] = useState(false);
+    const [leaving, setLeaving] = useState(false);
+
+    useEffect(() => {
+        const restore = (event: PageTransitionEvent) => {
+            if (event.persisted) setLeaving(false);
+        };
+        window.addEventListener('pageshow', restore);
+        return () => window.removeEventListener('pageshow', restore);
+    }, []);
 
     const accept = async () => {
         setEntering(true);
@@ -41,30 +44,24 @@ export function InvitationClaim({
         if (result.otherAccount) setOtherAccount(true);
         else setError(result.message ?? 'Não foi possível aceitar o convite.');
     };
+    const leaveTo = (url: string) => {
+        setLeaving(true);
+        window.location.assign(url);
+    };
     const start = () =>
         startTransition(async () => {
             setError(null);
-            if (signedIn || passwordSet) return accept();
-            if (sessionStarted) return setAskPassword(true);
-            if (preview.account === 'PASSWORD') return loginToAcceptAction(token);
-            const session = await startInvitationSessionAction(token);
-            if (!session.ok)
-                return setError(session.message ?? 'Não foi possível abrir o convite.');
-            setSessionStarted(true);
-            setAskPassword(true);
-        });
-    const savePassword = (password: string) =>
-        startSaving(async () => {
-            const saved = await setPasswordAction(password);
-            if (!saved.ok) return setError(saved.message ?? 'Não foi possível salvar a senha.');
-            setPasswordSet(true);
-            setAskPassword(false);
-            await accept();
+            if (signedIn) return accept();
+            if (preview.account === 'PASSWORD') return leaveTo(loginToInvitationPath(token));
+            const password = await createPasswordUrlAction(token);
+            if (password.ok) leaveTo(password.url);
+            else setError(password.message);
         });
 
     return (
         <section className="bg-card space-y-4 rounded-2xl p-5 shadow-sm">
             <LoadingOverlay isLoading={entering} message="Entrando na empresa…" />
+            <LoadingOverlay isLoading={leaving} message="Abrindo o login…" />
             <div className="flex items-start gap-3">
                 <Building2 className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
@@ -98,25 +95,18 @@ export function InvitationClaim({
                     variant="save"
                     size="action"
                     className="w-full"
-                    disabled={pending}
+                    disabled={pending || leaving}
                     onClick={start}
                 >
                     <Check className="text-accent size-4" aria-hidden="true" />
-                    {pending && !askPassword ? 'Abrindo…' : 'Aceitar convite'}
+                    {pending ? 'Abrindo…' : 'Aceitar convite'}
                 </Button>
             )}
-            {error && !askPassword && !entering && (
+            {error && !entering && (
                 <p role="alert" className="text-destructive text-sm">
                     {error}
                 </p>
             )}
-            <SetPasswordDialog
-                open={askPassword}
-                pending={saving}
-                error={error}
-                onSubmit={savePassword}
-                onClose={() => setAskPassword(false)}
-            />
         </section>
     );
 }
