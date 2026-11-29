@@ -17,7 +17,6 @@ src/
       _components/ _hooks/ _utils/   exclusivos da rota
     (dev)/design             conferência do tema (só em desenvolvimento)
     api/auth/                inicia (login) e conclui (callback) o login no auth
-    sso-callback             entrada antiga: leva ao login
   actions/                   Server Actions (tudo que escreve na API)
   lib/
     _components/             componentes compartilhados (ui/, shell/, paginação...)
@@ -94,8 +93,7 @@ antes de chegar à tela.
 | Sair                        | Encerra a sessão local e a central, sem confirmação, e volta ao login                                                                                 |
 | Convite de conta nova       | A senha é criada no auth (`/password/create`), que volta ao convite                                                                                   |
 
-A sessão dura 7 dias sem uso e 14 no total. `/sso-callback`, a entrada antiga do web-presencia, apenas
-leva ao login.
+A sessão dura 7 dias sem uso e 14 no total.
 
 ## Qualidade
 

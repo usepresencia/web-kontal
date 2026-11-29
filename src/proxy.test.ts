@@ -19,7 +19,6 @@ describe('proxy: rotas públicas sem sessão', () => {
         '/api/auth/callback',
         '/acesso-negado',
         '/erro-de-acesso',
-        '/sso-callback',
         '/sessao-expirada',
         '/descadastro',
         '/pagar/token-publico',
@@ -38,10 +37,13 @@ describe('proxy: páginas protegidas', () => {
         ['/operacoes/pagar', '%2Foperacoes%2Fpagar'],
         ['/convites', '%2Fconvites'],
         ['/acesso-email', '%2Facesso-email'],
-    ])('%s vai ao login, guardando o caminho', (path, returnTo) => {
+        ['/sso-callback', '%2Fsso-callback'],
+    ])('%s vai ao login guardando o caminho e descartando o fragmento', (path, returnTo) => {
         const response = proxy(request(path));
         expect(response.status).toBe(307);
-        expect(response.headers.get('location')).toBe(`${APP}/api/auth/login?returnTo=${returnTo}`);
+        expect(response.headers.get('location')).toBe(
+            `${APP}/api/auth/login?returnTo=${returnTo}#entrar`,
+        );
     });
 
     it('informa o caminho da página ao servidor, sem aceitar o do navegador', () => {
