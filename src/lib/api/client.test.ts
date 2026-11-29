@@ -6,12 +6,14 @@ vi.mock('server-only', () => ({}));
 
 const jar = new Map<string, string>();
 const remove = vi.fn();
+let path = '';
 vi.mock('next/headers', () => ({
     cookies: async () => ({
         get: (name: string) => (jar.has(name) ? { value: jar.get(name) } : undefined),
         set: remove,
         delete: remove,
     }),
+    headers: async () => new Headers(path ? { 'x-kontal-path': path } : {}),
 }));
 vi.mock('next/navigation', () => ({
     redirect: (url: string) => {
@@ -32,9 +34,11 @@ const schema = z.object({ ok: z.boolean() });
 beforeEach(() => {
     vi.clearAllMocks();
     jar.clear();
+    path = '';
     jar.set('web-kontal-session', 'sessao');
     jar.set('kontal-tenant', 'empresa');
     vi.stubEnv('KONTAL_API_URL', 'http://api.test');
+    vi.stubEnv('APP_URL', 'http://localhost:3002');
     auth.getAccessToken.mockResolvedValue('token-da-sessao');
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -81,6 +85,22 @@ describe('apiFetch', () => {
         });
         expect(fetch).not.toHaveBeenCalled();
         expect(remove).not.toHaveBeenCalled();
+    });
+
+    it('leva consigo a página atual ao reiniciar o login', async () => {
+        path = '/operacoes/pagar?x=1';
+        auth.getAccessToken.mockRejectedValue(new WebAuthError('SESSION_ENDED'));
+        await expect(apiFetch('/titles', schema)).rejects.toThrow(
+            'REDIRECT:/sessao-expirada?returnTo=%2Foperacoes%2Fpagar%3Fx%3D1',
+        );
+    });
+
+    it('guarda a página atual quando a API recusa o token', async () => {
+        path = '/home';
+        vi.stubGlobal('fetch', reply(401));
+        await expect(apiFetch('/titles', schema)).rejects.toThrow(
+            'REDIRECT:/sessao-expirada?motivo=recusada&returnTo=%2Fhome',
+        );
     });
 
     it('não reinicia o login quando a API recusa o token', async () => {

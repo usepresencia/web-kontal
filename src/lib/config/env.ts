@@ -1,23 +1,8 @@
-/** Lê uma variável obrigatória; a mensagem de erro cita o nome, nunca o valor. */
-export function requiredEnv(name: string): string {
-    const value = process.env[name];
-    if (!value) throw new Error(`${name} não configurada.`);
-    return value;
-}
-
-const withoutSlash = (url: string) => url.replace(/\/$/, '');
-
-/** Endereço público do Kontal. */
-export const appUrl = (): string => withoutSlash(requiredEnv('APP_URL'));
+import 'server-only';
+import { requiredEnv, withoutSlash } from './app-env';
 
 /** Endereço do auth. */
 export const authIssuer = (): string => withoutSlash(requiredEnv('AUTH_ISSUER'));
 
-export const authClientId = (): string => requiredEnv('AUTH_CLIENT_ID');
-
 /** URL da api-kontal chamada pelo servidor do Next. */
-export function kontalApiUrl(): string {
-    const url = process.env.KONTAL_API_URL;
-    if (!url) throw new Error('KONTAL_API_URL não configurada.');
-    return url.replace(/\/$/, '');
-}
+export const kontalApiUrl = (): string => withoutSlash(requiredEnv('KONTAL_API_URL'));

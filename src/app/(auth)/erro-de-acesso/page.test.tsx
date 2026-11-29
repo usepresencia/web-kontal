@@ -19,3 +19,12 @@ describe('erro de acesso', () => {
         expect(html).not.toContain('refresh');
     });
 });
+
+describe('falha ao sair', () => {
+    it('diz que a sessão continua e oferece voltar', async () => {
+        const html = await render('saida');
+        expect(html).toContain('Não foi possível sair');
+        expect(html).toContain('Voltar ao Kontal');
+        expect(html).not.toContain('Entrar de novo');
+    });
+});

@@ -3,10 +3,10 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import SessionExpiredPage from './page';
 
-const open = async (motivo?: string) => {
+const open = async (motivo?: string, returnTo?: string) => {
     const replace = vi.fn();
     vi.stubGlobal('location', { ...window.location, replace });
-    render(await SessionExpiredPage({ searchParams: Promise.resolve({ motivo }) }));
+    render(await SessionExpiredPage({ searchParams: Promise.resolve({ motivo, returnTo }) }));
     return replace;
 };
 
@@ -21,6 +21,13 @@ describe('sessão expirada', () => {
         expect(replace).toHaveBeenCalledWith('/api/auth/login');
         expect(screen.getByRole('link', { name: 'entre de novo' }).getAttribute('href')).toBe(
             '/api/auth/login',
+        );
+    });
+
+    it.each([undefined, 'recusada'])('volta à página em que estava (%s)', async motivo => {
+        await open(motivo, '/convites/abc');
+        expect(screen.getByRole('link', { name: /entre|Entrar/i }).getAttribute('href')).toBe(
+            '/api/auth/login?returnTo=%2Fconvites%2Fabc',
         );
     });
 

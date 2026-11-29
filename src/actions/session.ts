@@ -42,7 +42,7 @@ export async function logoutAction(): Promise<void> {
         finished = await webAuth().logout(await readSessionId());
     } catch (error) {
         console.error(`Falha ao sair: ${(error as Error).name}`);
-        redirect(accessErrorPath('indisponivel'));
+        redirect(accessErrorPath('saida'));
     }
     const { cookie, url } = finished;
     (await cookies()).set(cookie.name, cookie.value, cookie.options);

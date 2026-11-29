@@ -4,7 +4,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const actions = vi.hoisted(() => ({
     createPasswordUrlAction: vi.fn(),
-    loginToAcceptAction: vi.fn(),
     acceptFromLinkAction: vi.fn(),
     switchAccountAction: vi.fn(),
 }));
@@ -63,7 +62,6 @@ it('mostra a recusa da API sem sair da tela', async () => {
 });
 
 it('quem já tem senha vai ao login e volta para o convite', async () => {
-    actions.loginToAcceptAction.mockResolvedValue({ url: '/api/auth/login?returnTo=x' });
     render(
         <InvitationClaim
             token={TOKEN}
@@ -72,7 +70,9 @@ it('quem já tem senha vai ao login e volta para o convite', async () => {
         />,
     );
     accept();
-    await waitFor(() => expect(assign).toHaveBeenCalledWith('/api/auth/login?returnTo=x'));
+    await waitFor(() =>
+        expect(assign).toHaveBeenCalledWith(`/api/auth/login?returnTo=%2Fconvites%2F${TOKEN}`),
+    );
     expect(actions.createPasswordUrlAction).not.toHaveBeenCalled();
 });
 

@@ -1,6 +1,6 @@
-import { LOGIN_PATH } from '@/lib/auth/paths';
+import { loginPath, REQUEST_PATH_HEADER } from '@/lib/auth/paths';
 import { sessionCookieName } from '@/lib/auth/session-cookie-name';
-import { appUrl } from '@/lib/config/env';
+import { appUrl } from '@/lib/config/app-env';
 import { buildSecurityHeaders } from '@/lib/security/csp';
 import { NextResponse, type NextRequest } from 'next/server';
 
@@ -36,8 +36,7 @@ export function proxy(request: NextRequest) {
     const securityHeaders = buildSecurityHeaders({ pathname, nonce, isDev: !isProduction });
 
     if (!isPublic(pathname) && !request.cookies.get(sessionCookieName())) {
-        const login = new URL(LOGIN_PATH, appUrl());
-        login.searchParams.set('returnTo', pathname + request.nextUrl.search);
+        const login = new URL(loginPath(pathname + request.nextUrl.search), appUrl());
         const response = NextResponse.redirect(login);
         Object.entries(securityHeaders).forEach(([key, value]) => response.headers.set(key, value));
         return response;
@@ -45,6 +44,7 @@ export function proxy(request: NextRequest) {
 
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-nonce', nonce);
+    requestHeaders.set(REQUEST_PATH_HEADER, pathname + request.nextUrl.search);
     requestHeaders.set('Content-Security-Policy', securityHeaders['Content-Security-Policy']);
 
     const response = NextResponse.next({ request: { headers: requestHeaders } });

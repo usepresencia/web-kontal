@@ -1,7 +1,7 @@
 import { WebAuthError } from '@usepresencia/auth/web';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { APP, auth, cookie } from '../test-support';
+import { APP, auth, cookie } from '../_utils/test-support';
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/auth/web-auth', () => ({ webAuth: () => auth }));
@@ -32,11 +32,11 @@ describe('GET /api/auth/login', () => {
     it('prefere o retorno guardado em cookie e o apaga', async () => {
         const response = await GET(
             request('?returnTo=%2Fhome', {
-                cookie: 'kontal-return=%2Fconvites%2Fabc',
+                cookie: '__Host-kontal-return=%2Fconvites%2Fabc',
             }),
         );
         expect(auth.startLogin).toHaveBeenCalledWith({ returnTo: '/convites/abc' });
-        expect(response.headers.get('set-cookie')).toContain('kontal-return=;');
+        expect(response.headers.get('set-cookie')).toContain('__Host-kontal-return=;');
     });
 
     it('avisa a indisponibilidade quando o auth não responde', async () => {

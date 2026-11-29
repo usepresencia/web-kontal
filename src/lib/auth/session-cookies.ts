@@ -1,3 +1,4 @@
+import { isSecureApp } from '@/lib/config/app-env';
 import { cookies } from 'next/headers';
 import 'server-only';
 import {
@@ -7,21 +8,19 @@ import {
     sessionCookieOptions,
 } from './cookie-options';
 
-const isProduction = () => process.env.NODE_ENV === 'production';
-
 /** Empresa ativa da sessão, lida do cookie httpOnly. */
 export async function readTenantId(): Promise<string | null> {
     const store = await cookies();
-    return store.get(cookieNames(isProduction()).tenant)?.value ?? null;
+    return store.get(cookieNames(isSecureApp()).tenant)?.value ?? null;
 }
 
 /** Grava a empresa ativa em cookie httpOnly, com a mesma validade da sessão. */
 export async function writeTenantId(companyId: string): Promise<void> {
     const store = await cookies();
     store.set(
-        cookieNames(isProduction()).tenant,
+        cookieNames(isSecureApp()).tenant,
         companyId,
-        sessionCookieOptions(SESSION_MAX_AGE_SECONDS, isProduction()),
+        sessionCookieOptions(SESSION_MAX_AGE_SECONDS, isSecureApp()),
     );
 }
 
@@ -29,23 +28,23 @@ export async function writeTenantId(companyId: string): Promise<void> {
 export async function writeReturnPath(path: string): Promise<void> {
     const store = await cookies();
     store.set(
-        cookieNames(isProduction()).returnTo,
+        cookieNames(isSecureApp()).returnTo,
         path,
-        sessionCookieOptions(RETURN_MAX_AGE_SECONDS, isProduction()),
+        sessionCookieOptions(RETURN_MAX_AGE_SECONDS, isSecureApp()),
     );
 }
 
 /** Lê e apaga o caminho de volta guardado antes do login. */
 export async function takeReturnPath(): Promise<string | null> {
     const store = await cookies();
-    const name = cookieNames(isProduction()).returnTo;
+    const name = cookieNames(isSecureApp()).returnTo;
     const path = store.get(name)?.value ?? null;
-    if (path) store.set(name, '', sessionCookieOptions(0, isProduction()));
+    if (path) store.set(name, '', sessionCookieOptions(0, isSecureApp()));
     return path;
 }
 
 /** Apaga a empresa ativa. */
 export async function clearTenantId(): Promise<void> {
     const store = await cookies();
-    store.set(cookieNames(isProduction()).tenant, '', sessionCookieOptions(0, isProduction()));
+    store.set(cookieNames(isSecureApp()).tenant, '', sessionCookieOptions(0, isSecureApp()));
 }

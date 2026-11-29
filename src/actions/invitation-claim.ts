@@ -7,9 +7,10 @@ import {
     invitationPreviewSchema,
     type InvitationPreview,
 } from '@/lib/api/schemas/invitation-claim';
-import { LOGIN_PATH } from '@/lib/auth/paths';
+import { loginToInvitationPath } from '@/lib/auth/paths';
 import { writeReturnPath, writeTenantId } from '@/lib/auth/session-cookies';
-import { appUrl, authIssuer, kontalApiUrl } from '@/lib/config/env';
+import { appUrl } from '@/lib/config/app-env';
+import { authIssuer, kontalApiUrl } from '@/lib/config/env';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -32,10 +33,6 @@ export async function previewInvitationAction(
         return { ok: false };
     }
 }
-
-/** Login do Kontal com a volta ao convite. */
-const loginToInvitation = (token: string) =>
-    `${LOGIN_PATH}?returnTo=${encodeURIComponent(`/convites/${token}`)}`;
 
 const OPEN_FAILED = {
     ok: false as const,
@@ -60,7 +57,7 @@ export async function createPasswordUrlAction(
             return { ok: false, message: body.message ?? OPEN_FAILED.message };
         const fragment = new URLSearchParams({
             code: body.code,
-            returnTo: appUrl() + loginToInvitation(token),
+            returnTo: appUrl() + loginToInvitationPath(token),
         });
         return { ok: true, url: `${authIssuer()}/password/create#${fragment}` };
     } catch {
@@ -100,9 +97,4 @@ export async function switchAccountAction(token: string): Promise<void> {
     if (!tokenSchema.safeParse(token).success) return;
     await writeReturnPath(`/convites/${token}`);
     await logoutAction();
-}
-
-/** Para onde vai quem já tem senha e precisa entrar antes de aceitar. */
-export async function loginToAcceptAction(token: string): Promise<{ url: string } | null> {
-    return tokenSchema.safeParse(token).success ? { url: loginToInvitation(token) } : null;
 }

@@ -13,9 +13,9 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 const { ApiError } = await import('@/lib/api/errors');
 vi.mock('@/lib/config/env', () => ({
     kontalApiUrl: () => 'http://api.test',
-    appUrl: () => 'https://kontal.test',
     authIssuer: () => 'https://auth.test',
 }));
+vi.mock('@/lib/config/app-env', () => ({ appUrl: () => 'https://kontal.test' }));
 vi.mock('next/navigation', () => ({
     redirect: (url: string) => {
         throw new Error(`REDIRECT:${url}`);
@@ -27,7 +27,6 @@ vi.stubGlobal('fetch', fetchMock);
 const {
     previewInvitationAction,
     createPasswordUrlAction,
-    loginToAcceptAction,
     acceptFromLinkAction,
     switchAccountAction,
 } = await import('./invitation-claim');
@@ -97,13 +96,6 @@ describe('createPasswordUrlAction', () => {
     it('token malformado não chama a API', async () => {
         expect((await createPasswordUrlAction('../x')).ok).toBe(false);
         expect(fetchMock).not.toHaveBeenCalled();
-    });
-});
-
-describe('loginToAcceptAction', () => {
-    it('devolve o login com a volta ao convite', async () => {
-        expect(await loginToAcceptAction(TOKEN)).toEqual({ url: back });
-        expect(await loginToAcceptAction('<x>')).toBeNull();
     });
 });
 

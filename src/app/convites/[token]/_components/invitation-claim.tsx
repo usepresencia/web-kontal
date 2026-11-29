@@ -3,13 +3,13 @@
 import {
     acceptFromLinkAction,
     createPasswordUrlAction,
-    loginToAcceptAction,
     switchAccountAction,
 } from '@/actions/invitation-claim';
 import { Button } from '@/lib/_components/ui/button';
 import { LoadingOverlay } from '@/lib/_components/ui/loading-overlay';
 import type { InvitationPreview } from '@/lib/api/schemas/invitation-claim';
 import { membershipRoleLabel } from '@/lib/api/schemas/tenant';
+import { loginToInvitationPath } from '@/lib/auth/paths';
 import { Building2, Check } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
 
@@ -52,11 +52,7 @@ export function InvitationClaim({
         startTransition(async () => {
             setError(null);
             if (signedIn) return accept();
-            if (preview.account === 'PASSWORD') {
-                const login = await loginToAcceptAction(token);
-                if (login) leaveTo(login.url);
-                return;
-            }
+            if (preview.account === 'PASSWORD') return leaveTo(loginToInvitationPath(token));
             const password = await createPasswordUrlAction(token);
             if (password.ok) leaveTo(password.url);
             else setError(password.message);

@@ -5,7 +5,7 @@ import {
 } from '@/lib/auth/cookie-options';
 import { ACCESS_DENIED_PATH, accessErrorPath } from '@/lib/auth/paths';
 import { webAuth } from '@/lib/auth/web-auth';
-import { appUrl } from '@/lib/config/env';
+import { appUrl, isSecureApp } from '@/lib/config/app-env';
 import { WebAuthError } from '@usepresencia/auth/web';
 import { NextResponse, type NextRequest } from 'next/server';
 
@@ -21,7 +21,7 @@ function failurePath(error: unknown): string {
 
 /** Conclui o login, abre a sessão e esquece a empresa escolhida na anterior. */
 export async function GET(request: NextRequest) {
-    const isProduction = process.env.NODE_ENV === 'production';
+    const secure = isSecureApp();
     try {
         const { cookies, returnTo } = await webAuth().finishLogin({
             callbackUrl: `${appUrl()}/api/auth/callback${request.nextUrl.search}`,
@@ -31,16 +31,12 @@ export async function GET(request: NextRequest) {
         });
         const response = NextResponse.redirect(new URL(returnTo ?? '/', appUrl()));
         cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-        response.cookies.set(
-            cookieNames(isProduction).tenant,
-            '',
-            sessionCookieOptions(0, isProduction),
-        );
+        response.cookies.set(cookieNames(secure).tenant, '', sessionCookieOptions(0, secure));
         if (returnTo && !PAGES_WITHOUT_COMPANY.test(returnTo)) {
             response.cookies.set(
-                cookieNames(isProduction).returnTo,
+                cookieNames(secure).returnTo,
                 returnTo,
-                sessionCookieOptions(RETURN_MAX_AGE_SECONDS, isProduction),
+                sessionCookieOptions(RETURN_MAX_AGE_SECONDS, secure),
             );
         }
         return response;

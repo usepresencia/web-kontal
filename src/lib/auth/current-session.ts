@@ -1,9 +1,9 @@
 import { ApiError } from '@/lib/api/errors';
 import { WebAuthError } from '@usepresencia/auth/web';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import 'server-only';
-import { SESSION_ENDED_PATH } from './paths';
+import { REQUEST_PATH_HEADER, sessionEndedPath } from './paths';
 import { webAuth } from './web-auth';
 
 const UNAVAILABLE = 'O login está indisponível no momento. Tente novamente.';
@@ -12,6 +12,12 @@ const UNAVAILABLE = 'O login está indisponível no momento. Tente novamente.';
 export async function readSessionId(): Promise<string | undefined> {
     const store = await cookies();
     return store.get(webAuth().sessionCookieName)?.value;
+}
+
+/** Página que reinicia o login, levando o caminho em que a pessoa estava. */
+export async function sessionEndedFromHere(motivo?: 'recusada'): Promise<string> {
+    const path = (await headers()).get(REQUEST_PATH_HEADER) ?? undefined;
+    return sessionEndedPath(path, motivo);
 }
 
 /**
@@ -25,11 +31,11 @@ export async function accessToken(): Promise<string> {
     try {
         return await webAuth().getAccessToken(sessionId);
     } catch (error) {
-        if (error instanceof WebAuthError && error.code === 'SESSION_ENDED') {
-            redirect(SESSION_ENDED_PATH);
+        if (!(error instanceof WebAuthError && error.code === 'SESSION_ENDED')) {
+            throw new ApiError(503, 'AUTH_UNAVAILABLE', UNAVAILABLE);
         }
-        throw new ApiError(503, 'AUTH_UNAVAILABLE', UNAVAILABLE);
     }
+    redirect(await sessionEndedFromHere());
 }
 
 /** Indica se há sessão; indisponibilidade conta como sem sessão. */

@@ -4,9 +4,9 @@ export const SESSION_MAX_AGE_SECONDS = 14 * 24 * 60 * 60;
 /** Prazo para voltar à página pedida antes do login. */
 export const RETURN_MAX_AGE_SECONDS = 10 * 60;
 
-/** Nomes dos cookies de sessão; em produção usam o prefixo __Host-, que exige Secure e path `/`. */
-export function cookieNames(isProduction: boolean) {
-    const prefix = isProduction ? '__Host-' : '';
+/** Nomes dos cookies de sessão; em HTTPS usam o prefixo __Host-, que exige Secure e path `/`. */
+export function cookieNames(secure: boolean) {
+    const prefix = secure ? '__Host-' : '';
     return {
         tenant: `${prefix}kontal-tenant`,
         returnTo: `${prefix}kontal-return`,
@@ -14,12 +14,12 @@ export function cookieNames(isProduction: boolean) {
 }
 
 /** Opções dos cookies de sessão: inacessíveis ao JavaScript e enviados só em navegação do mesmo site. */
-export function sessionCookieOptions(maxAgeSeconds: number, isProduction: boolean) {
+export function sessionCookieOptions(maxAgeSeconds: number, secure: boolean) {
     return {
         httpOnly: true,
         sameSite: 'lax' as const,
         path: '/',
-        secure: isProduction,
+        secure,
         maxAge: maxAgeSeconds,
     };
 }

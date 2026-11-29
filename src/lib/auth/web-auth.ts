@@ -1,4 +1,5 @@
-import { appUrl, authClientId, authIssuer, requiredEnv } from '@/lib/config/env';
+import { appUrl, authClientId, requiredEnv } from '@/lib/config/app-env';
+import { authIssuer } from '@/lib/config/env';
 import { createWebAuth, redisStore, type WebAuth } from '@usepresencia/auth/web';
 import { Redis } from 'ioredis';
 import 'server-only';

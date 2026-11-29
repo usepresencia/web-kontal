@@ -1,7 +1,7 @@
 import { WebAuthError, type WebAuthErrorCode } from '@usepresencia/auth/web';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { APP, auth, cookie } from '../test-support';
+import { APP, auth, cookie } from '../_utils/test-support';
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/auth/web-auth', () => ({ webAuth: () => auth }));
@@ -10,7 +10,7 @@ const { GET } = await import('./route');
 
 const request = () =>
     new NextRequest('http://interno:3000/api/auth/callback?code=segredo&state=abc', {
-        headers: { cookie: '__Host-web-kontal-tx-1=liga; kontal-tenant=empresa' },
+        headers: { cookie: '__Host-web-kontal-tx-1=liga; __Host-kontal-tenant=empresa' },
     });
 const finished = {
     sessionId: 'sessao',
@@ -31,17 +31,17 @@ describe('GET /api/auth/callback', () => {
         const response = await GET(request());
         expect(auth.finishLogin).toHaveBeenCalledWith({
             callbackUrl: `${APP}/api/auth/callback?code=segredo&state=abc`,
-            cookies: { '__Host-web-kontal-tx-1': 'liga', 'kontal-tenant': 'empresa' },
+            cookies: { '__Host-web-kontal-tx-1': 'liga', '__Host-kontal-tenant': 'empresa' },
         });
         expect(response.headers.get('location')).toBe(`${APP}/`);
         expect(response.cookies.get('__Host-web-kontal-session')?.value).toBe('sessao');
-        expect(response.headers.get('set-cookie')).toContain('kontal-tenant=;');
+        expect(response.headers.get('set-cookie')).toContain('__Host-kontal-tenant=;');
     });
 
     it('guarda a página pedida para depois da escolha da empresa', async () => {
         auth.finishLogin.mockResolvedValue({ ...finished, returnTo: '/operacoes/pagar?x=1' });
         const response = await GET(request());
-        expect(response.cookies.get('kontal-return')?.value).toBe('/operacoes/pagar?x=1');
+        expect(response.cookies.get('__Host-kontal-return')?.value).toBe('/operacoes/pagar?x=1');
         expect(response.headers.get('set-cookie')).toContain('Max-Age=600');
     });
 
@@ -50,7 +50,7 @@ describe('GET /api/auth/callback', () => {
         async returnTo => {
             auth.finishLogin.mockResolvedValue({ ...finished, returnTo });
             const response = await GET(request());
-            expect(response.cookies.get('kontal-return')).toBeUndefined();
+            expect(response.cookies.get('__Host-kontal-return')).toBeUndefined();
         },
     );
 

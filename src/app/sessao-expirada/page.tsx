@@ -1,5 +1,5 @@
 import { Button } from '@/lib/_components/ui/button';
-import { LOGIN_PATH } from '@/lib/auth/paths';
+import { loginPath } from '@/lib/auth/paths';
 import type { Metadata } from 'next';
 import { SessionExpiredRedirect } from './session-expired-redirect';
 
@@ -9,9 +9,11 @@ export const metadata: Metadata = { title: 'Sessão expirada', robots: { index: 
 export default async function SessionExpiredPage({
     searchParams,
 }: {
-    searchParams: Promise<{ motivo?: string }>;
+    searchParams: Promise<{ motivo?: string; returnTo?: string }>;
 }) {
-    const refused = (await searchParams).motivo === 'recusada';
+    const { motivo, returnTo } = await searchParams;
+    const refused = motivo === 'recusada';
+    const login = loginPath(returnTo);
     return (
         <main className="flex min-h-screen items-center justify-center p-8">
             {refused ? (
@@ -21,11 +23,11 @@ export default async function SessionExpiredPage({
                         Entre de novo. Se continuar, avise o suporte.
                     </p>
                     <Button asChild variant="save" size="action">
-                        <a href={LOGIN_PATH}>Entrar de novo</a>
+                        <a href={login}>Entrar de novo</a>
                     </Button>
                 </div>
             ) : (
-                <SessionExpiredRedirect />
+                <SessionExpiredRedirect href={login} />
             )}
         </main>
     );

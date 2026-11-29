@@ -44,6 +44,15 @@ describe('proxy: páginas protegidas', () => {
         expect(response.headers.get('location')).toBe(`${APP}/api/auth/login?returnTo=${returnTo}`);
     });
 
+    it('informa o caminho da página ao servidor, sem aceitar o do navegador', () => {
+        const response = proxy(
+            new NextRequest(`${APP}/home?x=1`, {
+                headers: { cookie: '__Host-web-kontal-session=abc', 'x-kontal-path': '/forjado' },
+            }),
+        );
+        expect(response.headers.get('x-middleware-request-x-kontal-path')).toBe('/home?x=1');
+    });
+
     it('passa com o cookie da sessão', () => {
         const response = proxy(request('/home', '__Host-web-kontal-session=abc'));
         expect(response.status).toBe(200);

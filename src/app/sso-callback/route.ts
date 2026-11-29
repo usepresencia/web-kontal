@@ -1,5 +1,5 @@
 import { LOGIN_PATH } from '@/lib/auth/paths';
-import { appUrl } from '@/lib/config/env';
+import { appUrl } from '@/lib/config/app-env';
 
 /** Entrada antiga do web-presencia: leva ao login, descartando o fragmento recebido. */
 export function GET() {

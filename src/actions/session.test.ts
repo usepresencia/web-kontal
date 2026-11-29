@@ -114,9 +114,7 @@ describe('logoutAction', () => {
 
     it('mantém os cookies quando a sessão não pode ser apagada', async () => {
         logout.mockRejectedValue(new Error('AUTH_UNAVAILABLE'));
-        await expect(logoutAction()).rejects.toThrow(
-            'REDIRECT:/erro-de-acesso?motivo=indisponivel',
-        );
+        await expect(logoutAction()).rejects.toThrow('REDIRECT:/erro-de-acesso?motivo=saida');
         expect(setCookie).not.toHaveBeenCalled();
         expect(clearTenantId).not.toHaveBeenCalled();
     });
