@@ -1,10 +1,10 @@
 'use client';
 
 import { updateTitleAction } from '@/actions/titles';
+import { FormField } from '@/app/(app)/operacoes/_components/form-field';
 import { ConfirmSubmitButton } from '@/lib/_components/confirm-submit-button';
-import { FormField } from '@/lib/_components/form-field';
 import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { INITIAL_FORM_STATE } from '@/lib/_utils/form';
 import { fractionToPercent } from '@/lib/_utils/percent';
 import type { Title } from '@/lib/api/schemas/title';

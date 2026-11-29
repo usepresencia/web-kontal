@@ -13,13 +13,3 @@ export function LogoMark({ className }: { className?: string }) {
         </svg>
     );
 }
-
-/** Marca Kontal: o símbolo e o nome. */
-export function Logo({ className }: { className?: string }) {
-    return (
-        <span className={cn('inline-flex items-center gap-2', className)}>
-            <LogoMark />
-            <span className="font-display text-xl font-bold tracking-tight">Kontal</span>
-        </span>
-    );
-}

@@ -20,12 +20,10 @@ export default function SsoCallbackPage() {
     useBusyFlag(error === null, 'Entrando no Kontal…');
 
     useEffect(() => {
-        // O Strict Mode roda o efeito duas vezes; o token só pode ser consumido uma vez.
         if (started.current) return;
         started.current = true;
 
         const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
-        // O token sai da URL antes de qualquer outra coisa, para não ficar no histórico.
         window.history.replaceState(null, '', window.location.pathname);
 
         if (!token) {
@@ -35,7 +33,7 @@ export default function SsoCallbackPage() {
 
         createSessionAction(token)
             .then(result => {
-                if (result.ok) router.replace('/empresa');
+                if (result.ok) router.replace(result.returnTo ?? '/empresa');
                 else setError(result.reason);
             })
             .catch(() => setError('UNAVAILABLE'));

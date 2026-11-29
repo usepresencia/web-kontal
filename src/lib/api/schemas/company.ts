@@ -1,15 +1,6 @@
 import { z } from 'zod';
+import { addressInputSchema, addressSchema } from './address';
 import { pageSchema } from './page';
-
-const addressSchema = z.object({
-    zipCode: z.string(),
-    street: z.string(),
-    number: z.string(),
-    complement: z.string().nullable(),
-    neighborhood: z.string(),
-    city: z.string(),
-    state: z.string(),
-});
 
 export const companySchema = z.object({
     id: z.string(),
@@ -44,32 +35,5 @@ export const companyInputSchema = z.object({
     taxRegime: text(),
     email: z.email('E-mail inválido').max(255),
     phone: text(20),
-    address: z.object({
-        zipCode: text(10),
-        street: text(),
-        number: text(50),
-        complement: z
-            .string()
-            .trim()
-            .max(255)
-            .optional()
-            .transform(value => (value ? value : null)),
-        neighborhood: text(),
-        city: text(),
-        state: z.string().trim().length(2, 'Use a sigla da UF'),
-    }),
+    address: addressInputSchema,
 });
-
-export const signedLogoUploadSchema = z.object({
-    cloudName: z.string(),
-    apiKey: z.string(),
-    timestamp: z.number(),
-    publicId: z.string(),
-    allowedFormats: z.string(),
-    overwrite: z.boolean(),
-    invalidate: z.boolean(),
-    signature: z.string(),
-    uploadUrl: z.url(),
-});
-
-export type SignedLogoUpload = z.infer<typeof signedLogoUploadSchema>;

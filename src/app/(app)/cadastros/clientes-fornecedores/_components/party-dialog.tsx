@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/_utils/cn';
+
 import { deletePartyAction, updatePartyAction } from '@/actions/parties';
 import { useBusyRun } from '@/lib/_components/busy-provider';
 import { StepTitle } from '@/lib/_components/transactions/step-title';
@@ -8,7 +10,7 @@ import { ConfirmationDialog } from '@/lib/_components/ui/confirmation-dialog';
 import { Dialog, DialogContent, DialogHeader, MODAL_CLASS } from '@/lib/_components/ui/dialog';
 import { formatDocument } from '@/lib/_utils/document';
 import { notifyResult } from '@/lib/_utils/notify';
-import { SUCCESS } from '@/lib/_utils/toast-messages';
+import { partySuccess } from '@/lib/_utils/toast-messages';
 import { PARTY_KIND_LABELS, type Party } from '@/lib/api/schemas/party';
 import { useState } from 'react';
 import { PartyForm } from './party-form';
@@ -26,7 +28,7 @@ export function PartyDialog({ party, presets, onClose }: PartyDialogProps) {
 
     return (
         <Dialog open={party !== null} onOpenChange={open => !open && onClose()}>
-            <DialogContent className={MODAL_CLASS}>
+            <DialogContent className={cn(MODAL_CLASS, 'scrollbar-hidden')}>
                 <DialogHeader>
                     <StepTitle>{party?.name ?? 'Cadastro'}</StepTitle>
                     {party && (
@@ -68,7 +70,7 @@ export function PartyDialog({ party, presets, onClose }: PartyDialogProps) {
                                 );
                                 notifyResult(
                                     result,
-                                    SUCCESS.partyDeleted,
+                                    partySuccess(party.kind, 'deleted'),
                                     'Não foi possível excluir.',
                                 );
                                 setConfirming(false);

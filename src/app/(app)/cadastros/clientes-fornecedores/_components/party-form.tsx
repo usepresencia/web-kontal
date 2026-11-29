@@ -3,14 +3,16 @@
 import { ConfirmSubmitButton } from '@/lib/_components/confirm-submit-button';
 import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
 import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
-import { PillCombobox, PillInput, PillSelect } from '@/lib/_components/pill-fields';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { PillCombobox } from '@/lib/_components/pill-combobox';
+import { PillInput, PillSelect } from '@/lib/_components/pill-fields';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { useCepLookup } from '@/lib/_hooks/use-cep-lookup';
 import { useCnpjLookup } from '@/lib/_hooks/use-cnpj-lookup';
 import { maskCep, maskCpfCnpj, maskPhone } from '@/lib/_utils/document';
 import { INITIAL_FORM_STATE, type FormState } from '@/lib/_utils/form';
-import { PARTY_KIND_LABELS, type Party, type PartyKind } from '@/lib/api/schemas/party';
+import { PARTY_KIND_LABELS, partyNoun, type Party, type PartyKind } from '@/lib/api/schemas/party';
 import { useActionState, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { PartyNotificationsSection } from './party-notifications-section';
 
 type PartyFormProps = {
     action: (state: FormState, formData: FormData) => Promise<FormState>;
@@ -193,11 +195,14 @@ export function PartyForm({
                 {field('UF', 'address.state', { maxLength: 2 })}
             </div>
 
+            {party && (kind === 'CLIENT' || kind === 'BOTH') && (
+                <PartyNotificationsSection partyId={party.id} />
+            )}
             <div className="flex items-center justify-between gap-3">
                 <div>{footerStart}</div>
                 <ConfirmSubmitButton
                     confirmTitle={party ? 'Atualizar cadastro' : 'Criar cadastro'}
-                    confirmDescription="Confirmar e salvar as informações do cliente ou fornecedor?"
+                    confirmDescription={`Confirmar e salvar as informações do ${partyNoun(kind as PartyKind)}?`}
                     confirmLabel="Confirmar"
                     disabled={pending}
                     className="bg-accent text-accent-foreground hover:bg-accent/90 h-10 rounded-full px-6 font-semibold"

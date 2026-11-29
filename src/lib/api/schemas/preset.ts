@@ -11,7 +11,6 @@ export const presetSchema = z.object({
     name: z.string(),
     description: z.string().nullable(),
     isActive: z.boolean(),
-    // O papel openingBalance só existe nas versões da API com título de implantação.
     accounts: z.object(
         Object.fromEntries(
             PRESET_ROLES.map(role => [

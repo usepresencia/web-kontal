@@ -7,6 +7,11 @@ import { SUCCESS } from '@/lib/_utils/toast-messages';
 import { apiFetch, apiFetchAllPages } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { stateFromApiError } from '@/lib/api/form-state';
+import {
+    NO_CHARGE_OPTIONS,
+    chargeOptionsSchema,
+    type ChargeOptions,
+} from '@/lib/api/schemas/asaas';
 import { accountPageSchema } from '@/lib/api/schemas/billing';
 import { presetPageSchema, presetSchema } from '@/lib/api/schemas/preset';
 import {
@@ -61,14 +66,26 @@ export async function createTitleAction(_prev: FormState, formData: FormData): P
         paymentAccountId,
         paymentMethod,
         paidAt,
+        chargeEnabled,
+        chargeMethods,
         ...title
     } = parsed.data;
+    const charge =
+        repeat !== 'NONE' || isOpening || chargeEnabled === undefined
+            ? undefined
+            : chargeEnabled === 'true' && !payNow
+              ? { enabled: true, ...(chargeMethods ? { methods: chargeMethods } : {}) }
+              : { enabled: false };
     let created: Title | null = null;
     try {
         if (repeat === 'NONE') {
             created = await apiFetch('/titles', titleSchema, {
                 method: 'POST',
-                body: isOpening ? { ...title, isOpening, openingDate, settledAmount } : title,
+                body: isOpening
+                    ? { ...title, isOpening, openingDate, settledAmount }
+                    : charge
+                      ? { ...title, charge }
+                      : title,
             });
         } else {
             await apiFetch('/title-series', seriesDetailSchema, {
@@ -84,6 +101,12 @@ export async function createTitleAction(_prev: FormState, formData: FormData): P
         ok: true,
         ...(repeat === 'NONE' ? SUCCESS.titleCreated : SUCCESS.seriesCreated),
     };
+    if (created?.chargeWarning)
+        result = {
+            ok: true,
+            title: 'Título criado, sem cobrança',
+            message: created.chargeWarning,
+        };
     if (payNow && created) {
         try {
             await apiFetch(`/titles/${created.id}/entries`, entrySchema, {
@@ -97,7 +120,6 @@ export async function createTitleAction(_prev: FormState, formData: FormData): P
             });
         } catch (error) {
             const failure = stateFromApiError(error);
-            // O título já existe: devolve ok para o modal fechar e não duplicar o título num novo envio.
             result = {
                 ok: true,
                 title: 'Título criado, sem transação',
@@ -272,6 +294,8 @@ export type TitleFormOptions = {
     destinationAccounts: { value: string; label: string }[];
     /** Contas financeiras (ativo analítico ativo) para a baixa na hora. */
     financialAccounts: { value: string; label: string }[];
+    /** Opções de cobrança no Asaas (só conta a receber). */
+    charge?: ChargeOptions;
 };
 
 const EMPTY_OPTIONS: TitleFormOptions = {
@@ -300,8 +324,11 @@ export async function getTitleFormOptionsAction(
         label: `${account.code} ${account.name}`,
     });
 
+    const charge = type === 'INCOME' ? await loadChargeOptions() : undefined;
+
     return {
         parties,
+        ...(charge ? { charge } : {}),
         presets: presets.items.map(preset => ({
             value: preset.id,
             label: preset.name,
@@ -315,6 +342,16 @@ export async function getTitleFormOptionsAction(
                 : [],
         financialAccounts: analytic.filter(account => account.nature === 'ASSET').map(toOption),
     };
+}
+
+/** Meios e padrão da cobrança no Asaas; sem integração ou sem permissão, o bloco some. */
+async function loadChargeOptions(): Promise<ChargeOptions> {
+    try {
+        return await apiFetch('/company/charge-options', chargeOptionsSchema);
+    } catch (error) {
+        if (error instanceof ApiError) return NO_CHARGE_OPTIONS;
+        throw error;
+    }
 }
 
 /** Contas financeiras (ativo analítico ativo) do plano do título, para escolher onde registrar a baixa. */

@@ -6,7 +6,8 @@ import 'server-only';
 import type { z } from 'zod';
 import { ApiError } from './errors';
 
-const SESSION_ENDED_PATH = '/api/session/expired';
+/** Página que encerra a sessão expirada. */
+const SESSION_ENDED_PATH = '/sessao-expirada';
 
 type ApiFetchInit = {
     method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -66,12 +67,13 @@ export async function apiFetch<S extends z.ZodType>(
     };
     const tenantId = tenant ? store.get(names.tenant)?.value : undefined;
     if (tenantId) headers['X-Tenant-Id'] = tenantId;
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const multipart = body instanceof FormData;
+    if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
 
     const response = await fetch(`${kontalApiUrl()}${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
         cache: 'no-store',
     });
 

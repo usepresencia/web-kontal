@@ -1,5 +1,6 @@
 'use client';
 
+import { Save } from 'lucide-react';
 import * as React from 'react';
 
 import {
@@ -14,7 +15,7 @@ import {
 } from '@/lib/_components/ui/alert-dialog';
 import { buttonVariants } from '@/lib/_components/ui/button';
 
-export interface ConfirmationDialogProps {
+interface ConfirmationDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     title: string;
@@ -23,6 +24,7 @@ export interface ConfirmationDialogProps {
     cancelLabel?: string;
     onConfirm: () => void | Promise<void>;
     variant?: 'default' | 'destructive';
+    appearance?: 'default' | 'save';
     icon?: React.ReactNode;
 }
 
@@ -35,6 +37,7 @@ export function ConfirmationDialog({
     cancelLabel = 'Cancelar',
     onConfirm,
     variant = 'default',
+    appearance = 'default',
     icon,
 }: ConfirmationDialogProps) {
     const [isLoading, setIsLoading] = React.useState(false);
@@ -45,8 +48,6 @@ export function ConfirmationDialog({
             await Promise.resolve(onConfirm());
             onOpenChange(false);
         } catch {
-            // onConfirm é responsável por mostrar o feedback de erro via toast
-            // dialog permanece aberto para o usuário tentar novamente
         } finally {
             setIsLoading(false);
         }
@@ -70,7 +71,16 @@ export function ConfirmationDialog({
                     </AlertDialogHeader>
                 </div>
                 <AlertDialogFooter>
-                    <AlertDialogCancel disabled={isLoading}>{cancelLabel}</AlertDialogCancel>
+                    <AlertDialogCancel
+                        disabled={isLoading}
+                        className={
+                            appearance === 'save'
+                                ? buttonVariants({ variant: 'cancel', size: 'action' })
+                                : undefined
+                        }
+                    >
+                        {cancelLabel}
+                    </AlertDialogCancel>
                     <AlertDialogAction
                         onClick={e => {
                             e.preventDefault();
@@ -80,9 +90,14 @@ export function ConfirmationDialog({
                         className={
                             variant === 'destructive'
                                 ? buttonVariants({ variant: 'destructive' })
-                                : undefined
+                                : appearance === 'save'
+                                  ? buttonVariants({ variant: 'save', size: 'action' })
+                                  : undefined
                         }
                     >
+                        {appearance === 'save' && (
+                            <Save className="text-accent size-4" aria-hidden="true" />
+                        )}
                         {isLoading ? 'Aguarde…' : confirmLabel}
                     </AlertDialogAction>
                 </AlertDialogFooter>

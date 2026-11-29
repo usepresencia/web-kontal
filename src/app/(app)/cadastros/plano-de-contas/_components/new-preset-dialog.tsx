@@ -1,7 +1,7 @@
 'use client';
 
-import { getPlanAccountsAction } from '@/actions/billing';
 import { createPresetAction } from '@/actions/presets';
+import { usePlanAccounts } from '@/app/(app)/cadastros/plano-de-contas/_hooks/use-plan-accounts';
 import { useBusyFlag } from '@/lib/_components/busy-provider';
 import { EmptyState } from '@/lib/_components/empty-state';
 import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
@@ -16,29 +16,17 @@ import {
     DialogTrigger,
     MODAL_CLASS,
 } from '@/lib/_components/ui/dialog';
-import type { BillingAccount, BillingPlan } from '@/lib/api/schemas/billing';
+import type { BillingPlan } from '@/lib/api/schemas/billing';
 import { Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { PresetForm } from './preset-form';
 
 /** Botão "Novo preset": escolhe o plano de contas e abre o cadastro em modal. */
 export function NewPresetDialog({ plans }: { plans: BillingPlan[] }) {
     const [open, setOpen] = useState(false);
     const [planId, setPlanId] = useState('');
-    const [accounts, setAccounts] = useState<BillingAccount[] | null>(null);
+    const [accounts, setAccounts] = usePlanAccounts(planId);
     useBusyFlag(open && planId !== '' && accounts === null, 'Carregando contas…');
-
-    useEffect(() => {
-        if (!planId) return;
-        let active = true;
-        setAccounts(null);
-        getPlanAccountsAction(planId)
-            .then(items => active && setAccounts(items))
-            .catch(() => active && setAccounts([]));
-        return () => {
-            active = false;
-        };
-    }, [planId]);
 
     const close = () => {
         setOpen(false);

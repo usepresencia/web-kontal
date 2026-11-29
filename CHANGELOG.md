@@ -2,6 +2,215 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.25](https://github.com/usepresencia/web-kontal/compare/v0.1.24...v0.1.25) (2026-11-18)
+
+### Bug Fixes
+
+- **security:** restringe a CSP da Meta à página de integração e valida endereços e senha ([6dc39e9](https://github.com/usepresencia/web-kontal/commit/6dc39e9d1c0d692010d3bb91b1dd517159ba943e))
+
+### [0.1.24](https://github.com/usepresencia/web-kontal/compare/v0.1.23...v0.1.24) (2026-11-18)
+
+### Bug Fixes
+
+- **deps:** atualiza next para 16.4.6 ([7ea7543](https://github.com/usepresencia/web-kontal/commit/7ea75434f3cadead2b4795c459c88f05315f3cfb))
+
+### [0.1.23](https://github.com/usepresencia/web-kontal/compare/v0.1.22...v0.1.23) (2026-11-17)
+
+### Features
+
+- **convites:** exige o WhatsApp do convidado ([fafdad4](https://github.com/usepresencia/web-kontal/commit/fafdad44226de0cb46c6a730f1e5924d51f12d19))
+- **notificacoes:** abre o Kontal pelo link pessoal do e-mail ([469fecd](https://github.com/usepresencia/web-kontal/commit/469fecd1f8ad1af9cc8513a596ce8f6b87bffd03))
+- **notificacoes:** mostra o motivo das falhas nos envios recentes ([a1aaf72](https://github.com/usepresencia/web-kontal/commit/a1aaf72583ef3d7e7e187d98af46ac851f273f7d))
+- **notificacoes:** mostra os avisos do template escolhido na regra ([16ea7f1](https://github.com/usepresencia/web-kontal/commit/16ea7f152c3edc9405f12df5629803da1dc7596d))
+- **whatsapp:** escolhe no editor se o botão de site leva a imagem de prévia ([b2a987b](https://github.com/usepresencia/web-kontal/commit/b2a987be41e8e34ff66729721cf4e617c653d13d))
+- **whatsapp:** escolhe qualquer uso para o template ([93b6de0](https://github.com/usepresencia/web-kontal/commit/93b6de0387b17c70f10b5ffe407a6b0e8c2522a3))
+
+### Bug Fixes
+
+- **cadastros:** nomeia cliente, fornecedor ou os dois conforme o tipo do cadastro ([11b9a5f](https://github.com/usepresencia/web-kontal/commit/11b9a5f8d5ccceb0f7bca2dd7d551b5f99e89161))
+- **convites:** grava a sessão nova depois de definir a senha ([8329a94](https://github.com/usepresencia/web-kontal/commit/8329a9492a05ea73f739af30da4927ed649ceb6d))
+- **notificacoes:** mostra o contador no sino e abre o título no modal padrão ([ef3efd8](https://github.com/usepresencia/web-kontal/commit/ef3efd823d23c598efa576f59fc0aba3a1a9ffd0))
+- **sessao:** encerra a sessão por uma página, e não por rota de API ([8a3adb1](https://github.com/usepresencia/web-kontal/commit/8a3adb104045ee4bb3ed3ad3dfa053c31b1a08a3))
+
+### [0.1.22](https://github.com/usepresencia/web-kontal/compare/v0.1.21...v0.1.22) (2026-11-17)
+
+### Features
+
+- **convites:** abre o convite pelo link e pede a senha no primeiro acesso ([db6d020](https://github.com/usepresencia/web-kontal/commit/db6d0207e057e340841c6be76769cc49e9c8f404))
+- **whatsapp:** escolhe o link do Kontal no botão do template ([6a4875e](https://github.com/usepresencia/web-kontal/commit/6a4875e505c76dcb62e1385a71b19486b33e9cd0))
+
+### Bug Fixes
+
+- **convites:** mostra o carregamento ao entrar e retoma a senha se o modal for fechado ([1008611](https://github.com/usepresencia/web-kontal/commit/100861116656a3deea00f20bd1d2c0874ab47b45))
+- **convites:** separa o e-mail de outra conta dos demais erros e guarda a volta ao trocar de conta ([77cb7e5](https://github.com/usepresencia/web-kontal/commit/77cb7e5d217ace8bd303cb687c3c381fea5b8c99))
+- **convites:** só o salvamento da senha prende o modal ([75a9e38](https://github.com/usepresencia/web-kontal/commit/75a9e38369512da3cc4caba8b179e03f8ac2fb57))
+
+### [0.1.21](https://github.com/usepresencia/web-kontal/compare/v0.1.20...v0.1.21) (2026-11-17)
+
+### Features
+
+- **whatsapp:** libera os usos do template pela API e mostra os campos de e-mail e link ([86fffd1](https://github.com/usepresencia/web-kontal/commit/86fffd1a93a06eff1f388d61f7e3225275ea322f))
+
+### [0.1.20](https://github.com/usepresencia/web-kontal/compare/v0.1.19...v0.1.20) (2026-11-16)
+
+### Bug Fixes
+
+- **whatsapp:** aceita botão de URL dinâmica na listagem de templates ([456b4b2](https://github.com/usepresencia/web-kontal/commit/456b4b2682f12f48c9d57c759d397a6793644a1f))
+- **whatsapp:** alinha os usos de template do painel com a regra da API ([0ec1190](https://github.com/usepresencia/web-kontal/commit/0ec1190d207394800eb4c0ed2974e99c44c19981))
+- **whatsapp:** não fixa a quantidade de variáveis ao liberar os usos do template ([6983691](https://github.com/usepresencia/web-kontal/commit/69836910711b7ef42bbc4485f6b037c0e7577bae))
+
+### [0.1.19](https://github.com/usepresencia/web-kontal/compare/v0.1.18...v0.1.19) (2026-11-14)
+
+### Bug Fixes
+
+- **whatsapp:** aceita bindings de qualquer finalidade no schema de templates ([7581b98](https://github.com/usepresencia/web-kontal/commit/7581b98251a167e9e1e6727f65496d125d5c170f))
+
+### [0.1.18](https://github.com/usepresencia/web-kontal/compare/v0.1.17...v0.1.18) (2026-11-14)
+
+### Bug Fixes
+
+- **seguranca:** libera unsafe-eval e o SDK da Meta na CSP para o menu de templates ([cf52d8b](https://github.com/usepresencia/web-kontal/commit/cf52d8bfbea38eb950d9c242bceeb87e85407ca3))
+
+### [0.1.17](https://github.com/usepresencia/web-kontal/compare/v0.1.16...v0.1.17) (2026-11-14)
+
+### Features
+
+- **cobrancas:** adiciona a página pública de pagamento ([b428402](https://github.com/usepresencia/web-kontal/commit/b42840271aef64fa676995ef85d7ba4cc0ebf61f))
+- **cobrancas:** mostra e gerencia a cobrança e as pendências no título ([281c635](https://github.com/usepresencia/web-kontal/commit/281c635472af2441850580b3f5fba0f802ef08b1))
+- **consentimento:** mostra o consentimento no cadastro e edita as respostas ([0e294a2](https://github.com/usepresencia/web-kontal/commit/0e294a2dde0d530476b5aa299c1c3f0def8471fb))
+- **integracoes:** adiciona a aba de integrações com a conexão do Asaas ([a9dce71](https://github.com/usepresencia/web-kontal/commit/a9dce71190dc1a84351ab713d156944ec276e446))
+- **integracoes:** mostra o Asaas em um card expansível com o logo oficial ([0265ed1](https://github.com/usepresencia/web-kontal/commit/0265ed160baaefdf7e53dfcdfe203e648dfec9dd))
+- **lembretes:** adiciona a tela de regras e histórico de envios ([a3941a2](https://github.com/usepresencia/web-kontal/commit/a3941a2f76bd05740dfb8a47fd9039ff532c3349))
+- **lembretes:** adiciona os avisos de movimentação aos cards de conta ([e5d794b](https://github.com/usepresencia/web-kontal/commit/e5d794b32c7ac2bbdbf57a4c4b3d19e5c11acc45))
+- **lembretes:** escolhe o template de cada regra ([729ff4a](https://github.com/usepresencia/web-kontal/commit/729ff4abead9a428a1b11318bc3c53bb45437f9a))
+- **lembretes:** mostra os avisos de conta a pagar nas preferências ([94221d6](https://github.com/usepresencia/web-kontal/commit/94221d61fa3121c1432ddf6064c5a08fa590ca80))
+- **lembretes:** torna os cards de tipo de conta expansíveis ([8df7489](https://github.com/usepresencia/web-kontal/commit/8df74890ea502c49f87f6856b91c889cbbc24796))
+- **notificacoes:** abre os detalhes do título ao clicar no aviso do sino ([073cdc4](https://github.com/usepresencia/web-kontal/commit/073cdc439ee1fa0f26409ec0569b8f498e0fc8f5))
+- **perfil:** renomeia a aba de notificações para configurações ([5c8a302](https://github.com/usepresencia/web-kontal/commit/5c8a3023f7ef8e0167ca1cd60cd71a0070d5bc77))
+
+### Bug Fixes
+
+- **cobrancas:** aceita o aviso de pendência, mostra erros do Asaas e mantém o webhook manual ([b532ab1](https://github.com/usepresencia/web-kontal/commit/b532ab10c413d542fad9df45736eb7bfb8763615))
+- **cobrancas:** permite dispensar ou tentar de novo uma pendência e avisa a cobrança que não saiu ([afc4e39](https://github.com/usepresencia/web-kontal/commit/afc4e39b70fc4cd6a0f50d26cbbc7408bee9198b))
+- **consentimento:** usa o checkbox do projeto e oculta a barra no modal da contraparte ([2853cc9](https://github.com/usepresencia/web-kontal/commit/2853cc9fc667ccec9c119a7001c611a4b2ff737f))
+- **integracoes:** devolve a explicação do Asaas e remove a dica da chave de API ([eb5fff2](https://github.com/usepresencia/web-kontal/commit/eb5fff2b04b42062de6d1e384b010ab50d78076e))
+- **integracoes:** explica o Asaas em linguagem do dono da empresa ([17080dc](https://github.com/usepresencia/web-kontal/commit/17080dcede7222de43d6bcfab71879f9a160f85d))
+- **integracoes:** remove a explicação de abertura do formulário do Asaas ([70ff210](https://github.com/usepresencia/web-kontal/commit/70ff2107bcc0fd84483829485b8fb2d4bf7b7291))
+- **lembretes:** fixa a altura da linha do cabeçalho aberto e fechado ([e9c84b1](https://github.com/usepresencia/web-kontal/commit/e9c84b1d095e22f64206a9df44c86b93eeb1f8eb))
+- **lembretes:** leva o adicionar regra para a linha de quem recebe ([00f7b5d](https://github.com/usepresencia/web-kontal/commit/00f7b5d2362a9b079e2ec73f51a2e02de0aa85fb))
+- **lembretes:** mantém duas colunas, busca de template, simulação e cabeçalho do card ([6c33e13](https://github.com/usepresencia/web-kontal/commit/6c33e13f148e26f33aebef6f724d079250c40497))
+- **lembretes:** mantém o espaçamento vertical compacto do cabeçalho ([efab868](https://github.com/usepresencia/web-kontal/commit/efab86859689c00e417f9a9bf8175203f762caf4))
+- **lembretes:** usa o dropdown do projeto e remove o sinal duplicado ([ac57034](https://github.com/usepresencia/web-kontal/commit/ac5703489515b58d85c0330917d016f3df074e7a))
+
+### [0.1.16](https://github.com/usepresencia/web-kontal/compare/v0.1.15...v0.1.16) (2026-11-13)
+
+### Features
+
+- **convites:** convida por vários canais com WhatsApp do convidado ([a786eb7](https://github.com/usepresencia/web-kontal/commit/a786eb7b28af9948af36ae781b6d1c0a5d6bff2b))
+- **notificacoes:** preferências por canal e painel de notificações ([5978561](https://github.com/usepresencia/web-kontal/commit/59785619502272822d8cbbdaa98a60d288b35a54))
+- **perfil:** máscara de telefone e abas do perfil ([8bea61a](https://github.com/usepresencia/web-kontal/commit/8bea61a68a01a477b9c42391d28ef8eb73d17186))
+- **ui:** alinha tokens, toast, diálogos e campos ao padrão visual ([2878be2](https://github.com/usepresencia/web-kontal/commit/2878be2d31f23bb469a9c823207ce6b82dadf804))
+- **whatsapp:** conecta WhatsApp por Meta ou QR Code no perfil ([91d2e31](https://github.com/usepresencia/web-kontal/commit/91d2e313ea5a7dccfac97450b8ed05d0c2a781c0))
+- **whatsapp:** gerencia templates com mapeamento de variáveis ([58c5d80](https://github.com/usepresencia/web-kontal/commit/58c5d80f1977c5101743f5d551259ad5f3754255))
+- **whatsapp:** solicita informação por conversa e envio de template ([429dbc6](https://github.com/usepresencia/web-kontal/commit/429dbc6ab50d73ef6feccdeff24c1dbc301185bd))
+
+### [0.1.15](https://github.com/usepresencia/web-kontal/compare/v0.1.14...v0.1.15) (2026-11-08)
+
+### Features
+
+- **perfil:** centraliza conta, empresa, usuários e notificações ([61e8361](https://github.com/usepresencia/web-kontal/commit/61e8361ac2a76864fe29301132b24237866d346a))
+
+### [0.1.14](https://github.com/usepresencia/web-kontal/compare/v0.1.13...v0.1.14) (2026-11-07)
+
+### [0.1.13](https://github.com/usepresencia/web-kontal/compare/v0.1.12...v0.1.13) (2026-10-26)
+
+### Features
+
+- **transacoes:** mostra data, método e conta financeira em cada baixa ([70ddd04](https://github.com/usepresencia/web-kontal/commit/70ddd0411ce7492485c44b9459004452a107e1ef))
+
+### Bug Fixes
+
+- **seguranca:** põe o nonce da CSP em toda <style> criada em runtime ([e9f46ed](https://github.com/usepresencia/web-kontal/commit/e9f46ed96f2aff93268135a2734272d82eccf4c8))
+
+### [0.1.12](https://github.com/usepresencia/web-kontal/compare/v0.1.11...v0.1.12) (2026-10-26)
+
+### Bug Fixes
+
+- **seguranca:** repassa o nonce da CSP pro scroll-lock do Radix ([fb00b24](https://github.com/usepresencia/web-kontal/commit/fb00b24733917fd9653e77340e25d2ba1977ee80))
+
+### [0.1.11](https://github.com/usepresencia/web-kontal/compare/v0.1.10...v0.1.11) (2026-10-26)
+
+### Bug Fixes
+
+- **forms:** avisa com toast quando a validação local falha ([ae0d73a](https://github.com/usepresencia/web-kontal/commit/ae0d73a04d028a1b347d91c7b5be49276b2c7490))
+
+### [0.1.10](https://github.com/usepresencia/web-kontal/compare/v0.1.9...v0.1.10) (2026-10-26)
+
+### Bug Fixes
+
+- **home:** usa regime de caixa nos KPIs em vez de competência ([6efae03](https://github.com/usepresencia/web-kontal/commit/6efae03e3c3f777d8e2286043f5501188d435ab1))
+
+### [0.1.9](https://github.com/usepresencia/web-kontal/compare/v0.1.8...v0.1.9) (2026-10-24)
+
+### Bug Fixes
+
+- **titulos:** inverte emissão e vencimento e tira o "(opcional)" ([8a08a53](https://github.com/usepresencia/web-kontal/commit/8a08a532b627c9fd5c751f7d7c5681bd5a9f3691))
+
+### [0.1.8](https://github.com/usepresencia/web-kontal/compare/v0.1.7...v0.1.8) (2026-10-24)
+
+### Bug Fixes
+
+- **titulos:** troca o botão para "Pagar/Receber título" com baixa na hora ([56970f4](https://github.com/usepresencia/web-kontal/commit/56970f4677438e01a4961781bd59907e51c763fb))
+
+### [0.1.7](https://github.com/usepresencia/web-kontal/compare/v0.1.6...v0.1.7) (2026-10-24)
+
+### Features
+
+- **cadastros:** autopreenche o endereço a partir do CEP ([de30fa1](https://github.com/usepresencia/web-kontal/commit/de30fa1958db5e4122fb1a9890a32dcb1e3fc174))
+
+### Bug Fixes
+
+- **ui:** centraliza o gradiente do divisor no dropdown de busca ([767bdba](https://github.com/usepresencia/web-kontal/commit/767bdbae2377b9ee5fb13de49c65d465ec5058c9))
+- **ui:** usa "Atualizar" no botão dos formulários em edição ([d978d70](https://github.com/usepresencia/web-kontal/commit/d978d704b2a096274eed2f5f57b2430dd8e79d53))
+
+### [0.1.6](https://github.com/usepresencia/web-kontal/compare/v0.1.5...v0.1.6) (2026-10-24)
+
+### Features
+
+- **cadastros:** aplica máscara de telefone no cliente/fornecedor ([95a5b3f](https://github.com/usepresencia/web-kontal/commit/95a5b3fdcbb8ce32ebb7af0687eba099b9b3459a))
+
+### Bug Fixes
+
+- **titulos:** busca todas as contas para a conta de destino do preset ([db5e944](https://github.com/usepresencia/web-kontal/commit/db5e944a5a0d8fb10ecac0fba87494c13158e431))
+- **ui:** tira o recuo por nível do valor selecionado no combobox ([d57cad6](https://github.com/usepresencia/web-kontal/commit/d57cad67b09e21fff6aaf432c6dd2c965ddc6b47))
+- **ui:** usa a classe canônica bg-linear-to-r do Tailwind v4 no Divider ([19dc6ef](https://github.com/usepresencia/web-kontal/commit/19dc6efaf8b49211d5be9b5c4fdea855923e4e03))
+
+### [0.1.5](https://github.com/usepresencia/web-kontal/compare/v0.1.4...v0.1.5) (2026-10-24)
+
+### Features
+
+- **titulos:** pré-seleciona a conta real de destino do histórico padrão ([a41997f](https://github.com/usepresencia/web-kontal/commit/a41997f72d7d3810d8cb9a55b03ccd2878b37526))
+- **ui:** recua as opções de conta pela hierarquia do plano de contas ([ec9706d](https://github.com/usepresencia/web-kontal/commit/ec9706db8f198225d27d1f35ddeeaff67cb14d94))
+- **ui:** renomeia preset para histórico padrão e busca nos seletores ([9979571](https://github.com/usepresencia/web-kontal/commit/997957116bc1b9005987acaaa4daa18c7043b5b3))
+
+### Bug Fixes
+
+- **ui:** alinha o nome das contas nos seletores do plano de contas ([941cf00](https://github.com/usepresencia/web-kontal/commit/941cf0002b416d9513a6fa61a2619d83db6562d7))
+- **ui:** usa a classe canônica z-110 do Tailwind v4 no Popover ([9e45532](https://github.com/usepresencia/web-kontal/commit/9e45532c53c06d990fbdbd4c164a907275f8bd8a))
+
+### [0.1.4](https://github.com/usepresencia/web-kontal/compare/v0.1.3...v0.1.4) (2026-10-20)
+
+### Bug Fixes
+
+- **titulos:** exibe a data da transação no lugar da data de criação ([7a25c7b](https://github.com/usepresencia/web-kontal/commit/7a25c7b0651439ffc76c532064b0ba70875b6177))
+- **titulos:** mostra a pagar e a receber só no título em aberto ([91b5c7e](https://github.com/usepresencia/web-kontal/commit/91b5c7e45911a41c3ffc4be81c3b12d11449b448))
+
+### [0.1.3](https://github.com/usepresencia/web-kontal/compare/v0.1.2...v0.1.3) (2026-10-20)
+
+### Features
+
+- **seo:** adiciona metadados de compartilhamento, og:image e bloqueio de indexação ([dd1bfa1](https://github.com/usepresencia/web-kontal/commit/dd1bfa1a6471608e2b5bd12ee435b4ea0c632a90))
+
 ### [0.1.2](https://github.com/usepresencia/web-kontal/compare/v0.1.1...v0.1.2) (2026-10-19)
 
 ### Features

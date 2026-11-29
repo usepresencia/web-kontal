@@ -1,15 +1,13 @@
 import { EmptyState } from '@/lib/_components/empty-state';
 import { FilterButton } from '@/lib/_components/filter-button';
-import { FILTER_PILL_CLASS, FilterField } from '@/lib/_components/filter-field';
 import { FilterForm } from '@/lib/_components/filter-form';
-import { parsePageParams } from '@/lib/_utils/pagination';
+import { SearchFilterField } from '@/lib/_components/list-filters';
+import { parseListQuery } from '@/lib/_utils/pagination';
 import { apiFetch } from '@/lib/api/client';
 import { planPageSchema } from '@/lib/api/schemas/billing';
 import { presetPageSchema } from '@/lib/api/schemas/preset';
 import { NewPresetDialog } from './new-preset-dialog';
 import { PresetsTable } from './presets-table';
-
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 /** Aba "Presets": os históricos padrão (contas por papel) e o botão de novo preset. */
 export async function PresetsTab({
@@ -17,11 +15,7 @@ export async function PresetsTab({
 }: {
     searchParams: Record<string, string | string[] | undefined>;
 }) {
-    const { page, pageSize } = parsePageParams(searchParams);
-    const search = first(searchParams.search)?.trim().slice(0, 100) || undefined;
-
-    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
-    if (search) params.set('search', search);
+    const { search, params } = parseListQuery(searchParams);
 
     const [presets, plans] = await Promise.all([
         apiFetch(`/presets?${params}`, presetPageSchema),
@@ -34,14 +28,10 @@ export async function PresetsTab({
                 <FilterForm className="flex flex-wrap items-end gap-3">
                     {/* Preserva a aba ativa ao submeter o formulário */}
                     <input type="hidden" name="aba" value="presets" />
-                    <FilterField label="Buscar">
-                        <input
-                            name="search"
-                            defaultValue={search ?? ''}
-                            placeholder="Nome do histórico padrão"
-                            className={`${FILTER_PILL_CLASS} placeholder:text-muted-foreground focus-visible:ring-ring w-56 text-sm outline-none focus-visible:ring-2`}
-                        />
-                    </FilterField>
+                    <SearchFilterField
+                        defaultValue={search ?? undefined}
+                        placeholder="Nome do histórico padrão"
+                    />
                     <FilterButton />
                 </FilterForm>
                 <NewPresetDialog plans={plans.items} />

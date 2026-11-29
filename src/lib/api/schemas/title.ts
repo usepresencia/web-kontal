@@ -3,11 +3,11 @@ import { percentToFraction } from '@/lib/_utils/percent';
 import { z } from 'zod';
 import { pageSchema } from './page';
 
-export const TITLE_TYPES = ['INCOME', 'EXPENSE'] as const;
+const TITLE_TYPES = ['INCOME', 'EXPENSE'] as const;
 export const TITLE_STATUSES = ['OPEN', 'SETTLED', 'WRITTEN_OFF'] as const;
-export const PAYMENT_METHODS = ['CASH', 'DEBIT', 'CREDIT', 'PIX'] as const;
-export const SERIES_KINDS = ['INSTALLMENT', 'RECURRING'] as const;
-export const SERIES_FREQUENCIES = ['WEEKLY', 'MONTHLY', 'YEARLY'] as const;
+const PAYMENT_METHODS = ['CASH', 'DEBIT', 'CREDIT', 'PIX', 'BOLETO'] as const;
+const SERIES_KINDS = ['INSTALLMENT', 'RECURRING'] as const;
+const SERIES_FREQUENCIES = ['WEEKLY', 'MONTHLY', 'YEARLY'] as const;
 
 export const titleSchema = z.object({
     id: z.string(),
@@ -28,6 +28,8 @@ export const titleSchema = z.object({
     feesPercentageMonthly: z.number(),
     isOpening: z.boolean().optional(),
     openingDate: z.string().nullable().optional(),
+    /** Motivo de a cobrança pedida na criação não ter saído (o título foi criado mesmo assim). */
+    chargeWarning: z.string().optional(),
     createdAt: z.string(),
 });
 
@@ -58,7 +60,7 @@ export type TitleEntry = z.infer<typeof entrySchema>;
 
 export const entryPageSchema = pageSchema(entrySchema);
 
-export const seriesSchema = z.object({
+const seriesSchema = z.object({
     id: z.string(),
     kind: z.enum(SERIES_KINDS),
     frequency: z.string().nullable(),
@@ -123,7 +125,7 @@ const optionalCount = z
 /** Cadastro de título simples, parcelado ou recorrente, como digitado no formulário. */
 export const titleCreateSchema = z
     .object({
-        partyId: z.uuid('Selecione o cliente ou fornecedor'),
+        partyId: z.string().default(''),
         presetId: z
             .string()
             .optional()
@@ -153,6 +155,18 @@ export const titleCreateSchema = z
             .transform(value => value === 'true'),
         openingDate: optionalDate,
         settledAmount: optionalAmount,
+        chargeEnabled: z.enum(['true', 'false']).optional(),
+        chargeMethods: z
+            .string()
+            .optional()
+            .transform(value => (value ? value.split(',') : undefined))
+            .pipe(
+                z
+                    .array(z.enum(['PIX', 'BOLETO', 'CREDIT_CARD']))
+                    .min(1)
+                    .max(3)
+                    .optional(),
+            ),
         payNow: z
             .enum(['true'])
             .optional()
@@ -221,9 +235,15 @@ export const titleCreateSchema = z
                 message: 'Informe a quantidade ou a data final (apenas um)',
             });
         }
+    })
+    .refine(value => z.uuid().safeParse(value.partyId).success, {
+        path: ['partyId'],
+        error: issue =>
+            (issue.input as { type?: string } | undefined)?.type === 'INCOME'
+                ? 'Selecione o cliente'
+                : 'Selecione o fornecedor',
+        when: () => true,
     });
-
-export type TitleCreateInput = z.infer<typeof titleCreateSchema>;
 
 export const titleUpdateSchema = z.object({
     description,

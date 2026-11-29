@@ -4,9 +4,15 @@ import { EmptyState } from '@/lib/_components/empty-state';
 import { FilterButton } from '@/lib/_components/filter-button';
 import { FILTER_PILL_CLASS, FilterField } from '@/lib/_components/filter-field';
 import { FilterForm } from '@/lib/_components/filter-form';
+import { ActiveStatusFilterField, SearchFilterField } from '@/lib/_components/list-filters';
 import { parsePageParams } from '@/lib/_utils/pagination';
 import { apiFetch } from '@/lib/api/client';
-import { PARTY_KIND_LABELS, PARTY_KINDS, partyPageSchema } from '@/lib/api/schemas/party';
+import {
+    PARTY_KIND_LABELS,
+    PARTY_KINDS,
+    partyNoun,
+    partyPageSchema,
+} from '@/lib/api/schemas/party';
 import { NewPartyDropdown } from './_components/new-party-dropdown';
 import { PartiesTable } from './_components/parties-table';
 
@@ -49,14 +55,10 @@ export default async function PartiesPage({
             </header>
 
             <FilterForm className="flex flex-wrap items-end gap-3">
-                <FilterField label="Buscar">
-                    <input
-                        name="search"
-                        defaultValue={search ?? ''}
-                        placeholder="Nome, CPF ou CNPJ"
-                        className={`${FILTER_PILL_CLASS} placeholder:text-muted-foreground focus-visible:ring-ring w-56 text-sm outline-none focus-visible:ring-2`}
-                    />
-                </FilterField>
+                <SearchFilterField
+                    defaultValue={search ?? undefined}
+                    placeholder="Nome, CPF ou CNPJ"
+                />
                 <FilterField label="Tipo">
                     <DropdownSelect
                         name="kind"
@@ -71,24 +73,13 @@ export default async function PartiesPage({
                         ]}
                     />
                 </FilterField>
-                <FilterField label="Status">
-                    <DropdownSelect
-                        name="isActive"
-                        defaultValue={status ?? ''}
-                        className={`${FILTER_PILL_CLASS} w-36`}
-                        options={[
-                            { value: '', label: 'Todos' },
-                            { value: 'true', label: 'Ativos' },
-                            { value: 'false', label: 'Inativos' },
-                        ]}
-                    />
-                </FilterField>
+                <ActiveStatusFilterField defaultValue={status} />
                 <FilterButton />
             </FilterForm>
 
             {parties.items.length === 0 ? (
                 <EmptyState
-                    title="Nenhum cliente ou fornecedor encontrado"
+                    title={`Nenhum ${kind ? partyNoun(kind) : 'cliente ou fornecedor'} encontrado`}
                     description="Cadastre quem se relaciona com a empresa para lançar títulos."
                 />
             ) : (

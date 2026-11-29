@@ -1,11 +1,6 @@
 'use client';
 
 import { createAccountAction, updateAccountAction } from '@/actions/billing';
-import { ConfirmSubmitButton } from '@/lib/_components/confirm-submit-button';
-import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
-import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
-import { PillCombobox, PillInput, PillSelect } from '@/lib/_components/pill-fields';
-import { useActionToast } from '@/lib/_components/use-action-toast';
 import {
     ACCOUNT_TYPE_LABELS,
     BALANCE_CATEGORIES_BY_NATURE,
@@ -14,11 +9,18 @@ import {
     DRE_CATEGORIES_BY_NATURE,
     DRE_CATEGORY_LABELS,
     NATURE_LABELS,
-} from '@/lib/_utils/billing-labels';
+} from '@/app/(app)/cadastros/plano-de-contas/_utils/billing-labels';
+import { ConfirmSubmitButton } from '@/lib/_components/confirm-submit-button';
+import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
+import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
+import { PillCombobox } from '@/lib/_components/pill-combobox';
+import { PillInput, PillSelect } from '@/lib/_components/pill-fields';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { INITIAL_FORM_STATE } from '@/lib/_utils/form';
+import { toOptions } from '@/lib/_utils/options';
 import type { BillingAccount } from '@/lib/api/schemas/billing';
 import { useActionState, useEffect, useState, type ReactNode } from 'react';
-import { accountOptionIndent, accountOptionLabel } from './account-option-label';
+import { accountOptionLabel } from './account-option-label';
 
 type AccountFormProps = {
     planId: string;
@@ -32,11 +34,6 @@ type AccountFormProps = {
     /** Chamado depois que a conta é salva. */
     onSuccess?: () => void;
 };
-
-const toOptions = (labels: Record<string, string>, allowed?: string[]) =>
-    Object.entries(labels)
-        .filter(([value]) => !allowed || allowed.includes(value))
-        .map(([value, label]) => ({ value, label }));
 
 /** Ids da conta e de todas as suas descendentes, que não podem ser o novo pai dela. */
 function subtreeIds(accounts: BillingAccount[], rootId: string): Set<string> {
@@ -92,7 +89,6 @@ export function AccountForm({
             value: item.id,
             label: accountOptionLabel(item),
             searchText: `${item.code} ${item.name}`,
-            indent: accountOptionIndent(item),
         }));
 
     return (
@@ -205,13 +201,13 @@ export function AccountForm({
             <div className="flex items-center justify-between gap-3">
                 <div>{footerStart}</div>
                 <ConfirmSubmitButton
-                    confirmTitle={editing ? 'Atualizar conta' : 'Criar conta'}
+                    confirmTitle={editing ? 'Salvar conta' : 'Criar conta'}
                     confirmDescription="Confirmar e salvar as informações da conta?"
-                    confirmLabel={editing ? 'Atualizar' : 'Criar'}
+                    confirmLabel="Salvar"
                     disabled={pending}
                     className="bg-accent text-accent-foreground hover:bg-accent/90 h-10 rounded-full px-6 font-semibold"
                 >
-                    {pending ? 'Salvando…' : editing ? 'Atualizar conta' : 'Criar conta'}
+                    {pending ? 'Salvando…' : editing ? 'Salvar conta' : 'Criar conta'}
                 </ConfirmSubmitButton>
             </div>
         </form>

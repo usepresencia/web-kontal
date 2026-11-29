@@ -29,7 +29,11 @@ describe('createPartyAction', () => {
     it('cria a contraparte e devolve título e frase do toast', async () => {
         apiFetch.mockResolvedValue({});
         const result = await createPartyAction({ ok: false }, form());
-        expect(result).toMatchObject({ ok: true, title: 'Cadastro criado' });
+        expect(result).toMatchObject({
+            ok: true,
+            title: 'Cadastro criado',
+            message: 'O fornecedor foi criado com sucesso.',
+        });
         expect(apiFetch.mock.calls[0][0]).toBe('/parties');
         expect(apiFetch.mock.calls[0][2].method).toBe('POST');
     });

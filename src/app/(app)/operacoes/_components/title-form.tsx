@@ -5,19 +5,22 @@ import { AmountInput } from '@/lib/_components/amount-input';
 import { ConfirmSubmitButton } from '@/lib/_components/confirm-submit-button';
 import { FILTER_PILL_CLASS } from '@/lib/_components/filter-field';
 import { FormPendingOverlay } from '@/lib/_components/form-pending-overlay';
-import { FieldError, PillCombobox, PillInput, PillSelect } from '@/lib/_components/pill-fields';
-import { useActionToast } from '@/lib/_components/use-action-toast';
+import { PillCombobox } from '@/lib/_components/pill-combobox';
+import { FieldError, PillInput, PillSelect } from '@/lib/_components/pill-fields';
+import { useActionToast } from '@/lib/_hooks/use-action-toast';
 import { toLocalIsoDate } from '@/lib/_utils/dates';
 import { INITIAL_FORM_STATE, type FormState } from '@/lib/_utils/form';
+import { toOptions, type Option } from '@/lib/_utils/options';
 import {
     PAYMENT_METHOD_LABELS,
     SERIES_FREQUENCY_LABELS,
     SERIES_KIND_LABELS,
     entryLabels,
 } from '@/lib/_utils/title-labels';
+import type { AsaasMethod, ChargeOptions } from '@/lib/api/schemas/asaas';
 import { useActionState, useEffect, useState } from 'react';
+import { ChargeBlock } from './charge-block';
 
-type Option = { value: string; label: string };
 type PresetOption = Option & { defaultAccountId: string | null };
 
 type TitleFormProps = {
@@ -34,12 +37,11 @@ type TitleFormProps = {
     opening?: boolean;
     /** Cadastra um parcelamento ou recorrência: a repetição é obrigatória e não há baixa na hora. */
     series?: boolean;
+    /** Meios e padrão da cobrança no Asaas; sem isso (ou desligada) o bloco não aparece. */
+    chargeOptions?: ChargeOptions;
     /** Chamado depois que o título é criado. */
     onSuccess?: () => void;
 };
-
-const toOptions = (labels: Record<string, string>) =>
-    Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 const PAYMENT_METHODS = toOptions(PAYMENT_METHOD_LABELS);
 
@@ -57,6 +59,7 @@ export function TitleForm({
     financialAccounts = [],
     opening = false,
     series = false,
+    chargeOptions,
     onSuccess,
 }: TitleFormProps) {
     const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE);
@@ -77,9 +80,18 @@ export function TitleForm({
     const [method, setMethod] = useState('PIX');
     const [repeat, setRepeat] = useState(series ? 'INSTALLMENT' : 'NONE');
     const [frequency, setFrequency] = useState('');
+    const [chargeOn, setChargeOn] = useState(chargeOptions?.chargeByDefault ?? false);
+    const [chargeMethods, setChargeMethods] = useState<AsaasMethod[]>(chargeOptions?.methods ?? []);
     const labels = entryLabels(type);
     const initialLabel = labels.opening.toLowerCase();
     const canPayNow = !opening && repeat === 'NONE' && financialAccounts.length > 0;
+    const canCharge =
+        type === 'INCOME' &&
+        !opening &&
+        !series &&
+        repeat === 'NONE' &&
+        !payNow &&
+        !!chargeOptions?.enabled;
     const errors = (field: string) => state.fieldErrors?.[field];
     const submitTitle = opening
         ? `Registrar ${initialLabel}`
@@ -270,6 +282,16 @@ export function TitleForm({
                     </>
                 )}
             </div>
+
+            {canCharge && chargeOptions && (
+                <ChargeBlock
+                    allowed={chargeOptions.methods}
+                    enabled={chargeOn}
+                    methods={chargeMethods}
+                    onEnabledChange={setChargeOn}
+                    onMethodsChange={setChargeMethods}
+                />
+            )}
 
             {canPayNow && (
                 <div className="space-y-3">

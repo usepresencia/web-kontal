@@ -1,8 +1,7 @@
-import { DropdownSelect } from '@/lib/_components/dropdown-select';
 import { EmptyState } from '@/lib/_components/empty-state';
 import { FilterButton } from '@/lib/_components/filter-button';
-import { FILTER_PILL_CLASS, FilterField } from '@/lib/_components/filter-field';
 import { FilterForm } from '@/lib/_components/filter-form';
+import { ActiveStatusFilterField, SearchFilterField } from '@/lib/_components/list-filters';
 import { parsePageParams } from '@/lib/_utils/pagination';
 import { apiFetch } from '@/lib/api/client';
 import { companyPageSchema } from '@/lib/api/schemas/company';
@@ -45,26 +44,8 @@ export default async function PlatformCompaniesPage({
             </header>
 
             <FilterForm className="flex flex-wrap items-end gap-3">
-                <FilterField label="Buscar">
-                    <input
-                        name="search"
-                        defaultValue={search ?? ''}
-                        placeholder="Nome ou CNPJ"
-                        className={`${FILTER_PILL_CLASS} placeholder:text-muted-foreground focus-visible:ring-ring w-56 text-sm outline-none focus-visible:ring-2`}
-                    />
-                </FilterField>
-                <FilterField label="Status">
-                    <DropdownSelect
-                        name="isActive"
-                        defaultValue={status ?? ''}
-                        className={`${FILTER_PILL_CLASS} w-36`}
-                        options={[
-                            { value: '', label: 'Todos' },
-                            { value: 'true', label: 'Ativos' },
-                            { value: 'false', label: 'Inativos' },
-                        ]}
-                    />
-                </FilterField>
+                <SearchFilterField defaultValue={search ?? undefined} placeholder="Nome ou CNPJ" />
+                <ActiveStatusFilterField defaultValue={status} />
                 <FilterButton />
             </FilterForm>
 

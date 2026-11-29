@@ -1,19 +1,19 @@
 import { getFullLedgerReportAction } from '@/actions/reports';
+import { ReportPage } from '@/app/(app)/relatorios/_components/report-page';
+import { ledgerSections } from '@/app/(app)/relatorios/_utils/report-builders';
 import { DropdownSelect } from '@/lib/_components/dropdown-select';
 import { EmptyState } from '@/lib/_components/empty-state';
 import { FILTER_PILL_CLASS, FilterField } from '@/lib/_components/filter-field';
-import { ReportPage } from '@/lib/_components/reports/report-page';
 import { parsePeriodParams } from '@/lib/_utils/dates';
 import { parsePageParams } from '@/lib/_utils/pagination';
-import { ledgerSections } from '@/lib/_utils/report-builders';
 import { formatDate } from '@/lib/_utils/title-labels';
 import { apiFetch } from '@/lib/api/client';
 import { accountPageSchema } from '@/lib/api/schemas/billing';
 import { accountLedgerSchema } from '@/lib/api/schemas/reports';
 import { z } from 'zod';
 import { ReportFilters } from '../_components/report-filters';
-import { periodLabel } from '../_components/report-rows';
 import { SimplePagination } from '../_components/simple-pagination';
+import { periodLabel } from '../_utils/report-rows';
 
 export default async function AccountLedgerPage({
     searchParams,

@@ -13,7 +13,7 @@ type TreeNode = {
 };
 
 /** Nó da árvore de contas com o valor do relatório. */
-export const treeNodeSchema: z.ZodType<TreeNode> = z.lazy(() =>
+const treeNodeSchema: z.ZodType<TreeNode> = z.lazy(() =>
     z.object({
         id: z.string(),
         code: z.string(),
@@ -102,8 +102,6 @@ export const journalEntrySchema = z.object({
     totalCredits: z.string(),
     lines: z.array(journalLine),
 });
-
-export type JournalEntry = z.infer<typeof journalEntrySchema>;
 
 export const dailyJournalSchema = z.object({
     start: z.string(),

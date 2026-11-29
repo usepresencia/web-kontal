@@ -1,12 +1,12 @@
-import { ReportPage } from '@/lib/_components/reports/report-page';
-import type { ReportSection } from '@/lib/_components/reports/report-types';
+import { ReportPage } from '@/app/(app)/relatorios/_components/report-page';
+import type { ReportSection } from '@/app/(app)/relatorios/_utils/report-types';
 import { parseIsoDate } from '@/lib/_utils/dates';
 import { formatAmount } from '@/lib/_utils/money';
 import { formatDate } from '@/lib/_utils/title-labels';
 import { apiFetch } from '@/lib/api/client';
 import { balanceSheetSchema, type AccountTreeNode } from '@/lib/api/schemas/reports';
 import { ReportFilters } from '../_components/report-filters';
-import { treeToRows } from '../_components/report-rows';
+import { treeToRows } from '../_utils/report-rows';
 
 const group = (title: string, tree: AccountTreeNode[], total: string): ReportSection => ({
     title,

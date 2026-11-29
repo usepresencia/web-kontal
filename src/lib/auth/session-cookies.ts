@@ -4,12 +4,6 @@ import { cookieNames, sessionCookieOptions, TOKEN_MAX_AGE_SECONDS } from './cook
 
 const isProduction = () => process.env.NODE_ENV === 'production';
 
-/** Token da sessão, lido do cookie httpOnly. */
-export async function readToken(): Promise<string | null> {
-    const store = await cookies();
-    return store.get(cookieNames(isProduction()).token)?.value ?? null;
-}
-
 /** Empresa ativa da sessão, lida do cookie httpOnly. */
 export async function readTenantId(): Promise<string | null> {
     const store = await cookies();
@@ -34,6 +28,27 @@ export async function writeTenantId(companyId: string): Promise<void> {
         companyId,
         sessionCookieOptions(TOKEN_MAX_AGE_SECONDS, isProduction()),
     );
+}
+
+const RETURN_MAX_AGE_SECONDS = 10 * 60;
+
+/** Guarda para onde voltar depois do login (ex.: o convite), por dez minutos. */
+export async function writeReturnPath(path: string): Promise<void> {
+    const store = await cookies();
+    store.set(
+        cookieNames(isProduction()).returnTo,
+        path,
+        sessionCookieOptions(RETURN_MAX_AGE_SECONDS, isProduction()),
+    );
+}
+
+/** Lê e apaga o caminho de volta guardado antes do login. */
+export async function takeReturnPath(): Promise<string | null> {
+    const store = await cookies();
+    const name = cookieNames(isProduction()).returnTo;
+    const path = store.get(name)?.value ?? null;
+    if (path) store.delete(name);
+    return path;
 }
 
 /** Apaga os cookies de sessão. */

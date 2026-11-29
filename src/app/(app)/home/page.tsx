@@ -10,6 +10,7 @@ import { formatAmount } from '@/lib/_utils/money';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { cashSummarySchema, type CashSummary } from '@/lib/api/schemas/cash-summary';
+import { notificationPageSchema } from '@/lib/api/schemas/notification';
 import { titlePageSchema, type Title } from '@/lib/api/schemas/title';
 import { requireSession } from '@/lib/auth/session';
 import { TrendingDown, TrendingUp } from 'lucide-react';
@@ -51,24 +52,37 @@ export default async function HomePage({
     const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery)?.slice(0, 100) ?? '';
     const now = new Date();
 
-    const [me, summary, previous, recentPage, openPage, payablePage, receivablePage] =
-        await Promise.all([
-            requireSession(),
-            loadCashSummary(currentMonthRange(now)),
-            loadCashSummary(previousMonthRange(now)),
-            orFallback(apiFetch('/titles?page=1&pageSize=50', titlePageSchema), null),
-            orFallback(apiFetch('/titles?page=1&pageSize=1&status=OPEN', titlePageSchema), null),
-            orFallback(apiFetch(upcomingPath('EXPENSE'), titlePageSchema), null),
-            orFallback(apiFetch(upcomingPath('INCOME'), titlePageSchema), null),
-        ]);
+    const [
+        me,
+        summary,
+        previous,
+        recentPage,
+        openPage,
+        payablePage,
+        receivablePage,
+        notifications,
+    ] = await Promise.all([
+        requireSession(),
+        loadCashSummary(currentMonthRange(now)),
+        loadCashSummary(previousMonthRange(now)),
+        orFallback(apiFetch('/titles?page=1&pageSize=50', titlePageSchema), null),
+        orFallback(apiFetch('/titles?page=1&pageSize=1&status=OPEN', titlePageSchema), null),
+        orFallback(apiFetch(upcomingPath('EXPENSE'), titlePageSchema), null),
+        orFallback(apiFetch(upcomingPath('INCOME'), titlePageSchema), null),
+        orFallback(apiFetch('/notifications?page=1&pageSize=5', notificationPageSchema), {
+            items: [],
+            page: 1,
+            pageSize: 5,
+            total: 0,
+            unreadCount: 0,
+        }),
+    ]);
 
-    // A API ordena por vencimento; o filtro da busca é aplicado aqui, como nas transações recentes.
     const upcoming = (page: typeof payablePage): Title[] =>
         (page?.items ?? [])
             .filter(title => matchesQuery(title.description, query))
             .slice(0, UPCOMING_COUNT);
 
-    // Não há ordenação por data da transação na API: pega uma página e ordena aqui.
     const recent: Title[] = [...(recentPage?.items ?? [])]
         .filter(title => matchesQuery(title.description, query))
         .sort(
@@ -92,7 +106,7 @@ export default async function HomePage({
 
     return (
         <div className="space-y-6">
-            <HomeHeader name={me.name} query={query} />
+            <HomeHeader name={me.name} query={query} notifications={notifications} />
 
             {summary ? (
                 <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">

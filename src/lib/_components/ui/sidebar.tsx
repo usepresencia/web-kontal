@@ -10,7 +10,7 @@ const EXPANDED_WIDTH = 280;
 const COLLAPSE_DELAY_MS = 300;
 const EASE = [0.4, 0, 0.2, 1] as const;
 
-type SidebarContextProps = { open: boolean; animate: boolean };
+type SidebarContextProps = { open: boolean; animate: boolean; close?: () => void };
 
 const SidebarContext = createContext<SidebarContextProps>({ open: false, animate: true });
 
@@ -22,7 +22,7 @@ export function useSidebar() {
 type SidebarPartProps = { children: ReactNode; className?: string };
 
 /** Sidebar de desktop: recolhida em ícones, expande ao passar o mouse. */
-export function DesktopSidebar({ children, className }: SidebarPartProps) {
+function DesktopSidebar({ children, className }: SidebarPartProps) {
     const [open, setOpen] = useState(false);
     const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -58,7 +58,7 @@ export function DesktopSidebar({ children, className }: SidebarPartProps) {
 }
 
 /** Sidebar de telas pequenas: barra com botão de menu e gaveta. */
-export function MobileSidebar({ children, className }: SidebarPartProps) {
+function MobileSidebar({ children, className }: SidebarPartProps) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -102,7 +102,9 @@ export function MobileSidebar({ children, className }: SidebarPartProps) {
                             >
                                 <X className="size-5" />
                             </button>
-                            <SidebarContext.Provider value={{ open: true, animate: false }}>
+                            <SidebarContext.Provider
+                                value={{ open: true, animate: false, close: () => setOpen(false) }}
+                            >
                                 {children}
                             </SidebarContext.Provider>
                         </motion.div>

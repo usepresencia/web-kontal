@@ -72,13 +72,13 @@ describe('apiFetch', () => {
 
     it('envia ao fim da sessão quando a API responde 401', async () => {
         mockFetch(401, { message: 'expired' });
-        await expect(apiFetch('/x', schema)).rejects.toThrow('REDIRECT:/api/session/expired');
+        await expect(apiFetch('/x', schema)).rejects.toThrow('REDIRECT:/sessao-expirada');
     });
 
     it('envia ao fim da sessão quando não há token', async () => {
         delete cookieValues['kontal-token'];
         mockFetch(200, {});
-        await expect(apiFetch('/x', schema)).rejects.toThrow('REDIRECT:/api/session/expired');
+        await expect(apiFetch('/x', schema)).rejects.toThrow('REDIRECT:/sessao-expirada');
     });
 
     it('converte erro da API em ApiError com status e código', async () => {

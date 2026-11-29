@@ -1,14 +1,14 @@
+import { ReportPage } from '@/app/(app)/relatorios/_components/report-page';
+import type { ReportSection } from '@/app/(app)/relatorios/_utils/report-types';
 import { DropdownSelect } from '@/lib/_components/dropdown-select';
 import { FILTER_PILL_CLASS, FilterField } from '@/lib/_components/filter-field';
-import { ReportPage } from '@/lib/_components/reports/report-page';
-import type { ReportSection } from '@/lib/_components/reports/report-types';
 import { formatMonth, parsePeriodParams } from '@/lib/_utils/dates';
 import { formatAmount } from '@/lib/_utils/money';
 import { PAYMENT_METHOD_LABELS, formatDate } from '@/lib/_utils/title-labels';
 import { apiFetch } from '@/lib/api/client';
 import { cashFlowSchema } from '@/lib/api/schemas/reports';
 import { ReportFilters } from '../_components/report-filters';
-import { periodLabel } from '../_components/report-rows';
+import { periodLabel } from '../_utils/report-rows';
 
 const GROUPS = { month: 'Por mês', day: 'Por dia' } as const;
 

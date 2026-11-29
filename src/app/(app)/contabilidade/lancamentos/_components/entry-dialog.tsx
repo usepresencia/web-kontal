@@ -10,7 +10,7 @@ import { formatAmount } from '@/lib/_utils/money';
 import { formatDate } from '@/lib/_utils/title-labels';
 import type { JournalDetail } from '@/lib/api/schemas/journal';
 import { useEffect, useState } from 'react';
-import { REFERENCE_LABELS } from './reference-labels';
+import { REFERENCE_LABELS } from '../_utils/reference-labels';
 import { ReverseForm } from './reverse-form';
 
 type EntryDialogProps = { entry: JournalDetail | null; onClose: () => void };

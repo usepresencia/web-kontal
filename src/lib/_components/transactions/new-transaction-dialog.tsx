@@ -40,7 +40,6 @@ export function NewTransactionDialog({
     });
     const [picked, setPicked] = useState<Title | null>(null);
 
-    // Os títulos em aberto de cada tipo são pedidos ao abrir o modal ou ao trocar de tipo.
     useEffect(() => {
         if (!open || titles[type] !== null) return;
         let active = true;
@@ -57,7 +56,6 @@ export function NewTransactionDialog({
     const close = () => {
         setOpen(false);
         setPicked(null);
-        // Depois de pagar ou receber, a lista de abertos muda: pede de novo na próxima abertura.
         setTitles({ EXPENSE: null, INCOME: null });
     };
 

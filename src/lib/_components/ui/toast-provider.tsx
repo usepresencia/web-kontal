@@ -5,13 +5,13 @@ import { motion } from 'framer-motion';
 import { AlertCircle, AlertTriangle, CheckCircle, Info, X } from 'lucide-react';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { Toaster as SonnerToaster, toast as sonnerToast } from 'sonner';
-import { setToastDismiss, setToastShow } from './toast-registry';
+import { setToastShow } from './toast-registry';
 
 type Variant = 'default' | 'success' | 'error' | 'warning';
 type Position =
     'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
-export interface ToastOptions {
+interface ToastOptions {
     title?: string;
     message: string;
     variant?: Variant;
@@ -84,7 +84,7 @@ const CustomToaster = forwardRef<ToasterRef, { defaultPosition?: Position }>(
                             exit="exit"
                             transition={{ duration: 0.3, ease: 'easeOut' }}
                             className={cn(
-                                'shadow-card flex w-full max-w-xs items-center justify-between rounded-(--radius) border p-3',
+                                'shadow-card flex w-full max-w-xs items-center justify-between rounded-lg border p-3',
                                 variantStyles[variant],
                             )}
                         >
@@ -169,10 +169,8 @@ export function ToastProvider() {
 
     useEffect(() => {
         setToastShow((opts: ToastOptions) => toasterRef.current?.show(opts));
-        setToastDismiss(() => sonnerToast.dismiss());
         return () => {
             setToastShow(null);
-            setToastDismiss(null);
         };
     }, []);
 

@@ -7,6 +7,10 @@ import {
     setDefaultPlanAction,
     updatePlanAction,
 } from '@/actions/billing';
+import {
+    ACCOUNT_TYPE_LABELS,
+    NATURE_LABELS,
+} from '@/app/(app)/cadastros/plano-de-contas/_utils/billing-labels';
 import { useBusyRun } from '@/lib/_components/busy-provider';
 import { Divider } from '@/lib/_components/divider';
 import { FilterButton } from '@/lib/_components/filter-button';
@@ -21,7 +25,6 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/lib/_components/ui/dropdown-menu';
-import { ACCOUNT_TYPE_LABELS, NATURE_LABELS } from '@/lib/_utils/billing-labels';
 import { cn } from '@/lib/_utils/cn';
 import { notifyResult } from '@/lib/_utils/notify';
 import { SUCCESS } from '@/lib/_utils/toast-messages';
@@ -43,7 +46,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccountForm } from './account-form';
 import { PlanForm } from './plan-form';
 
-export type AccountsTreeTableProps = {
+type AccountsTreeTableProps = {
     plan: BillingPlan;
     initialAccounts: BillingAccount[];
 };

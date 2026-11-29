@@ -1,7 +1,7 @@
 /** Identidade pública do Kontal usada nos metadados de compartilhamento. */
 export const SITE = {
     name: 'Kontal',
-    url: 'https://kontal.presencia.com.br',
+    url: 'https://kontal.web.presencia.com.br',
     description: 'Gestão financeira e contábil para pequenas empresas e escritórios.',
     locale: 'pt_BR',
     /** Imagem de compartilhamento em `public/`. */
