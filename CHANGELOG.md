@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.26](https://github.com/usepresencia/web-kontal/compare/v0.1.25...v0.1.26) (2026-11-29)
+
+### Features
+
+- **auth:** entrar pelo auth ([#147](https://github.com/usepresencia/web-kontal/issues/147)) ([f8076ce](https://github.com/usepresencia/web-kontal/commit/f8076ce8fa89ccc90533fcddec7b79e8215c1af1))
+- **auth:** preparar o login pelo pacote ([#147](https://github.com/usepresencia/web-kontal/issues/147)) ([fc3cfa8](https://github.com/usepresencia/web-kontal/commit/fc3cfa8b884ec2bdad5095787e6cce34f7fd607c))
+- **auth:** sair do kontal e da central ([#147](https://github.com/usepresencia/web-kontal/issues/147)) ([24feb3f](https://github.com/usepresencia/web-kontal/commit/24feb3fc7951a1c9909a7d621a767e6465097b0c))
+- **convites:** criar a senha do convidado no auth ([#147](https://github.com/usepresencia/web-kontal/issues/147)) ([8835e54](https://github.com/usepresencia/web-kontal/commit/8835e5451e3c90f371a49548e0f5c8726461fd32))
+
+### Bug Fixes
+
+- **auth:** levar à escolha da empresa quando a api a exige ([#147](https://github.com/usepresencia/web-kontal/issues/147)) ([30d4eb8](https://github.com/usepresencia/web-kontal/commit/30d4eb8e68bbf8a414d4d6a21cf2118459511a05))
+- **auth:** voltar à página atual, avisar a falha na saída e organizar o login ([#147](https://github.com/usepresencia/web-kontal/issues/147)) ([968baea](https://github.com/usepresencia/web-kontal/commit/968baeac9ac5fc8343556e6f58bfcbd0e9c18896))
+- **auth:** voltar à página pedida, tentar de novo e respeitar a csp ([#147](https://github.com/usepresencia/web-kontal/issues/147)) ([804239d](https://github.com/usepresencia/web-kontal/commit/804239d9674065714131f1d9688ab1c9d127f52a))
+
 ### [0.1.25](https://github.com/usepresencia/web-kontal/compare/v0.1.24...v0.1.25) (2026-11-18)
 
 ### Bug Fixes
