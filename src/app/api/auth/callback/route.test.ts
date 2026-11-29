@@ -38,6 +38,22 @@ describe('GET /api/auth/callback', () => {
         expect(response.headers.get('set-cookie')).toContain('kontal-tenant=;');
     });
 
+    it('guarda a página pedida para depois da escolha da empresa', async () => {
+        auth.finishLogin.mockResolvedValue({ ...finished, returnTo: '/operacoes/pagar?x=1' });
+        const response = await GET(request());
+        expect(response.cookies.get('kontal-return')?.value).toBe('/operacoes/pagar?x=1');
+        expect(response.headers.get('set-cookie')).toContain('Max-Age=600');
+    });
+
+    it.each([undefined, '/', '/empresa', '/convites', '/convites/abc'])(
+        'não guarda %s, que não depende de empresa',
+        async returnTo => {
+            auth.finishLogin.mockResolvedValue({ ...finished, returnTo });
+            const response = await GET(request());
+            expect(response.cookies.get('kontal-return')).toBeUndefined();
+        },
+    );
+
     it('volta ao caminho pedido antes do login', async () => {
         auth.finishLogin.mockResolvedValue({ ...finished, returnTo: '/convites/abc' });
         const response = await GET(request());

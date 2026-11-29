@@ -39,9 +39,26 @@ export function buildCsp({ nonce, isDev, meta = false }: CspInput): string {
     ].join('; ');
 }
 
+/**
+ * Faz toda `<style>` criada depois desta chamada receber o nonce. Não depende de nada fora do
+ * próprio corpo, para poder ser enviada como texto no script do layout.
+ */
+export function patchStyleNonce(nonce: string, documentClass: typeof Document): void {
+    const create = documentClass.prototype.createElement;
+    documentClass.prototype.createElement = function (
+        this: Document,
+        tag: string,
+        options?: ElementCreationOptions,
+    ) {
+        const element = create.call(this, tag, options);
+        if (String(tag).toLowerCase() === 'style') element.setAttribute('nonce', nonce);
+        return element;
+    } as typeof create;
+}
+
 /** Script que põe o nonce da requisição em toda `<style>` criada em tempo de execução. */
 export function styleNonceScript(nonce: string): string {
-    return `(function(n){var c=Document.prototype.createElement;Document.prototype.createElement=function(t,o){var e=c.call(this,t,o);if(String(t).toLowerCase()==='style')e.setAttribute('nonce',n);return e};})(${JSON.stringify(nonce)});`;
+    return `(${patchStyleNonce.toString()})(${JSON.stringify(nonce)},Document);`;
 }
 
 /** Cabeçalhos de segurança aplicados a toda resposta de página. */

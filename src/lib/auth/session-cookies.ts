@@ -1,6 +1,11 @@
 import { cookies } from 'next/headers';
 import 'server-only';
-import { cookieNames, SESSION_MAX_AGE_SECONDS, sessionCookieOptions } from './cookie-options';
+import {
+    cookieNames,
+    RETURN_MAX_AGE_SECONDS,
+    SESSION_MAX_AGE_SECONDS,
+    sessionCookieOptions,
+} from './cookie-options';
 
 const isProduction = () => process.env.NODE_ENV === 'production';
 
@@ -19,8 +24,6 @@ export async function writeTenantId(companyId: string): Promise<void> {
         sessionCookieOptions(SESSION_MAX_AGE_SECONDS, isProduction()),
     );
 }
-
-const RETURN_MAX_AGE_SECONDS = 10 * 60;
 
 /** Guarda para onde voltar depois do login (ex.: o convite), por dez minutos. */
 export async function writeReturnPath(path: string): Promise<void> {

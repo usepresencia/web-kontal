@@ -4,7 +4,8 @@ import { apiFetch } from '@/lib/api/client';
 import { tenantsSchema } from '@/lib/api/schemas/tenant';
 import { readSessionId } from '@/lib/auth/current-session';
 import { accessErrorPath } from '@/lib/auth/paths';
-import { clearTenantId, writeTenantId } from '@/lib/auth/session-cookies';
+import { isSafeInternalPath } from '@/lib/auth/safe-redirect';
+import { clearTenantId, takeReturnPath, writeTenantId } from '@/lib/auth/session-cookies';
 import { webAuth } from '@/lib/auth/web-auth';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -22,10 +23,11 @@ async function activateCompany(companyId: string): Promise<boolean> {
     return true;
 }
 
-/** Define a empresa ativa, depois de conferir que o usuário a acessa, e abre a home. */
+/** Define a empresa ativa que o usuário acessa e abre a página pedida antes do login, ou a home. */
 export async function selectCompanyAction(companyId: string): Promise<{ ok: false }> {
     if (!(await activateCompany(companyId))) return { ok: false };
-    redirect('/home');
+    const destination = await takeReturnPath();
+    redirect(destination && isSafeInternalPath(destination) ? destination : '/home');
 }
 
 /** Troca a empresa ativa sem sair da tela atual; o cliente recarrega a página em seguida. */

@@ -4,7 +4,8 @@ vi.mock('server-only', () => ({}));
 
 const writeTenantId = vi.fn();
 const clearTenantId = vi.fn();
-vi.mock('@/lib/auth/session-cookies', () => ({ writeTenantId, clearTenantId }));
+const takeReturnPath = vi.fn();
+vi.mock('@/lib/auth/session-cookies', () => ({ writeTenantId, clearTenantId, takeReturnPath }));
 
 const apiFetch = vi.fn();
 vi.mock('@/lib/api/client', () => ({ apiFetch }));
@@ -38,6 +39,18 @@ describe('selectCompanyAction', () => {
         apiFetch.mockResolvedValue(tenants);
         await expect(selectCompanyAction('c1')).rejects.toThrow('REDIRECT:/home');
         expect(writeTenantId).toHaveBeenCalledWith('c1');
+    });
+
+    it('segue para a página pedida antes do login', async () => {
+        apiFetch.mockResolvedValue(tenants);
+        takeReturnPath.mockResolvedValue('/operacoes/pagar?x=1');
+        await expect(selectCompanyAction('c1')).rejects.toThrow('REDIRECT:/operacoes/pagar?x=1');
+    });
+
+    it('ignora destino guardado que sai do app', async () => {
+        apiFetch.mockResolvedValue(tenants);
+        takeReturnPath.mockResolvedValue('//evil.test');
+        await expect(selectCompanyAction('c1')).rejects.toThrow('REDIRECT:/home');
     });
 
     it('recusa empresa que o usuário não acessa', async () => {

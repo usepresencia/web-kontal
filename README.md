@@ -84,15 +84,15 @@ antes de chegar à tela.
 
 ## Login e sessão
 
-| Situação                    | O que acontece                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------------- |
-| Página protegida sem sessão | `/api/auth/login`, que leva ao auth e volta por `/api/auth/callback` ao caminho pedido |
-| Sessão encerrada ou vencida | `/sessao-expirada` reinicia o login                                                    |
-| API recusa o token          | `/sessao-expirada?motivo=recusada`, que espera o clique                                |
-| Sem acesso ao Kontal        | `/acesso-negado`, com a opção de sair                                                  |
-| Auth ou Redis fora do ar    | Aviso de indisponibilidade, sem encerrar a sessão                                      |
-| Sair                        | Encerra a sessão local e a central, sem confirmação, e volta ao login                  |
-| Convite de conta nova       | A senha é criada no auth (`/password/create`), que volta ao convite                    |
+| Situação                    | O que acontece                                                                                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Página protegida sem sessão | `/api/auth/login`, que leva ao auth e volta por `/api/auth/callback` ao caminho pedido, passando pela escolha da empresa quando a página depende dela |
+| Sessão encerrada ou vencida | `/sessao-expirada` reinicia o login                                                                                                                   |
+| API recusa o token          | `/sessao-expirada?motivo=recusada`, que espera o clique                                                                                               |
+| Sem acesso ao Kontal        | `/acesso-negado`, com a opção de sair                                                                                                                 |
+| Auth ou Redis fora do ar    | Aviso de indisponibilidade, sem encerrar a sessão                                                                                                     |
+| Sair                        | Encerra a sessão local e a central, sem confirmação, e volta ao login                                                                                 |
+| Convite de conta nova       | A senha é criada no auth (`/password/create`), que volta ao convite                                                                                   |
 
 A sessão dura 7 dias sem uso e 14 no total. `/sso-callback`, a entrada antiga do web-presencia, apenas
 leva ao login.
