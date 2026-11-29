@@ -1,18 +1,34 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SessionExpiredRedirect } from './session-expired-redirect';
+import SessionExpiredPage from './page';
 
-describe('SessionExpiredRedirect', () => {
-    afterEach(() => vi.unstubAllGlobals());
+const open = async (motivo?: string) => {
+    const replace = vi.fn();
+    vi.stubGlobal('location', { ...window.location, replace });
+    render(await SessionExpiredPage({ searchParams: Promise.resolve({ motivo }) }));
+    return replace;
+};
 
-    it('faz a navegação completa até a rota que encerra a sessão', () => {
-        const replace = vi.fn();
-        vi.stubGlobal('location', { ...window.location, replace });
-        render(<SessionExpiredRedirect />);
-        expect(replace).toHaveBeenCalledWith('/api/session/expired');
+describe('sessão expirada', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        document.body.innerHTML = '';
+    });
+
+    it('segue sozinha para o login quando a sessão acabou', async () => {
+        const replace = await open();
+        expect(replace).toHaveBeenCalledWith('/api/auth/login');
         expect(screen.getByRole('link', { name: 'entre de novo' }).getAttribute('href')).toBe(
-            '/api/session/expired',
+            '/api/auth/login',
+        );
+    });
+
+    it('espera o clique quando a API recusou o acesso', async () => {
+        const replace = await open('recusada');
+        expect(replace).not.toHaveBeenCalled();
+        expect(screen.getByRole('link', { name: 'Entrar de novo' }).getAttribute('href')).toBe(
+            '/api/auth/login',
         );
     });
 });

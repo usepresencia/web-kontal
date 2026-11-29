@@ -6,7 +6,6 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const PUBLIC_PATHS = [
     '/api/auth',
-    '/api/session/expired',
     '/sso-callback',
     '/sessao-expirada',
     '/erro-de-acesso',
