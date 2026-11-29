@@ -52,7 +52,7 @@ export async function takeReturnPath(): Promise<string | null> {
     const store = await cookies();
     const name = cookieNames(isProduction()).returnTo;
     const path = store.get(name)?.value ?? null;
-    if (path) store.delete(name);
+    if (path) store.set(name, '', sessionCookieOptions(0, isProduction()));
     return path;
 }
 
@@ -67,5 +67,5 @@ export async function clearSession(): Promise<void> {
 /** Apaga só a empresa ativa. */
 export async function clearTenantId(): Promise<void> {
     const store = await cookies();
-    store.delete(cookieNames(isProduction()).tenant);
+    store.set(cookieNames(isProduction()).tenant, '', sessionCookieOptions(0, isProduction()));
 }

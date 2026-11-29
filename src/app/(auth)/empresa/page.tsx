@@ -1,10 +1,10 @@
+import { BackToLogin } from '@/lib/_components/back-to-login';
 import { apiFetch } from '@/lib/api/client';
 import { myInvitationsSchema } from '@/lib/api/schemas/invitation';
 import { tenantsSchema } from '@/lib/api/schemas/tenant';
 import { requireSession } from '@/lib/auth/session';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { BackToLogin } from './_components/back-to-login';
 import { CompanyList } from './_components/company-list';
 
 export default async function SelectCompanyPage() {

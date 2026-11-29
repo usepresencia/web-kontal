@@ -21,6 +21,13 @@ vi.mock('@/lib/auth/session-cookies', () => ({
 const apiFetch = vi.fn();
 vi.mock('@/lib/api/client', () => ({ apiFetch }));
 
+const logout = vi.fn();
+vi.mock('@/lib/auth/web-auth', () => ({ webAuth: () => ({ logout }) }));
+const readSessionId = vi.fn();
+vi.mock('@/lib/auth/current-session', () => ({ readSessionId }));
+const setCookie = vi.fn();
+vi.mock('next/headers', () => ({ cookies: async () => ({ set: setCookie }) }));
+
 vi.mock('@/lib/config/env', () => ({ presenciaUrl: () => 'http://presencia.test' }));
 
 vi.mock('next/navigation', () => ({
@@ -124,8 +131,30 @@ describe('switchCompanyAction', () => {
 });
 
 describe('logoutAction', () => {
-    it('apaga a sessão e leva ao login do Presencia', async () => {
-        await expect(logoutAction()).rejects.toThrow('REDIRECT:http://presencia.test/login');
-        expect(clearSession).toHaveBeenCalled();
+    const cookie = { name: 'web-kontal-session', value: '', options: { maxAge: 0 } };
+    const url = 'https://auth.test/session/end?client_id=web-kontal';
+
+    it('encerra a sessão, limpa os cookies e leva ao logout do auth', async () => {
+        readSessionId.mockResolvedValue('sessao');
+        logout.mockResolvedValue({ url, cookie });
+        await expect(logoutAction()).rejects.toThrow(`REDIRECT:${url}`);
+        expect(logout).toHaveBeenCalledWith('sessao');
+        expect(setCookie).toHaveBeenCalledWith(cookie.name, '', cookie.options);
+        expect(clearTenantId).toHaveBeenCalled();
+    });
+
+    it('também sai quando não há cookie de sessão', async () => {
+        readSessionId.mockResolvedValue(undefined);
+        logout.mockResolvedValue({ url, cookie });
+        await expect(logoutAction()).rejects.toThrow(`REDIRECT:${url}`);
+    });
+
+    it('mantém os cookies quando a sessão não pode ser apagada', async () => {
+        logout.mockRejectedValue(new Error('AUTH_UNAVAILABLE'));
+        await expect(logoutAction()).rejects.toThrow(
+            'REDIRECT:/erro-de-acesso?motivo=indisponivel',
+        );
+        expect(setCookie).not.toHaveBeenCalled();
+        expect(clearTenantId).not.toHaveBeenCalled();
     });
 });

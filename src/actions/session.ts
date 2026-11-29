@@ -3,16 +3,18 @@
 import { apiFetch } from '@/lib/api/client';
 import { tenantsSchema } from '@/lib/api/schemas/tenant';
 import { verifyToken } from '@/lib/api/verify-token';
+import { readSessionId } from '@/lib/auth/current-session';
+import { accessErrorPath } from '@/lib/auth/paths';
 import { isSafeInternalPath } from '@/lib/auth/safe-redirect';
 import {
-    clearSession,
     clearTenantId,
     takeReturnPath,
     writeTenantId,
     writeToken,
 } from '@/lib/auth/session-cookies';
 import { isWellFormedToken } from '@/lib/auth/token';
-import { presenciaUrl } from '@/lib/config/env';
+import { webAuth } from '@/lib/auth/web-auth';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 type CreateSessionResult =
@@ -56,8 +58,17 @@ export async function switchCompanyAction(companyId: string): Promise<{ ok: bool
     return { ok: await activateCompany(companyId) };
 }
 
-/** Apaga a sessão do Kontal e leva ao login do Presencia. */
+/** Encerra a sessão do Kontal e leva ao logout do auth. */
 export async function logoutAction(): Promise<void> {
-    await clearSession();
-    redirect(`${presenciaUrl() ?? ''}/login`);
+    let finished;
+    try {
+        finished = await webAuth().logout(await readSessionId());
+    } catch (error) {
+        console.error(`Falha ao sair: ${(error as Error).name}`);
+        redirect(accessErrorPath('indisponivel'));
+    }
+    const { cookie, url } = finished;
+    (await cookies()).set(cookie.name, cookie.value, cookie.options);
+    await clearTenantId();
+    redirect(url);
 }

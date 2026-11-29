@@ -1,8 +1,8 @@
+import { BackToLogin } from '@/lib/_components/back-to-login';
 import { apiFetch } from '@/lib/api/client';
 import { myInvitationsSchema } from '@/lib/api/schemas/invitation';
 import { requireSession } from '@/lib/auth/session';
 import Link from 'next/link';
-import { BackToLogin } from '../empresa/_components/back-to-login';
 import { InvitationList } from './_components/invitation-list';
 
 export default async function InvitationsPage() {
