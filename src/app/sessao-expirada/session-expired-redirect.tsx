@@ -2,15 +2,15 @@
 
 import { useEffect } from 'react';
 
-/** Troca a página pela rota que limpa a sessão e devolve ao Presencia. */
-export function SessionExpiredRedirect() {
+/** Navegação completa até a rota que reinicia o login. */
+export function SessionExpiredRedirect({ href }: { href: string }) {
     useEffect(() => {
-        window.location.replace('/api/session/expired');
-    }, []);
+        window.location.replace(href);
+    }, [href]);
     return (
         <p className="text-muted-foreground text-sm">
             Sua sessão expirou. Redirecionando… Se nada acontecer,{' '}
-            <a className="text-foreground underline" href="/api/session/expired">
+            <a className="text-foreground underline" href={href}>
                 entre de novo
             </a>
             .

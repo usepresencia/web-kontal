@@ -2,20 +2,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const createSessionAction = vi.fn();
-vi.mock('@/actions/session', () => ({ createSessionAction }));
+const logoutAction = vi.fn();
+vi.mock('@/actions/session', () => ({ logoutAction }));
 const apiFetch = vi.fn();
 vi.mock('@/lib/api/client', () => ({ apiFetch }));
 const writeReturnPath = vi.fn();
 const writeTenantId = vi.fn();
-const clearSession = vi.fn();
-vi.mock('@/lib/auth/session-cookies', () => ({ writeReturnPath, writeTenantId, clearSession }));
+vi.mock('@/lib/auth/session-cookies', () => ({ writeReturnPath, writeTenantId }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 const { ApiError } = await import('@/lib/api/errors');
 vi.mock('@/lib/config/env', () => ({
     kontalApiUrl: () => 'http://api.test',
-    presenciaUrl: () => 'http://presencia.test',
+    authIssuer: () => 'https://auth.test',
 }));
+vi.mock('@/lib/config/app-env', () => ({ appUrl: () => 'https://kontal.test' }));
 vi.mock('next/navigation', () => ({
     redirect: (url: string) => {
         throw new Error(`REDIRECT:${url}`);
@@ -26,9 +26,7 @@ vi.stubGlobal('fetch', fetchMock);
 
 const {
     previewInvitationAction,
-    startInvitationSessionAction,
-    setPasswordAction,
-    loginToAcceptAction,
+    createPasswordUrlAction,
     acceptFromLinkAction,
     switchAccountAction,
 } = await import('./invitation-claim');
@@ -46,6 +44,7 @@ const reply = (status: number, body: unknown) => ({
     status,
     json: async () => body,
 });
+const back = `/api/auth/login?returnTo=%2Fconvites%2F${TOKEN}`;
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -64,62 +63,39 @@ describe('previewInvitationAction', () => {
     });
 });
 
-describe('startInvitationSessionAction', () => {
-    it('troca o link por uma sessão e grava o cookie como o SSO', async () => {
-        fetchMock.mockResolvedValue(reply(200, { idToken: 'x.y.z' }));
-        createSessionAction.mockResolvedValue({ ok: true });
-        expect(await startInvitationSessionAction(TOKEN)).toEqual({ ok: true });
-        expect(createSessionAction).toHaveBeenCalledWith('x.y.z');
-    });
-    it('mostra a mensagem da API quando o link não abre a sessão', async () => {
-        fetchMock.mockResolvedValue(reply(409, { message: 'Este e-mail já tem senha.' }));
-        expect(await startInvitationSessionAction(TOKEN)).toEqual({
-            ok: false,
-            message: 'Este e-mail já tem senha.',
-        });
-        expect(createSessionAction).not.toHaveBeenCalled();
-    });
-});
-
-describe('setPasswordAction', () => {
-    it('recusa senha curta sem chamar a API', async () => {
-        expect(await setPasswordAction('curta')).toEqual({
-            ok: false,
-            message: 'Use de 8 a 256 caracteres.',
-        });
-        expect(apiFetch).not.toHaveBeenCalled();
-    });
-    it('recusa senha acima de 256 caracteres sem chamar a API', async () => {
-        expect((await setPasswordAction('a'.repeat(257))).ok).toBe(false);
-        expect(apiFetch).not.toHaveBeenCalled();
-    });
-    it('define a senha pela API e grava a sessão nova, porque a senha revoga a do link', async () => {
-        apiFetch.mockResolvedValue({ idToken: 'novo.id.token' });
-        createSessionAction.mockResolvedValue({ ok: true });
-        expect(await setPasswordAction('senha-segura')).toEqual({ ok: true });
-        expect(apiFetch).toHaveBeenCalledWith('/auth/password', expect.anything(), {
-            method: 'POST',
-            body: { password: 'senha-segura' },
-            tenant: false,
-        });
-        expect(createSessionAction).toHaveBeenCalledWith('novo.id.token');
-    });
-    it('sessão nova recusada vira erro, sem seguir para o aceite', async () => {
-        apiFetch.mockResolvedValue({ idToken: 'novo.id.token' });
-        createSessionAction.mockResolvedValue({ ok: false });
-        expect(await setPasswordAction('senha-segura')).toEqual({
-            ok: false,
-            message: 'Senha salva. Entre de novo pelo link do convite.',
-        });
-    });
-});
-
-describe('loginToAcceptAction', () => {
-    it('guarda a volta ao convite e leva ao login do Presencia', async () => {
-        await expect(loginToAcceptAction(TOKEN)).rejects.toThrow(
-            'REDIRECT:http://presencia.test/login?next=kontal',
+describe('createPasswordUrlAction', () => {
+    it('leva o código à tela de senha do auth, com a volta ao convite pelo login', async () => {
+        fetchMock.mockResolvedValue(reply(200, { code: 'cod+/=&x' }));
+        const result = await createPasswordUrlAction(TOKEN);
+        expect(fetchMock).toHaveBeenCalledWith(
+            `http://api.test/public/invitations/${TOKEN}/password-code`,
+            { method: 'POST', cache: 'no-store' },
         );
-        expect(writeReturnPath).toHaveBeenCalledWith(`/convites/${TOKEN}`);
+        if (!result.ok) throw new Error(result.message);
+        const url = new URL(result.url);
+        expect(url.origin + url.pathname).toBe('https://auth.test/password/create');
+        expect(url.search).toBe('');
+        const fragment = new URLSearchParams(url.hash.slice(1));
+        expect(fragment.get('code')).toBe('cod+/=&x');
+        expect(fragment.get('returnTo')).toBe(`https://kontal.test${back}`);
+    });
+    it('repassa a recusa da API', async () => {
+        fetchMock.mockResolvedValue(reply(409, { message: 'Entre pelo login.' }));
+        expect(await createPasswordUrlAction(TOKEN)).toEqual({
+            ok: false,
+            message: 'Entre pelo login.',
+        });
+    });
+    it.each([reply(200, {}), reply(500, null)])('resposta inesperada vira erro', async response => {
+        fetchMock.mockResolvedValue(response);
+        expect(await createPasswordUrlAction(TOKEN)).toEqual({
+            ok: false,
+            message: 'Não foi possível abrir o convite. Tente de novo.',
+        });
+    });
+    it('token malformado não chama a API', async () => {
+        expect((await createPasswordUrlAction('../x')).ok).toBe(false);
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });
 
@@ -145,11 +121,13 @@ describe('acceptFromLinkAction', () => {
 });
 
 describe('switchAccountAction', () => {
-    it('sai da sessão, guarda a volta ao convite e passa pela saída do Presencia', async () => {
-        await expect(switchAccountAction(TOKEN)).rejects.toThrow(
-            'REDIRECT:http://presencia.test/api/logout',
-        );
-        expect(clearSession).toHaveBeenCalled();
+    it('guarda a volta ao convite e sai', async () => {
+        await switchAccountAction(TOKEN);
         expect(writeReturnPath).toHaveBeenCalledWith(`/convites/${TOKEN}`);
+        expect(logoutAction).toHaveBeenCalled();
+    });
+    it('ignora token malformado', async () => {
+        await switchAccountAction('<x>');
+        expect(logoutAction).not.toHaveBeenCalled();
     });
 });

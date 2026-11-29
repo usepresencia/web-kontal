@@ -5,24 +5,25 @@ pequenas empresas do Simples Nacional e escritórios de contabilidade
 terceirizados. Next.js + React.
 
 Next.js 16 + React 19 sobre a [`api-kontal`](https://github.com/usepresencia/api-kontal), em
-`kontal.web.presencia.com.br` (a API fica em `kontal.api.presencia.com.br`). O acesso vem do Presencia por SSO.
+`kontal.web.presencia.com.br` (a API fica em `kontal.api.presencia.com.br`). O login é o da central da Presencia (`auth.web.presencia.com.br`).
 
 ## Arquitetura de pastas
 
 ```
 src/
   app/
-    (auth)/                  entrada: /sso-callback, /empresa, /acesso-negado
+    (auth)/                  entrada: /empresa, /convites, /acesso-negado, /erro-de-acesso
     (app)/<rota>/            telas autenticadas, com o layout do shell
       _components/ _hooks/ _utils/   exclusivos da rota
     (dev)/design             conferência do tema (só em desenvolvimento)
-    api/session/expired      encerra a sessão local e volta ao Presencia
+    api/auth/                inicia (login) e conclui (callback) o login no auth
+    sso-callback             entrada antiga: leva ao login
   actions/                   Server Actions (tudo que escreve na API)
   lib/
     _components/             componentes compartilhados (ui/, shell/, paginação...)
     _hooks/ _utils/          compartilhados (dinheiro, datas, paginação, formulários)
     api/                     cliente server-only e schemas zod das respostas
-    auth/ security/          sessão em cookie httpOnly, CSP e cabeçalhos
+    auth/ security/          sessão do auth, CSP e cabeçalhos
   proxy.ts                   CSP com nonce e checagem otimista de sessão
 ```
 
@@ -40,20 +41,25 @@ Commits fora do padrão não passam no CI (`commitlint`).
 
 ## Rodando localmente
 
-```bash
-npm install
-npm run dev
-```
+O pacote `@usepresencia/auth` vem do GitHub Packages: para instalar, exporte `NODE_AUTH_TOKEN` com um token do GitHub com escopo `read:packages`.
 
-## Ambiente local com Docker
+Portas: api-kontal `3000`, web-kontal `3002`, auth (telas) `3340`.
 
-Portas: api-kontal `3000`, web-presencia `3001`, web-kontal `3002`.
+1. Suba o `api-auth-presencia` e o `web-auth-presencia`, com um client `web-kontal` em `AUTH_CLIENTS`: callback `http://localhost:3002/api/auth/callback`, retorno do logout `http://localhost:3002`, resource `urn:presencia:api-kontal`, audience `api-kontal`, scope `api` e claims `platformRole` e `kontalMemberships`.
+2. Suba a api-kontal com `AUTH_ISSUER` no mesmo endereço do auth.
+3. Aqui: `docker compose up -d redis`, preencha o `.env.local`, e rode `npm ci` e `npm run dev -- -p 3002`.
 
-1. Suba a api-kontal (`docker compose up -d` no banco e `npm run start:dev`) e o web-presencia (`npm run dev -- -p 3001`) com `NEXT_PUBLIC_KONTAL_DOMAIN=http://localhost:3002`.
-2. Aqui: `cp .env.example .env.local` e `docker compose up --build`.
-3. Entre no web-presencia como `INTERNAL_ADMIN`, clique em Kontal e confira que abre `http://localhost:3002`.
+| Variável             | Uso                                                   |
+| -------------------- | ----------------------------------------------------- |
+| `KONTAL_API_URL`     | Endereço da api-kontal, chamada pelo servidor         |
+| `APP_URL`            | Endereço público deste app                            |
+| `AUTH_ISSUER`        | Endereço do auth                                      |
+| `AUTH_CLIENT_ID`     | `web-kontal`                                          |
+| `AUTH_CLIENT_SECRET` | Segredo do client, o mesmo de `AUTH_CLIENTS`          |
+| `REDIS_URL`          | Redis das sessões (`redis://localhost:6380` no local) |
+| `SESSION_KEY`        | Chave de cifra das sessões: `openssl rand -base64 32` |
 
-A api-kontal precisa ter `http://localhost:3002` em `CORS_ALLOWED_ORIGINS`.
+Trocar a `SESSION_KEY` encerra todas as sessões.
 
 ## Tema e tokens
 
@@ -67,24 +73,29 @@ Negative só em valores e estados financeiros.
 
 ## Segurança
 
-O web-kontal é um BFF: o navegador nunca fala com a api-kontal nem guarda o token. O ID token fica em
-cookie `httpOnly` e só o servidor do Next o usa (`src/lib/api/client.ts`). Toda página chama
-`requireSession()`, que confirma a sessão na api-kontal a cada requisição; a autorização é da API.
-Toda resposta da API passa por um schema zod antes de chegar à tela.
+O web-kontal é um BFF: o navegador nunca fala com a api-kontal nem recebe token. O cookie `httpOnly`
+leva só o identificador da sessão; os tokens ficam cifrados no Redis e são usados e renovados pelo
+servidor do Next (`src/lib/auth/`). Toda página chama `requireSession()`, que confirma a sessão na
+api-kontal a cada requisição; a autorização é da API. Toda resposta da API passa por um schema zod
+antes de chegar à tela.
 
 `src/proxy.ts` aplica a CSP com nonce e os cabeçalhos de segurança (`src/lib/security/csp.ts`).
 `dangerouslySetInnerHTML` é erro de lint. Redirects só aceitam caminhos internos (`isSafeInternalPath`).
 
-## Entrada pelo Presencia (SSO)
+## Login e sessão
 
-O acesso começa no Presencia: `INTERNAL_ADMIN` e `INTERNAL_BILLING` são enviados a
-`/sso-callback#token=<id-token>`. O fragmento não chega ao servidor, então a página lê o token, o remove
-da URL e o entrega à Server Action `createSessionAction`, que o valida em `POST /auth/session` da
-api-kontal e grava o cookie `httpOnly`. Em seguida o usuário escolhe a empresa ativa (`/empresa`). Com o
-token vencido (1 h), a API responde 401 e o usuário volta ao Presencia, que entrega um token novo.
+| Situação                    | O que acontece                                                                                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Página protegida sem sessão | `/api/auth/login`, que leva ao auth e volta por `/api/auth/callback` ao caminho pedido, passando pela escolha da empresa quando a página depende dela |
+| Sessão encerrada ou vencida | `/sessao-expirada` reinicia o login                                                                                                                   |
+| API recusa o token          | `/sessao-expirada?motivo=recusada`, que espera o clique                                                                                               |
+| Sem acesso ao Kontal        | `/acesso-negado`, com a opção de sair                                                                                                                 |
+| Auth ou Redis fora do ar    | Aviso de indisponibilidade, sem encerrar a sessão                                                                                                     |
+| Sair                        | Encerra a sessão local e a central, sem confirmação, e volta ao login                                                                                 |
+| Convite de conta nova       | A senha é criada no auth (`/password/create`), que volta ao convite                                                                                   |
 
-Variáveis: `KONTAL_API_URL` (servidor) e `NEXT_PUBLIC_PRESENCIA_URL`; veja o `.env.example`. A api-kontal
-precisa ter a origem deste app em `CORS_ALLOWED_ORIGINS`.
+A sessão dura 7 dias sem uso e 14 no total. `/sso-callback`, a entrada antiga do web-presencia, apenas
+leva ao login.
 
 ## Qualidade
 

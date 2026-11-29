@@ -2,17 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { cookieNames, sessionCookieOptions } from './cookie-options';
 
 describe('cookieNames', () => {
-    it('usa o prefixo __Host- em produção', () => {
+    it('usa o prefixo __Host- em HTTPS', () => {
         expect(cookieNames(true)).toEqual({
-            token: '__Host-kontal-token',
             tenant: '__Host-kontal-tenant',
             returnTo: '__Host-kontal-return',
         });
     });
 
-    it('usa nomes simples em desenvolvimento, sem HTTPS', () => {
+    it('usa nomes simples sem HTTPS', () => {
         expect(cookieNames(false)).toEqual({
-            token: 'kontal-token',
             tenant: 'kontal-tenant',
             returnTo: 'kontal-return',
         });
@@ -30,7 +28,7 @@ describe('sessionCookieOptions', () => {
         });
     });
 
-    it('exige Secure em produção', () => {
+    it('exige Secure em HTTPS', () => {
         expect(sessionCookieOptions(3300, true).secure).toBe(true);
     });
 });
