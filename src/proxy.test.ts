@@ -1,32 +1,50 @@
 import { NextRequest } from 'next/server';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { proxy } from './proxy';
 
-const request = (path: string) => new NextRequest(`https://kontal.web.presencia.com.br${path}`);
+const APP = 'https://kontal.web.presencia.com.br';
+const request = (path: string, cookie?: string) =>
+    new NextRequest(APP + path, { headers: cookie ? { cookie } : {} });
+
+beforeEach(() => {
+    vi.stubEnv('APP_URL', APP);
+    vi.stubEnv('AUTH_CLIENT_ID', 'web-kontal');
+});
 
 describe('proxy: rotas públicas sem sessão', () => {
     it.each([
         '/robots.txt',
         '/api/health',
+        '/api/auth/login',
+        '/api/auth/callback',
         '/acesso-negado',
+        '/erro-de-acesso',
         '/sso-callback',
-        '/acesso-email',
+        '/sessao-expirada',
+        '/descadastro',
         '/pagar/token-publico',
         '/simulacao/asaas/pay_1',
+        '/design',
         '/convites/token-do-convite',
-        '/sessao-expirada',
     ])('%s não redireciona para o login', path => {
         expect(proxy(request(path)).status).toBe(200);
     });
+});
 
-    it.each(['/', '/home', '/operacoes/pagar', '/convites'])(
-        '%s redireciona para a sessão expirada',
-        path => {
-            const response = proxy(request(path));
-            expect(response.status).toBe(307);
-            expect(response.headers.get('location')).toBe(
-                'https://kontal.web.presencia.com.br/api/session/expired',
-            );
-        },
-    );
+describe('proxy: páginas protegidas', () => {
+    it.each([
+        ['/', '%2F'],
+        ['/home?x=1', '%2Fhome%3Fx%3D1'],
+        ['/operacoes/pagar', '%2Foperacoes%2Fpagar'],
+        ['/convites', '%2Fconvites'],
+    ])('%s vai ao login, guardando o caminho', (path, returnTo) => {
+        const response = proxy(request(path));
+        expect(response.status).toBe(307);
+        expect(response.headers.get('location')).toBe(`${APP}/api/auth/login?returnTo=${returnTo}`);
+    });
+
+    it('passa com o cookie da sessão', () => {
+        const response = proxy(request('/home', '__Host-web-kontal-session=abc'));
+        expect(response.status).toBe(200);
+    });
 });

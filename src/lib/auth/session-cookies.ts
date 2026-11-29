@@ -1,6 +1,11 @@
 import { cookies } from 'next/headers';
 import 'server-only';
-import { cookieNames, sessionCookieOptions, TOKEN_MAX_AGE_SECONDS } from './cookie-options';
+import {
+    cookieNames,
+    SESSION_MAX_AGE_SECONDS,
+    sessionCookieOptions,
+    TOKEN_MAX_AGE_SECONDS,
+} from './cookie-options';
 
 const isProduction = () => process.env.NODE_ENV === 'production';
 
@@ -20,13 +25,13 @@ export async function writeToken(token: string): Promise<void> {
     );
 }
 
-/** Grava a empresa ativa em cookie httpOnly, com a mesma validade do token. */
+/** Grava a empresa ativa em cookie httpOnly, com a mesma validade da sessão. */
 export async function writeTenantId(companyId: string): Promise<void> {
     const store = await cookies();
     store.set(
         cookieNames(isProduction()).tenant,
         companyId,
-        sessionCookieOptions(TOKEN_MAX_AGE_SECONDS, isProduction()),
+        sessionCookieOptions(SESSION_MAX_AGE_SECONDS, isProduction()),
     );
 }
 

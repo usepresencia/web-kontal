@@ -1,11 +1,15 @@
-import { cookieNames } from '@/lib/auth/cookie-options';
+import { LOGIN_PATH } from '@/lib/auth/paths';
+import { sessionCookieName } from '@/lib/auth/session-cookie-name';
+import { appUrl } from '@/lib/config/env';
 import { buildSecurityHeaders } from '@/lib/security/csp';
 import { NextResponse, type NextRequest } from 'next/server';
 
 const PUBLIC_PATHS = [
-    '/sso-callback',
+    '/api/auth',
     '/api/session/expired',
+    '/sso-callback',
     '/sessao-expirada',
+    '/erro-de-acesso',
     '/api/health',
     '/robots.txt',
     '/acesso-negado',
@@ -33,8 +37,10 @@ export function proxy(request: NextRequest) {
     const nonce = btoa(crypto.randomUUID());
     const securityHeaders = buildSecurityHeaders({ pathname, nonce, isDev: !isProduction });
 
-    if (!isPublic(pathname) && !request.cookies.get(cookieNames(isProduction).token)) {
-        const response = NextResponse.redirect(new URL('/api/session/expired', request.url));
+    if (!isPublic(pathname) && !request.cookies.get(sessionCookieName())) {
+        const login = new URL(LOGIN_PATH, appUrl());
+        login.searchParams.set('returnTo', pathname + request.nextUrl.search);
+        const response = NextResponse.redirect(login);
         Object.entries(securityHeaders).forEach(([key, value]) => response.headers.set(key, value));
         return response;
     }

@@ -1,7 +1,6 @@
 type CspInput = { nonce: string; isDev: boolean; meta?: boolean };
 type HeadersInput = CspInput & { pathname: string };
 
-const SSO_CALLBACK_PATH = '/sso-callback';
 const META_SIGNUP_PATH = '/meu-perfil';
 const META_SCRIPT = 'https://connect.facebook.net';
 const META_CONNECT = [
@@ -55,8 +54,7 @@ export function buildSecurityHeaders({
         'Content-Security-Policy': buildCsp({ nonce, isDev, meta: pathname === META_SIGNUP_PATH }),
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'DENY',
-        'Referrer-Policy':
-            pathname === SSO_CALLBACK_PATH ? 'no-referrer' : 'strict-origin-when-cross-origin',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
         'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
         'Cross-Origin-Opener-Policy':

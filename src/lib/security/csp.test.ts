@@ -109,13 +109,4 @@ describe('buildSecurityHeaders', () => {
         expect(csp('/meu-perfil')).toContain('connect.facebook.net');
         expect(csp('/home')).not.toContain('facebook');
     });
-
-    it('não envia referrer na página de callback do SSO', () => {
-        const headers = buildSecurityHeaders({
-            pathname: '/sso-callback',
-            nonce: 'n',
-            isDev: false,
-        });
-        expect(headers['Referrer-Policy']).toBe('no-referrer');
-    });
 });
