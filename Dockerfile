@@ -2,19 +2,15 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json package-lock.json .npmrc ./
+RUN --mount=type=secret,id=npm_token NODE_AUTH_TOKEN=$(cat /run/secrets/npm_token) npm ci
 
 # Stage 2 – builder
-# NEXT_PUBLIC_* são embutidas no bundle do cliente no build.
-# Variáveis só de servidor (KONTAL_API_URL) entram em runtime e não são necessárias aqui.
+# As variáveis do servidor entram em runtime e não são necessárias aqui.
 FROM node:22-alpine AS builder
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
 ENV NEXT_TELEMETRY_DISABLED=1
-
-ARG NEXT_PUBLIC_PRESENCIA_URL
-ENV NEXT_PUBLIC_PRESENCIA_URL=$NEXT_PUBLIC_PRESENCIA_URL
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
