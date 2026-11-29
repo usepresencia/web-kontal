@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const actions = vi.hoisted(() => ({
-    startInvitationSessionAction: vi.fn(),
-    setPasswordAction: vi.fn(),
+    createPasswordUrlAction: vi.fn(),
     loginToAcceptAction: vi.fn(),
     acceptFromLinkAction: vi.fn(),
     switchAccountAction: vi.fn(),
@@ -21,36 +20,50 @@ const preview = {
     role: 'OPERATIONAL' as const,
     account: 'NEW' as const,
 };
+const assign = vi.fn();
+const accept = () => fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
 
-beforeEach(() => vi.clearAllMocks());
-afterEach(cleanup);
+beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal('location', { ...window.location, assign });
+});
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
-it('primeiro acesso: aceitar abre a sessão e pede a senha antes de aceitar', async () => {
-    actions.startInvitationSessionAction.mockResolvedValue({ ok: true });
-    actions.setPasswordAction.mockResolvedValue({ ok: true });
-    actions.acceptFromLinkAction.mockResolvedValue({ ok: true });
+it('primeiro acesso: vai criar a senha no auth', async () => {
+    const url = 'https://auth.test/password/create#code=c';
+    actions.createPasswordUrlAction.mockResolvedValue({ ok: true, url });
     render(<InvitationClaim token={TOKEN} preview={preview} signedIn={false} />);
-    expect(screen.getByText('Presencia Ltda')).toBeDefined();
-    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
-    await screen.findByRole('dialog', { name: 'Defina sua senha' });
-    expect(actions.startInvitationSessionAction).toHaveBeenCalledWith(TOKEN);
+    accept();
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(url));
+    expect(actions.createPasswordUrlAction).toHaveBeenCalledWith(TOKEN);
     expect(actions.acceptFromLinkAction).not.toHaveBeenCalled();
+    expect(screen.getByText('Abrindo o login…')).toBeDefined();
+});
 
-    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senha-segura' } });
-    fireEvent.change(screen.getByLabelText('Confirme a senha'), { target: { value: 'outra' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar e entrar' }));
-    expect(await screen.findByText('As senhas não conferem.')).toBeDefined();
-    expect(actions.setPasswordAction).not.toHaveBeenCalled();
-
-    fireEvent.change(screen.getByLabelText('Confirme a senha'), {
-        target: { value: 'senha-segura' },
+it('libera a tela restaurada do histórico', async () => {
+    actions.createPasswordUrlAction.mockResolvedValue({ ok: true, url: 'https://auth.test/x' });
+    render(<InvitationClaim token={TOKEN} preview={preview} signedIn={false} />);
+    accept();
+    await screen.findByText('Abrindo o login…');
+    await act(async () => {
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar e entrar' }));
-    await waitFor(() => expect(actions.acceptFromLinkAction).toHaveBeenCalledWith(preview.id));
-    expect(actions.setPasswordAction).toHaveBeenCalledWith('senha-segura');
+    expect(screen.queryByText('Abrindo o login…')).toBeNull();
+});
+
+it('mostra a recusa da API sem sair da tela', async () => {
+    actions.createPasswordUrlAction.mockResolvedValue({ ok: false, message: 'Muitas tentativas.' });
+    render(<InvitationClaim token={TOKEN} preview={preview} signedIn={false} />);
+    accept();
+    expect(await screen.findByText('Muitas tentativas.')).toBeDefined();
+    expect(assign).not.toHaveBeenCalled();
 });
 
 it('quem já tem senha vai ao login e volta para o convite', async () => {
+    actions.loginToAcceptAction.mockResolvedValue({ url: '/api/auth/login?returnTo=x' });
     render(
         <InvitationClaim
             token={TOKEN}
@@ -58,19 +71,18 @@ it('quem já tem senha vai ao login e volta para o convite', async () => {
             signedIn={false}
         />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
-    await waitFor(() => expect(actions.loginToAcceptAction).toHaveBeenCalledWith(TOKEN));
-    expect(actions.startInvitationSessionAction).not.toHaveBeenCalled();
+    accept();
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/api/auth/login?returnTo=x'));
+    expect(actions.createPasswordUrlAction).not.toHaveBeenCalled();
 });
 
 it('logado com outro e-mail: avisa para quem é o convite e oferece trocar de conta', async () => {
     actions.acceptFromLinkAction.mockResolvedValue({ ok: false, otherAccount: true });
     render(<InvitationClaim token={TOKEN} preview={preview} signedIn />);
-    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
+    accept();
     expect(await screen.findByText('Este convite é para na***@gmail.com.')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Sair e entrar com outra conta' }));
     await waitFor(() => expect(actions.switchAccountAction).toHaveBeenCalledWith(TOKEN));
-    expect(actions.startInvitationSessionAction).not.toHaveBeenCalled();
 });
 
 it('logado com o e-mail certo, outra falha mostra a mensagem e não oferece trocar de conta', async () => {
@@ -80,34 +92,7 @@ it('logado com o e-mail certo, outra falha mostra a mensagem e não oferece troc
         message: 'Este convite não vale mais.',
     });
     render(<InvitationClaim token={TOKEN} preview={preview} signedIn />);
-    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
+    accept();
     expect(await screen.findByText('Este convite não vale mais.')).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Sair e entrar com outra conta' })).toBeNull();
-});
-
-it('fechar o modal da senha e aceitar de novo volta ao modal, sem abrir outra sessão', async () => {
-    actions.startInvitationSessionAction.mockResolvedValue({ ok: true });
-    render(<InvitationClaim token={TOKEN} preview={preview} signedIn={false} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
-    await screen.findByRole('dialog', { name: 'Defina sua senha' });
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
-    await screen.findByRole('dialog', { name: 'Defina sua senha' });
-    expect(actions.startInvitationSessionAction).toHaveBeenCalledTimes(1);
-});
-
-it('depois de salvar a senha mostra o carregamento até entrar na empresa', async () => {
-    actions.startInvitationSessionAction.mockResolvedValue({ ok: true });
-    actions.setPasswordAction.mockResolvedValue({ ok: true });
-    actions.acceptFromLinkAction.mockReturnValue(new Promise(() => undefined));
-    render(<InvitationClaim token={TOKEN} preview={preview} signedIn={false} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Aceitar convite' }));
-    await screen.findByRole('dialog', { name: 'Defina sua senha' });
-    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senha-segura' } });
-    fireEvent.change(screen.getByLabelText('Confirme a senha'), {
-        target: { value: 'senha-segura' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar e entrar' }));
-    expect(await screen.findByText('Entrando na empresa…')).toBeDefined();
 });

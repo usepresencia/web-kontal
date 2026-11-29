@@ -2,39 +2,14 @@
 
 import { apiFetch } from '@/lib/api/client';
 import { tenantsSchema } from '@/lib/api/schemas/tenant';
-import { verifyToken } from '@/lib/api/verify-token';
 import { readSessionId } from '@/lib/auth/current-session';
 import { accessErrorPath } from '@/lib/auth/paths';
-import { isSafeInternalPath } from '@/lib/auth/safe-redirect';
-import {
-    clearTenantId,
-    takeReturnPath,
-    writeTenantId,
-    writeToken,
-} from '@/lib/auth/session-cookies';
-import { isWellFormedToken } from '@/lib/auth/token';
+import { clearTenantId, writeTenantId } from '@/lib/auth/session-cookies';
 import { webAuth } from '@/lib/auth/web-auth';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-type CreateSessionResult =
-    | { ok: true; returnTo?: string }
-    | { ok: false; reason: 'INVALID' | 'FORBIDDEN' | 'UNAVAILABLE' };
-
 const MAX_COMPANY_ID_LENGTH = 64;
-
-/** Valida o ID token do Presencia na api-kontal e abre a sessão em cookie httpOnly. */
-export async function createSessionAction(token: string): Promise<CreateSessionResult> {
-    if (!isWellFormedToken(token)) return { ok: false, reason: 'INVALID' };
-
-    const result = await verifyToken(token);
-    if (!result.ok) return { ok: false, reason: result.reason };
-
-    await writeToken(token);
-    await clearTenantId();
-    const returnTo = await takeReturnPath();
-    return returnTo && isSafeInternalPath(returnTo) ? { ok: true, returnTo } : { ok: true };
-}
 
 /** Confere que o usuário acessa a empresa ativa informada e a grava no cookie. */
 async function activateCompany(companyId: string): Promise<boolean> {

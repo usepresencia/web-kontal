@@ -2,21 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const verifyToken = vi.fn();
-vi.mock('@/lib/api/verify-token', () => ({ verifyToken }));
-
-const writeToken = vi.fn();
 const writeTenantId = vi.fn();
 const clearTenantId = vi.fn();
-const clearSession = vi.fn();
-const takeReturnPath = vi.fn();
-vi.mock('@/lib/auth/session-cookies', () => ({
-    writeToken,
-    writeTenantId,
-    clearTenantId,
-    clearSession,
-    takeReturnPath,
-}));
+vi.mock('@/lib/auth/session-cookies', () => ({ writeTenantId, clearTenantId }));
 
 const apiFetch = vi.fn();
 vi.mock('@/lib/api/client', () => ({ apiFetch }));
@@ -28,54 +16,16 @@ vi.mock('@/lib/auth/current-session', () => ({ readSessionId }));
 const setCookie = vi.fn();
 vi.mock('next/headers', () => ({ cookies: async () => ({ set: setCookie }) }));
 
-vi.mock('@/lib/config/env', () => ({ presenciaUrl: () => 'http://presencia.test' }));
-
 vi.mock('next/navigation', () => ({
     redirect: (url: string) => {
         throw new Error(`REDIRECT:${url}`);
     },
 }));
 
-const { createSessionAction, selectCompanyAction, switchCompanyAction, logoutAction } =
-    await import('./session');
+const { selectCompanyAction, switchCompanyAction, logoutAction } = await import('./session');
 
 beforeEach(() => {
     vi.clearAllMocks();
-});
-
-describe('createSessionAction', () => {
-    it('devolve o caminho guardado antes do login, como o do convite', async () => {
-        verifyToken.mockResolvedValue({ ok: true });
-        takeReturnPath.mockResolvedValue('/convites/abc');
-        expect(await createSessionAction('a.b.c')).toEqual({ ok: true, returnTo: '/convites/abc' });
-    });
-    it('ignora caminho de retorno que sai do app', async () => {
-        verifyToken.mockResolvedValue({ ok: true });
-        takeReturnPath.mockResolvedValue('//evil.test');
-        expect(await createSessionAction('a.b.c')).toEqual({ ok: true });
-    });
-    it('recusa token malformado sem chamar a API nem gravar cookie', async () => {
-        expect(await createSessionAction('<script>')).toEqual({ ok: false, reason: 'INVALID' });
-        expect(verifyToken).not.toHaveBeenCalled();
-        expect(writeToken).not.toHaveBeenCalled();
-    });
-
-    it.each(['INVALID', 'FORBIDDEN', 'UNAVAILABLE'] as const)(
-        'não grava cookie quando a API responde %s',
-        async reason => {
-            verifyToken.mockResolvedValue({ ok: false, reason });
-            expect(await createSessionAction('a.b.c')).toEqual({ ok: false, reason });
-            expect(writeToken).not.toHaveBeenCalled();
-        },
-    );
-
-    it('grava o token, limpa a empresa anterior e nunca devolve o token', async () => {
-        verifyToken.mockResolvedValue({ ok: true, session: {} });
-        const result = await createSessionAction('a.b.c');
-        expect(result).toEqual({ ok: true });
-        expect(writeToken).toHaveBeenCalledWith('a.b.c');
-        expect(clearTenantId).toHaveBeenCalled();
-    });
 });
 
 describe('selectCompanyAction', () => {

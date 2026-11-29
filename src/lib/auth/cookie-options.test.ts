@@ -4,7 +4,6 @@ import { cookieNames, sessionCookieOptions } from './cookie-options';
 describe('cookieNames', () => {
     it('usa o prefixo __Host- em produção', () => {
         expect(cookieNames(true)).toEqual({
-            token: '__Host-kontal-token',
             tenant: '__Host-kontal-tenant',
             returnTo: '__Host-kontal-return',
         });
@@ -12,7 +11,6 @@ describe('cookieNames', () => {
 
     it('usa nomes simples em desenvolvimento, sem HTTPS', () => {
         expect(cookieNames(false)).toEqual({
-            token: 'kontal-token',
             tenant: 'kontal-tenant',
             returnTo: 'kontal-return',
         });

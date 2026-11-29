@@ -24,25 +24,3 @@ export const profileInputSchema = z.strictObject({
         .transform(value => value || null)
         .nullable(),
 });
-
-export const sessionSchema = z.object({
-    user: z.object({
-        id: z.string(),
-        email: z.string(),
-        name: z.string(),
-        avatarUrl: z.string().nullable(),
-        phone: z.string().nullable(),
-    }),
-    isPlatformUser: z.boolean(),
-    platformRole: z.string().nullable(),
-    memberships: z.array(
-        z.object({
-            companyId: z.string(),
-            companyName: z.string(),
-            role: z.string(),
-            isActive: z.boolean(),
-        }),
-    ),
-});
-
-export type SessionBootstrap = z.infer<typeof sessionSchema>;

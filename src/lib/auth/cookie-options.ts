@@ -1,6 +1,3 @@
-/** Duração do cookie de token: um pouco abaixo da hora de validade do ID token do Firebase. */
-export const TOKEN_MAX_AGE_SECONDS = 55 * 60;
-
 /** Teto da sessão no auth: a empresa ativa vale o mesmo tempo. */
 export const SESSION_MAX_AGE_SECONDS = 14 * 24 * 60 * 60;
 
@@ -8,7 +5,6 @@ export const SESSION_MAX_AGE_SECONDS = 14 * 24 * 60 * 60;
 export function cookieNames(isProduction: boolean) {
     const prefix = isProduction ? '__Host-' : '';
     return {
-        token: `${prefix}kontal-token`,
         tenant: `${prefix}kontal-tenant`,
         returnTo: `${prefix}kontal-return`,
     };

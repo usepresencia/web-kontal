@@ -37,6 +37,7 @@ describe('proxy: páginas protegidas', () => {
         ['/home?x=1', '%2Fhome%3Fx%3D1'],
         ['/operacoes/pagar', '%2Foperacoes%2Fpagar'],
         ['/convites', '%2Fconvites'],
+        ['/acesso-email', '%2Facesso-email'],
     ])('%s vai ao login, guardando o caminho', (path, returnTo) => {
         const response = proxy(request(path));
         expect(response.status).toBe(307);
