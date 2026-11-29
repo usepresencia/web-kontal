@@ -6,7 +6,6 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const PUBLIC_PATHS = [
     '/api/auth',
-    '/sso-callback',
     '/sessao-expirada',
     '/erro-de-acesso',
     '/api/health',
@@ -37,6 +36,7 @@ export function proxy(request: NextRequest) {
 
     if (!isPublic(pathname) && !request.cookies.get(sessionCookieName())) {
         const login = new URL(loginPath(pathname + request.nextUrl.search), appUrl());
+        login.hash = 'entrar';
         const response = NextResponse.redirect(login);
         Object.entries(securityHeaders).forEach(([key, value]) => response.headers.set(key, value));
         return response;
