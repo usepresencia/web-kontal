@@ -90,6 +90,12 @@ describe('apiFetch', () => {
         );
     });
 
+    it('leva à escolha da empresa quando a API a exige', async () => {
+        jar.delete('kontal-tenant');
+        vi.stubGlobal('fetch', reply(403, { code: 'TENANT_REQUIRED', message: 'Falta.' }));
+        await expect(apiFetch('/titles', schema)).rejects.toThrow('REDIRECT:/empresa');
+    });
+
     it('leva a acesso negado quem a API não autoriza', async () => {
         vi.stubGlobal('fetch', reply(403));
         await expect(requireSession()).rejects.toThrow('REDIRECT:/acesso-negado');
