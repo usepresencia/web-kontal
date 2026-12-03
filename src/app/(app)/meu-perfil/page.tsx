@@ -23,6 +23,7 @@ import {
 } from '@/lib/api/schemas/reminder';
 import { membershipRoleLabel, tenantsSchema } from '@/lib/api/schemas/tenant';
 import { whatsappConnectionsSchema, whatsappOptionsSchema } from '@/lib/api/schemas/whatsapp';
+import { loadPlanLabel } from '@/lib/api/subscription';
 import { requireSession } from '@/lib/auth/session';
 import { readTenantId } from '@/lib/auth/session-cookies';
 import {
@@ -83,6 +84,7 @@ export default async function ProfilePage({
     remindersParams.set('painel', 'lembretes');
     const user = await requireSession();
     const company = await apiFetch('/company', companySchema);
+    const planLabel = await loadPlanLabel();
     const tenants = await apiFetch('/auth/tenants', tenantsSchema, { tenant: false });
     const tenantId = await readTenantId();
     const role = tenants.find(tenant => tenant.companyId === tenantId)?.role;
@@ -146,7 +148,12 @@ export default async function ProfilePage({
             </header>
             <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
                 <div className="min-w-0 space-y-6">
-                    <ProfileSummary user={user} companyName={company.name} roleLabel={roleLabel} />
+                    <ProfileSummary
+                        user={user}
+                        companyName={company.name}
+                        roleLabel={roleLabel}
+                        planLabel={planLabel}
+                    />
                     {section === 'notificacoes' && (
                         <nav aria-label="Menu de notificações" className="space-y-3">
                             {[
