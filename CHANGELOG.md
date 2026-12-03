@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.28](https://github.com/usepresencia/web-kontal/compare/v0.1.27...v0.1.28) (2026-12-03)
+
+### Features
+
+- **perfil:** mostrar o plano da assinatura do Kontal ([#155](https://github.com/usepresencia/web-kontal/issues/155)) ([33fbc9b](https://github.com/usepresencia/web-kontal/commit/33fbc9b34e962da60f6a2d8144bf22e17e06cc9a))
+
+### Bug Fixes
+
+- **proxy:** servir a prévia do Kontal aos robôs de link no lugar do login ([#157](https://github.com/usepresencia/web-kontal/issues/157)) ([3f514c2](https://github.com/usepresencia/web-kontal/commit/3f514c2263d655186b99f9598cf4b3f994f544b2))
+
 ### [0.1.27](https://github.com/usepresencia/web-kontal/compare/v0.1.26...v0.1.27) (2026-11-29)
 
 ### [0.1.26](https://github.com/usepresencia/web-kontal/compare/v0.1.25...v0.1.26) (2026-11-29)
