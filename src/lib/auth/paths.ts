@@ -6,6 +6,9 @@ export const ACCESS_DENIED_PATH = '/acesso-negado';
 
 export const SESSION_ENDED_PATH = '/sessao-expirada';
 
+/** Página pública que o proxy serve aos robôs de pré-visualização no lugar do login. */
+export const LINK_PREVIEW_PATH = '/previa';
+
 /** Cabeçalho em que o proxy informa ao servidor o caminho da página pedida. */
 export const REQUEST_PATH_HEADER = 'x-kontal-path';
 

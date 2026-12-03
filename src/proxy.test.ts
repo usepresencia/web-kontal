@@ -60,3 +60,53 @@ describe('proxy: páginas protegidas', () => {
         expect(response.status).toBe(200);
     });
 });
+
+describe('proxy: robôs de pré-visualização de link', () => {
+    const WHATSAPP = 'WhatsApp/2.23.20.0 A';
+    const bot = (path: string, userAgent = WHATSAPP, cookie?: string) =>
+        new NextRequest(APP + path, {
+            headers: { 'user-agent': userAgent, ...(cookie ? { cookie } : {}) },
+        });
+
+    it.each(['/home', '/meu-perfil?secao=notificacoes', '/operacoes/titulos/abc', '/'])(
+        '%s serve a página de pré-visualização no lugar do login',
+        path => {
+            const response = proxy(bot(path));
+            expect(response.status).toBe(200);
+            expect(response.headers.get('location')).toBeNull();
+            expect(response.headers.get('x-middleware-rewrite')).toBe(`${APP}/previa`);
+        },
+    );
+
+    it('mantém os cabeçalhos de segurança na página de pré-visualização', () => {
+        const response = proxy(bot('/home'));
+        expect(response.headers.get('content-security-policy')).toContain("default-src 'self'");
+        expect(response.headers.get('x-middleware-request-x-nonce')).toBeTruthy();
+    });
+
+    it.each(['facebookexternalhit/1.1', 'TelegramBot (like TwitterBot)', 'Twitterbot/1.0'])(
+        'vale também para %s',
+        userAgent => {
+            expect(proxy(bot('/home', userAgent)).headers.get('x-middleware-rewrite')).toBe(
+                `${APP}/previa`,
+            );
+        },
+    );
+
+    it('não muda as páginas públicas', () => {
+        const response = proxy(bot('/pagar/token-publico'));
+        expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+        expect(response.status).toBe(200);
+    });
+
+    it('não muda a página para quem tem sessão', () => {
+        const response = proxy(bot('/home', WHATSAPP, '__Host-web-kontal-session=abc'));
+        expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+    });
+
+    it('segue mandando o navegador comum ao login', () => {
+        const response = proxy(bot('/home', 'Mozilla/5.0 (Macintosh) Chrome/126.0 Safari/537.36'));
+        expect(response.status).toBe(307);
+        expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+    });
+});
