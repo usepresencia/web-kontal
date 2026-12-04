@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const plans = ['free', 'pro', 'team', 'business'] as const;
+const plans = ['trial', 'free', 'pro', 'team', 'business'] as const;
 
 export const subscriptionSchema = z.object({
     plan: z.enum(plans).nullable(),
@@ -10,6 +10,7 @@ export const subscriptionSchema = z.object({
 export type SubscriptionPlan = (typeof plans)[number];
 
 const PLAN_LABELS: Record<SubscriptionPlan, string> = {
+    trial: 'Período de teste',
     free: 'Grátis',
     pro: 'Kontal Pro',
     team: 'Kontal Equipe',
