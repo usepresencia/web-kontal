@@ -22,6 +22,7 @@ describe('subscriptionSchema', () => {
 
 describe('subscriptionPlanLabel', () => {
     it.each([
+        ['trial', 'Período de teste'],
         ['free', 'Grátis'],
         ['pro', 'Kontal Pro'],
         ['team', 'Kontal Equipe'],
