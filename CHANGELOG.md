@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.29](https://github.com/usepresencia/web-kontal/compare/v0.1.28...v0.1.29) (2026-12-04)
+
+### Features
+
+- **perfil:** mostrar o plano de teste da empresa ([#160](https://github.com/usepresencia/web-kontal/issues/160)) ([12a2f01](https://github.com/usepresencia/web-kontal/commit/12a2f012cec10f176766e9a00dd091d169420e8e))
+
 ### [0.1.28](https://github.com/usepresencia/web-kontal/compare/v0.1.27...v0.1.28) (2026-12-03)
 
 ### Features
