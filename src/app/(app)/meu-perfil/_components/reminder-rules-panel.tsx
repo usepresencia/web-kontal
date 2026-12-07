@@ -216,7 +216,7 @@ export function ReminderRulesPanel({
             <RuleColumn
                 kind="RECEIVABLE"
                 title="Contas a receber"
-                recipient="Quem recebe: o cliente, dono do título"
+                recipient="Quem recebe: o cliente do título, só quando há cobrança em aberto"
                 rules={rules.filter(rule => rule.kind === 'RECEIVABLE')}
                 events={events.filter(event => event.kind === 'RECEIVABLE')}
             />

@@ -8,6 +8,10 @@ export const TEMPLATE_USAGES = [
     'title_created',
     'title_settled',
     'charge',
+    'member_reminder_due',
+    'member_reminder_overdue',
+    'member_title_created',
+    'member_title_settled',
 ] as const;
 
 export type TemplateUsage = (typeof TEMPLATE_USAGES)[number];
@@ -16,11 +20,15 @@ export const TEMPLATE_USAGE_LABELS: Record<TemplateUsage, string> = {
     invitation: 'Convite de usuário',
     notification: 'Notificação contábil',
     consent: 'Pedido de consentimento',
-    reminder_due: 'Lembrete de vencimento',
-    reminder_overdue: 'Aviso de atraso',
-    title_created: 'Título criado',
-    title_settled: 'Pagamento confirmado',
+    reminder_due: 'Lembrete de vencimento ao cliente',
+    reminder_overdue: 'Aviso de atraso ao cliente',
+    title_created: 'Título criado ao cliente',
+    title_settled: 'Pagamento confirmado ao cliente',
     charge: 'Cobrança',
+    member_reminder_due: 'Lembrete de vencimento ao membro',
+    member_reminder_overdue: 'Aviso de atraso ao membro',
+    member_title_created: 'Título criado ao membro',
+    member_title_settled: 'Pagamento confirmado ao membro',
 };
 
 /** Indica se o vínculo devolvido pela API é de um uso conhecido. */
