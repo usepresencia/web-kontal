@@ -12,6 +12,7 @@ export const TEMPLATE_USAGES = [
     'member_reminder_overdue',
     'member_title_created',
     'member_title_settled',
+    'member_movement_pending',
 ] as const;
 
 export type TemplateUsage = (typeof TEMPLATE_USAGES)[number];
@@ -29,6 +30,7 @@ export const TEMPLATE_USAGE_LABELS: Record<TemplateUsage, string> = {
     member_reminder_overdue: 'Aviso de atraso ao membro',
     member_title_created: 'Título criado ao membro',
     member_title_settled: 'Pagamento confirmado ao membro',
+    member_movement_pending: 'Movimentação do banco pendente ao membro',
 };
 
 /** Indica se o vínculo devolvido pela API é de um uso conhecido. */
