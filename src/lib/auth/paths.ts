@@ -1,6 +1,7 @@
 export const LOGIN_PATH = '/api/auth/login';
 
-export const COMPANY_SELECTION_PATH = '/empresa';
+/** Rota que abre a empresa do usuário e segue para a página pedida ou para a home. */
+export const TENANT_ACTIVATION_PATH = '/api/tenant';
 
 export const ACCESS_DENIED_PATH = '/acesso-negado';
 

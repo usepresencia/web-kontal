@@ -9,7 +9,7 @@ import { appUrl, isSecureApp } from '@/lib/config/app-env';
 import { WebAuthError } from '@usepresencia/auth/web';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PAGES_WITHOUT_COMPANY = /^\/($|\?|(empresa|convites)($|[/?]))/;
+const PAGES_WITHOUT_COMPANY = /^\/($|\?|convites($|[/?]))/;
 
 function failurePath(error: unknown): string {
     const code = error instanceof WebAuthError ? error.code : undefined;
