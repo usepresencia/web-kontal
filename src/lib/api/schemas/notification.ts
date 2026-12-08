@@ -11,7 +11,16 @@ const NOTIFICATION_TYPES = [
     'PAYABLE_PAID',
 ] as const;
 /** Tipos que só aparecem na lista; não são configuráveis em preferências. */
-const LISTED_TYPES = [...NOTIFICATION_TYPES, 'SETTLEMENT_PENDING'] as const;
+const LISTED_TYPES = [
+    ...NOTIFICATION_TYPES,
+    'RECEIVABLE_DUE',
+    'RECEIVABLE_OVERDUE',
+    'RECEIVABLE_CREATED',
+    'RECEIVABLE_RECEIVED',
+    'SETTLEMENT_PENDING',
+    'MOVEMENT_PENDING',
+    'CONSENT_REQUEST',
+] as const;
 const notificationSchema = z.object({
     id: z.uuid(),
     title: z.string(),
