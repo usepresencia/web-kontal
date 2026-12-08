@@ -92,15 +92,15 @@ it('remove a seleção de envio sem excluir o template aprovado', async () => {
     expect(remove).not.toHaveBeenCalled();
 });
 
-it('oferece os oito usos e libera só os que a API calculou para o template', async () => {
+it('oferece os treze usos e libera só os que a API calculou para o template', async () => {
     render(<WhatsAppTemplatesPanel />);
     await openUsage();
     const disabled = async (name: string) => ((await box(name)) as HTMLButtonElement).disabled;
     expect(await disabled('Convite de usuário')).toBe(false);
-    expect(await disabled('Título criado')).toBe(false);
+    expect(await disabled('Título criado ao cliente')).toBe(false);
     expect(await disabled('Pedido de consentimento')).toBe(true);
     expect(await disabled('Cobrança')).toBe(true);
-    expect(screen.getAllByRole('checkbox')).toHaveLength(8);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(13);
 });
 
 it('template vinculado a dois usos mostra os dois, inclusive os feitos pelo Kontal', async () => {

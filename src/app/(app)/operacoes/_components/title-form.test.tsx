@@ -10,7 +10,14 @@ const render = (type: 'INCOME' | 'EXPENSE') =>
             <TitleForm
                 action={vi.fn()}
                 type={type}
-                parties={[{ value: 'pt1', label: 'Copel', defaultPresetId: 'p1' }]}
+                parties={[
+                    {
+                        value: 'pt1',
+                        label: 'Copel',
+                        defaultPresetId: 'p1',
+                        document: '52998224725',
+                    },
+                ]}
                 presets={[{ value: 'p1', label: 'Padrão', defaultAccountId: null }]}
                 destinationAccounts={[{ value: 'a1', label: '1.2 Estoque' }]}
                 financialAccounts={[{ value: 'c1', label: '1.1 Caixa' }]}
@@ -74,7 +81,14 @@ describe('TitleForm', () => {
                 <TitleForm
                     action={vi.fn()}
                     type="EXPENSE"
-                    parties={[{ value: 'pt1', label: 'Copel', defaultPresetId: 'p1' }]}
+                    parties={[
+                        {
+                            value: 'pt1',
+                            label: 'Copel',
+                            defaultPresetId: 'p1',
+                            document: '52998224725',
+                        },
+                    ]}
                     presets={[{ value: 'p1', label: 'Padrão', defaultAccountId: 'a1' }]}
                     destinationAccounts={[{ value: 'a1', label: '1.2 Estoque' }]}
                     financialAccounts={[{ value: 'c1', label: '1.1 Caixa' }]}
@@ -96,7 +110,14 @@ const renderOpening = (type: 'INCOME' | 'EXPENSE') =>
             <TitleForm
                 action={vi.fn()}
                 type={type}
-                parties={[{ value: 'pt1', label: 'Copel', defaultPresetId: 'p1' }]}
+                parties={[
+                    {
+                        value: 'pt1',
+                        label: 'Copel',
+                        defaultPresetId: 'p1',
+                        document: '52998224725',
+                    },
+                ]}
                 presets={[{ value: 'p1', label: 'Padrão', defaultAccountId: null }]}
                 financialAccounts={[{ value: 'c1', label: '1.1 Caixa' }]}
                 opening
@@ -114,7 +135,14 @@ const withCharge = (
             <TitleForm
                 action={vi.fn()}
                 type={type}
-                parties={[{ value: 'pt1', label: 'Cliente', defaultPresetId: 'p1' }]}
+                parties={[
+                    {
+                        value: 'pt1',
+                        label: 'Cliente',
+                        defaultPresetId: 'p1',
+                        document: '52998224725',
+                    },
+                ]}
                 presets={[{ value: 'p1', label: 'Padrão', defaultAccountId: null }]}
                 financialAccounts={[{ value: 'c1', label: '1.1 Caixa' }]}
                 chargeOptions={options}
@@ -198,7 +226,14 @@ const renderSeries = (type: 'INCOME' | 'EXPENSE') =>
             <TitleForm
                 action={vi.fn()}
                 type={type}
-                parties={[{ value: 'pt1', label: 'Copel', defaultPresetId: 'p1' }]}
+                parties={[
+                    {
+                        value: 'pt1',
+                        label: 'Copel',
+                        defaultPresetId: 'p1',
+                        document: '52998224725',
+                    },
+                ]}
                 presets={[{ value: 'p1', label: 'Padrão', defaultAccountId: null }]}
                 financialAccounts={[{ value: 'c1', label: '1.1 Caixa' }]}
                 series

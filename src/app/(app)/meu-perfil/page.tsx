@@ -1,5 +1,6 @@
 import {
     loadAsaasAccountOptionsAction,
+    loadAsaasFeeAccountOptionsAction,
     loadAsaasIntegrationAction,
     loadAsaasReadinessAction,
     loadPendingSettlementsAction,
@@ -276,6 +277,7 @@ export default async function ProfilePage({
                                     <AsaasIntegrationCard
                                         integration={asaas.integration}
                                         accounts={asaas.accounts}
+                                        feeAccounts={asaas.feeAccounts}
                                         readiness={asaas.readiness}
                                         pending={asaas.pending}
                                     />
@@ -383,12 +385,13 @@ export default async function ProfilePage({
 
 /** Dados da aba Integrações: a conexão atual, as contas de caixa e o que ainda precisa de correção. */
 async function loadAsaasPanelData() {
-    const [integration, accounts] = await Promise.all([
+    const [integration, accounts, feeAccounts] = await Promise.all([
         loadAsaasIntegrationAction(),
         loadAsaasAccountOptionsAction(),
+        loadAsaasFeeAccountOptionsAction(),
     ]);
     const [readiness, pending] = integration
         ? await Promise.all([loadAsaasReadinessAction(), loadPendingSettlementsAction()])
         : [[], []];
-    return { integration, accounts, readiness, pending };
+    return { integration, accounts, feeAccounts, readiness, pending };
 }

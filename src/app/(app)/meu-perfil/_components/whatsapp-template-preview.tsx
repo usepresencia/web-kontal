@@ -1,11 +1,30 @@
+import { cn } from '@/lib/_utils/cn';
 import type { TemplateButton } from '@/lib/api/schemas/whatsapp-template';
 import { FileText, ImageIcon } from 'lucide-react';
+import { formatWhatsAppBody } from '../_utils/whatsapp-text-format';
 
 const AUTH_BODY = 'Seu código de confirmação é {{1}}. Não compartilhe este código.';
 
 /** Texto do corpo com as variáveis trocadas pelos exemplos já informados. */
 function fillExamples(body: string, examples: Record<number, string>): string {
     return body.replace(/\{\{(\d+)\}\}/g, (match, n) => examples[Number(n)] || match);
+}
+
+/** Corpo com o título e as marcações de negrito e itálico do WhatsApp. */
+function FormattedBody({ text, hasHeader }: { text: string; hasHeader: boolean }) {
+    return formatWhatsAppBody(text, hasHeader).map((line, lineIndex) => (
+        <span key={lineIndex}>
+            {lineIndex > 0 && '\n'}
+            {line.map((segment, index) => (
+                <span
+                    key={index}
+                    className={cn(segment.bold && 'font-semibold', segment.italic && 'italic')}
+                >
+                    {segment.text}
+                </span>
+            ))}
+        </span>
+    ));
 }
 
 /** Prévia aproximada de como a mensagem do template aparece no WhatsApp. */
@@ -48,9 +67,16 @@ export function WhatsAppTemplatePreview({
                     </div>
                 )}
                 <p className="text-sm break-words whitespace-pre-wrap">
-                    {auth
-                        ? AUTH_BODY
-                        : fillExamples(body, examples) || 'Sua mensagem aparecerá aqui.'}
+                    {auth ? (
+                        AUTH_BODY
+                    ) : body ? (
+                        <FormattedBody
+                            text={fillExamples(body, examples)}
+                            hasHeader={headerMode === 'TEXT' && !!headerText}
+                        />
+                    ) : (
+                        'Sua mensagem aparecerá aqui.'
+                    )}
                 </p>
                 {!auth && footer && (
                     <p className="text-muted-foreground text-xs break-words">{footer}</p>

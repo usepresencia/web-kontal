@@ -60,6 +60,16 @@ describe('apiFetch', () => {
         );
     });
 
+    it('aceita resposta 200 sem corpo quando o schema espera undefined', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => new Response(null, { status: 200 })),
+        );
+        await expect(apiFetch('/company/bank-movements/x/link-title', z.undefined())).resolves.toBe(
+            undefined,
+        );
+    });
+
     it('vai à sessão expirada quando ela acabou, sem chamar a API', async () => {
         const fetch = reply(200);
         vi.stubGlobal('fetch', fetch);
@@ -113,7 +123,7 @@ describe('apiFetch', () => {
     it('leva à escolha da empresa quando a API a exige', async () => {
         jar.delete('kontal-tenant');
         vi.stubGlobal('fetch', reply(403, { code: 'TENANT_REQUIRED', message: 'Falta.' }));
-        await expect(apiFetch('/titles', schema)).rejects.toThrow('REDIRECT:/empresa');
+        await expect(apiFetch('/titles', schema)).rejects.toThrow('REDIRECT:/api/tenant');
     });
 
     it('leva a acesso negado quem a API não autoriza', async () => {

@@ -27,6 +27,7 @@ export function ConnectedView({
     integration,
     webhook,
     accounts,
+    feeAccounts,
     busy,
     onTest,
     onReconnect,
@@ -36,6 +37,7 @@ export function ConnectedView({
     integration: AsaasIntegration;
     webhook: AsaasIntegration['webhook'];
     accounts: Option[];
+    feeAccounts: Option[];
     busy: boolean;
     onTest: () => void;
     onReconnect: () => void;
@@ -43,16 +45,20 @@ export function ConnectedView({
         methods?: AsaasMethod[];
         chargeByDefault?: boolean;
         cashAccountId?: string;
+        feeAccountId?: string | null;
     }) => void;
     onRemove: () => void;
 }) {
     const [methods, setMethods] = useState(integration.methods);
     const [chargeByDefault, setChargeByDefault] = useState(integration.chargeByDefault);
     const [cashAccountId, setCashAccountId] = useState(integration.cashAccountId);
+    const [feeAccountId, setFeeAccountId] = useState(integration.feeAccountId ?? '');
+    const feeChanged = feeAccountId !== (integration.feeAccountId ?? '');
     const changed =
         !sameList(methods, integration.methods) ||
         chargeByDefault !== integration.chargeByDefault ||
-        cashAccountId !== integration.cashAccountId;
+        cashAccountId !== integration.cashAccountId ||
+        feeChanged;
     return (
         <div className="space-y-5">
             <div className="bg-background space-y-1 rounded-2xl p-4 text-sm">
@@ -91,6 +97,25 @@ export function ConnectedView({
                 className={FILTER_PILL_CLASS}
                 disabled={busy}
             />
+            <div className="space-y-1">
+                <PillCombobox
+                    label="Conta de tarifas do banco"
+                    ariaLabel="Conta de tarifas do banco"
+                    name="feeAccountId"
+                    value={feeAccountId}
+                    onChange={setFeeAccountId}
+                    options={feeAccounts}
+                    allowEmpty
+                    emptyLabel="Nenhuma"
+                    placeholder="Nenhuma"
+                    className={FILTER_PILL_CLASS}
+                    disabled={busy}
+                />
+                <p className="text-muted-foreground text-xs">
+                    Com a conta configurada, o Kontal lança sozinho as tarifas do Asaas (despesa na
+                    conta escolhida, saída do caixa) e reprocessa as que ficaram paradas.
+                </p>
+            </div>
             <div className="flex items-center gap-3 text-sm font-medium">
                 <SwitchField
                     checked={chargeByDefault}
@@ -115,6 +140,7 @@ export function ConnectedView({
                             ...(cashAccountId === integration.cashAccountId
                                 ? {}
                                 : { cashAccountId }),
+                            ...(feeChanged ? { feeAccountId: feeAccountId || null } : {}),
                         })
                     }
                 >

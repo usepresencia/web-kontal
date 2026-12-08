@@ -20,6 +20,7 @@ const connected = (overrides: Partial<AsaasIntegration> = {}): AsaasIntegration 
     status: 'CONNECTED',
     webhookStatus: 'OK',
     simulated: false,
+    feeAccountId: null,
     ...overrides,
 });
 const pendingItem = {
@@ -34,7 +35,7 @@ const pendingItem = {
     amount: '10.00',
     createdAt: '2026-11-14T10:00:00.000Z',
 } as PendingSettlement;
-const base = { accounts: [], readiness: [], pending: [] };
+const base = { accounts: [], feeAccounts: [], readiness: [], pending: [] };
 
 describe('AsaasIntegrationCard', () => {
     it('mostra o logo do Asaas, o nome e o estado, com o painel recolhido', () => {

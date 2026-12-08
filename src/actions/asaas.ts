@@ -38,6 +38,7 @@ const updateSchema = z
         methods: methods.optional(),
         chargeByDefault: z.boolean().optional(),
         cashAccountId: z.uuid().optional(),
+        feeAccountId: z.uuid().nullable().optional(),
     })
     .refine(body => Object.keys(body).length > 0);
 
@@ -109,6 +110,21 @@ export async function loadAsaasAccountOptionsAction(): Promise<{ value: string; 
                 account.accountType === 'ANALYTIC' &&
                 account.isActive &&
                 account.nature === 'ASSET',
+        )
+        .map(account => ({ value: account.id, label: `${account.code} ${account.name}` }));
+}
+
+/** Contas analíticas de despesa ativas, para escolher a conta das tarifas do banco. */
+export async function loadAsaasFeeAccountOptionsAction(): Promise<
+    { value: string; label: string }[]
+> {
+    const accounts = await apiFetchAllPages('/billing-accounts', accountPageSchema);
+    return accounts
+        .filter(
+            account =>
+                account.accountType === 'ANALYTIC' &&
+                account.isActive &&
+                account.nature === 'EXPENSE',
         )
         .map(account => ({ value: account.id, label: `${account.code} ${account.name}` }));
 }
