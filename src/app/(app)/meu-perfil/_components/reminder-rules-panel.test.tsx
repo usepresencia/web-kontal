@@ -129,7 +129,11 @@ it('cada card expande e recolhe sem afetar o outro', () => {
 it('diz quem recebe cada tipo e quantas regras tem', () => {
     render(<ReminderRulesPanel rules={RULES} />);
     expect(within(payable()).getByText('Quem recebe: você, dono da empresa')).toBeDefined();
-    expect(within(receivable()).getByText('Quem recebe: o cliente, dono do título')).toBeDefined();
+    expect(
+        within(receivable()).getByText(
+            'Quem recebe: o cliente do título, só quando há cobrança em aberto',
+        ),
+    ).toBeDefined();
     expect(within(payable()).getByText('2 regras')).toBeDefined();
     expect(within(receivable()).getByText('5 regras')).toBeDefined();
 });
