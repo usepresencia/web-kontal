@@ -14,7 +14,7 @@ import { z } from 'zod';
 export type MovementActionResult = { ok: true } | { ok: false; message: string; reload: boolean };
 
 const INVALID = { ok: false, message: 'Confira os dados informados.', reload: false } as const;
-const OURS = ['BANK_MOVEMENT_', 'ASAAS_ACCOUNT_', 'PERIOD_CLOSED', 'VALIDATION_ERROR', 'TITLE_'];
+const OURS = ['BANK_MOVEMENT_', 'BANK_ACCOUNT_', 'PERIOD_CLOSED', 'VALIDATION_ERROR', 'TITLE_'];
 
 /**
  * Erro da API vira mensagem para a tela: os códigos da conciliação mostram o texto da API; os

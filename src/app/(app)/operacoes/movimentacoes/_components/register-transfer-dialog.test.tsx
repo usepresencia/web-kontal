@@ -87,7 +87,7 @@ describe('RegisterTransferDialog', () => {
     });
 
     it.each([
-        ['ASAAS_ACCOUNT_INVALID', 'Escolha uma conta diferente do caixa do banco.'],
+        ['BANK_ACCOUNT_INVALID', 'Escolha uma conta diferente do caixa do banco.'],
         ['PERIOD_CLOSED', 'O período contábil está fechado.'],
     ])('erro %s mostra a mensagem da API e mantém o diálogo aberto', async (_code, message) => {
         vi.mocked(registerMovementTransferAction).mockResolvedValue({
