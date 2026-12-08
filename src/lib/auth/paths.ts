@@ -5,6 +5,15 @@ export const TENANT_ACTIVATION_PATH = '/api/tenant';
 
 export const ACCESS_DENIED_PATH = '/acesso-negado';
 
+/** Página que avisa que a empresa escolhida não tem ambiente no Kontal. */
+export const NO_ENVIRONMENT_PATH = '/sem-ambiente';
+
+/** Rota que abre a empresa informada em `empresa`, como a escolhida na tela de produtos do auth. */
+export const tenantActivationPath = (companyId?: string) =>
+    companyId
+        ? `${TENANT_ACTIVATION_PATH}?empresa=${encodeURIComponent(companyId)}`
+        : TENANT_ACTIVATION_PATH;
+
 export const SESSION_ENDED_PATH = '/sessao-expirada';
 
 /** Página pública que o proxy serve aos robôs de pré-visualização no lugar do login. */

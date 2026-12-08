@@ -12,12 +12,12 @@ Next.js 16 + React 19 sobre a [`api-kontal`](https://github.com/usepresencia/api
 ```
 src/
   app/
-    (auth)/                  entrada: /convites, /acesso-negado, /erro-de-acesso
+    (auth)/                  entrada: /convites, /acesso-negado, /sem-ambiente, /erro-de-acesso
     (app)/<rota>/            telas autenticadas, com o layout do shell
       _components/ _hooks/ _utils/   exclusivos da rota
     (dev)/design             conferência do tema (só em desenvolvimento)
     api/auth/                inicia (login) e conclui (callback) o login no auth
-    api/tenant/              abre a empresa do usuário (a do cookie ou a primeira ativa) e segue para a home
+    api/tenant/              abre a empresa do usuário (a de `?empresa=`, a do cookie ou a primeira ativa) e segue para a home
   actions/                   Server Actions (tudo que escreve na API)
   lib/
     _components/             componentes compartilhados (ui/, shell/, paginação...)
@@ -89,6 +89,7 @@ antes de chegar à tela.
 | Página protegida sem sessão | `/api/auth/login`, que leva ao auth e volta por `/api/auth/callback` ao caminho pedido, passando por `/api/tenant`, que abre a empresa quando a página depende dela |
 | Sessão encerrada ou vencida | `/sessao-expirada` reinicia o login                                                                                                                                 |
 | API recusa o token          | `/sessao-expirada?motivo=recusada`, que espera o clique                                                                                                             |
+| Empresa sem ambiente        | `/sem-ambiente`, com a volta para o login do auth                                                                                                                   |
 | Sem acesso ao Kontal        | `/acesso-negado`, com a opção de sair                                                                                                                               |
 | Auth ou Redis fora do ar    | Aviso de indisponibilidade, sem encerrar a sessão                                                                                                                   |
 | Sair                        | Encerra a sessão local e a central, sem confirmação, e volta ao login                                                                                               |
