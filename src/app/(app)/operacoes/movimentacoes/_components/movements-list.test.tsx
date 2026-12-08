@@ -1,7 +1,14 @@
 import type { BankMovement } from '@/lib/api/schemas/bank-movement';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { MovementsList } from './movements-list';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock('@/actions/bank-movements', () => ({
+    ignoreMovementAction: vi.fn(),
+    linkMovementTitleAction: vi.fn(),
+    registerMovementFeeAction: vi.fn(),
+}));
 
 const base: Omit<BankMovement, 'id'> = {
     occurredAt: '2026-12-08T00:00:00.000Z',

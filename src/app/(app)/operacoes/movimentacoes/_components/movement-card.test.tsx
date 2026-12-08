@@ -1,7 +1,14 @@
 import type { BankMovement } from '@/lib/api/schemas/bank-movement';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { MovementCard } from './movement-card';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock('@/actions/bank-movements', () => ({
+    ignoreMovementAction: vi.fn(),
+    linkMovementTitleAction: vi.fn(),
+    registerMovementFeeAction: vi.fn(),
+}));
 
 const movement = (patch: Partial<BankMovement> = {}): BankMovement => ({
     id: '3f1c2b4e-5a6d-4e7f-8a9b-0c1d2e3f4a5b',
