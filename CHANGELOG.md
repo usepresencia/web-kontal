@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.31](https://github.com/usepresencia/web-kontal/compare/v0.1.30...v0.1.31) (2026-12-08)
+
+### Bug Fixes
+
+- **notificacoes:** aceitar na lista os tipos de aviso que a API envia ([02853d8](https://github.com/usepresencia/web-kontal/commit/02853d8d40b25e733d8f76177b8882bc59ca2adb))
+
 ### [0.1.30](https://github.com/usepresencia/web-kontal/compare/v0.1.29...v0.1.30) (2026-12-08)
 
 ### Features
