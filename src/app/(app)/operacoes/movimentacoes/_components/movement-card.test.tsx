@@ -45,6 +45,13 @@ describe('MovementCard', () => {
         expect(markup).toContain('Cobrança recebida');
     });
 
+    it('mostra o selo do banco de origem e o omite quando a api não informa', () => {
+        const html = (patch?: Partial<BankMovement>) =>
+            renderToStaticMarkup(<MovementCard movement={movement(patch)} />);
+        expect(html({ provider: 'ASAAS' })).toContain('>Asaas<');
+        expect(html()).not.toContain('>Asaas<');
+    });
+
     it('a data usa o dia da API, sem deslocar pelo fuso', () => {
         expect(html({ occurredAt: '2026-12-01T00:00:00.000Z' })).toContain('01/12/2026');
         expect(html({ occurredAt: '2026-12-31T23:59:59.000Z' })).toContain('31/12/2026');
