@@ -8,7 +8,11 @@ vi.mock('@/actions/bank-movements', () => ({
     ignoreMovementAction: vi.fn(),
     linkMovementTitleAction: vi.fn(),
     registerMovementFeeAction: vi.fn(),
+    createMovementTitleAction: vi.fn(),
+    registerMovementTransferAction: vi.fn(),
+    loadTransferAccountsAction: vi.fn(async () => []),
 }));
+vi.mock('../../_hooks/use-title-form-options', () => ({ useTitleFormOptions: () => null }));
 
 const movement = (patch: Partial<BankMovement> = {}): BankMovement => ({
     id: '3f1c2b4e-5a6d-4e7f-8a9b-0c1d2e3f4a5b',

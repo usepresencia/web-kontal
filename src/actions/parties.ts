@@ -74,7 +74,13 @@ export async function getPartyFormOptionsAction(): Promise<{ value: string; labe
     }
 }
 
-export type PartyOption = { value: string; label: string; defaultPresetId: string | null };
+export type PartyOption = {
+    value: string;
+    label: string;
+    defaultPresetId: string | null;
+    /** CPF ou CNPJ só com dígitos, para achar a parte pelo documento do banco. */
+    document?: string;
+};
 
 /** Clientes ou fornecedores ativos que podem ter títulos do tipo (a pagar: fornecedores; a receber: clientes). */
 export async function getTitlePartiesAction(type: 'INCOME' | 'EXPENSE'): Promise<PartyOption[]> {
@@ -88,6 +94,7 @@ export async function getTitlePartiesAction(type: 'INCOME' | 'EXPENSE'): Promise
                 value: party.id,
                 label: party.name,
                 defaultPresetId: party.defaultPresetId,
+                document: party.document,
             }));
     } catch (error) {
         if (error instanceof ApiError && error.status < 500) return [];

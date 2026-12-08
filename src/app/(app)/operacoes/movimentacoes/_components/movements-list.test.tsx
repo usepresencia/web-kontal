@@ -8,7 +8,11 @@ vi.mock('@/actions/bank-movements', () => ({
     ignoreMovementAction: vi.fn(),
     linkMovementTitleAction: vi.fn(),
     registerMovementFeeAction: vi.fn(),
+    createMovementTitleAction: vi.fn(),
+    registerMovementTransferAction: vi.fn(),
+    loadTransferAccountsAction: vi.fn(async () => []),
 }));
+vi.mock('../../_hooks/use-title-form-options', () => ({ useTitleFormOptions: () => null }));
 
 const base: Omit<BankMovement, 'id'> = {
     occurredAt: '2026-12-08T00:00:00.000Z',

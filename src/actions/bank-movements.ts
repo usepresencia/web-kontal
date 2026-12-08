@@ -1,4 +1,5 @@
 'use server';
+import { loadAsaasAccountOptionsAction } from '@/actions/asaas';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import {
@@ -97,4 +98,9 @@ export async function createMovementTitleAction(
     const parsed = createSchema.safeParse(input);
     if (!parsed.success) return INVALID;
     return decide(id, 'create-title', parsed.data, 'Não foi possível criar o título.');
+}
+
+/** Contas analíticas, ativas e de ativo, para escolher o outro lado de uma transferência. */
+export async function loadTransferAccountsAction(): Promise<{ value: string; label: string }[]> {
+    return loadAsaasAccountOptionsAction();
 }
