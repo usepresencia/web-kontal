@@ -2,6 +2,7 @@ import { ShellContent } from '@/lib/_components/shell/content';
 import { Sidebar } from '@/lib/_components/shell/sidebar';
 import { apiFetch } from '@/lib/api/client';
 import { tenantsSchema } from '@/lib/api/schemas/tenant';
+import { TENANT_ACTIVATION_PATH } from '@/lib/auth/paths';
 import { isPlatformAdmin, requireSession } from '@/lib/auth/session';
 import { readTenantId } from '@/lib/auth/session-cookies';
 import { redirect } from 'next/navigation';
@@ -9,11 +10,11 @@ import { redirect } from 'next/navigation';
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
     const me = await requireSession();
     const tenantId = await readTenantId();
-    if (!tenantId) redirect('/empresa');
+    if (!tenantId) redirect(TENANT_ACTIVATION_PATH);
 
     const tenants = await apiFetch('/auth/tenants', tenantsSchema, { tenant: false });
     const company = tenants.find(tenant => tenant.companyId === tenantId && tenant.isActive);
-    if (!company) redirect('/empresa');
+    if (!company) redirect(TENANT_ACTIVATION_PATH);
 
     return (
         <div className="bg-sidebar flex h-screen flex-col overflow-hidden md:flex-row print:block print:h-auto print:overflow-visible">

@@ -45,7 +45,7 @@ describe('GET /api/auth/callback', () => {
         expect(response.headers.get('set-cookie')).toContain('Max-Age=600');
     });
 
-    it.each([undefined, '/', '/empresa', '/convites', '/convites/abc'])(
+    it.each([undefined, '/', '/convites', '/convites/abc'])(
         'não guarda %s, que não depende de empresa',
         async returnTo => {
             auth.finishLogin.mockResolvedValue({ ...finished, returnTo });

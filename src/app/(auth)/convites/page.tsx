@@ -23,8 +23,8 @@ export default async function InvitationsPage() {
                     Você não tem convites pendentes.
                 </p>
             )}
-            <Link href="/empresa" className="text-muted-foreground text-center text-sm underline">
-                Escolher uma empresa
+            <Link href="/" className="text-muted-foreground text-center text-sm underline">
+                Abrir o Kontal
             </Link>
             <BackToLogin />
         </main>

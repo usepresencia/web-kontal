@@ -1,5 +1,5 @@
 import { accessToken, sessionEndedFromHere } from '@/lib/auth/current-session';
-import { COMPANY_SELECTION_PATH } from '@/lib/auth/paths';
+import { TENANT_ACTIVATION_PATH } from '@/lib/auth/paths';
 import { readTenantId } from '@/lib/auth/session-cookies';
 import { kontalApiUrl } from '@/lib/config/env';
 import { redirect } from 'next/navigation';
@@ -74,7 +74,7 @@ export async function apiFetch<S extends z.ZodType>(
     if (response.status === 401) redirect(await sessionEndedFromHere('recusada'));
     if (!response.ok) {
         const { code, message, fieldErrors } = await readError(response);
-        if (code === 'TENANT_REQUIRED') redirect(COMPANY_SELECTION_PATH);
+        if (code === 'TENANT_REQUIRED') redirect(TENANT_ACTIVATION_PATH);
         throw new ApiError(response.status, code, message, fieldErrors);
     }
 
