@@ -10,6 +10,8 @@ export const asaasIntegrationSchema = z.object({
     methods: z.array(asaasMethodSchema),
     chargeByDefault: z.boolean(),
     cashAccountId: z.uuid(),
+    /** Conta de despesa das tarifas do banco; nula enquanto não configurada. */
+    feeAccountId: z.uuid().nullable(),
     status: z.enum(['CONNECTED', 'ERROR', 'DISCONNECTED']),
     webhookStatus: z.enum(['OK', 'MANUAL', 'ERROR']),
     /** Asaas simulado pela API (somente desenvolvimento). */

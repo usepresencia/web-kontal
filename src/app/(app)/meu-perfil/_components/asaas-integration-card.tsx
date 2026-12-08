@@ -30,11 +30,13 @@ function AsaasLogo() {
 export function AsaasIntegrationCard({
     integration,
     accounts,
+    feeAccounts,
     readiness,
     pending,
 }: {
     integration: AsaasIntegration | null;
     accounts: { value: string; label: string }[];
+    feeAccounts: { value: string; label: string }[];
     readiness: PresetReadiness[];
     pending: PendingSettlement[];
 }) {
@@ -68,6 +70,7 @@ export function AsaasIntegrationCard({
             <AsaasPanel
                 integration={integration}
                 accounts={accounts}
+                feeAccounts={feeAccounts}
                 readiness={readiness}
                 pending={pending}
             />
