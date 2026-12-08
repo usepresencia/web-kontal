@@ -11,12 +11,11 @@ import { PillCombobox } from '@/lib/_components/pill-combobox';
 import { Button } from '@/lib/_components/ui/button';
 import { ConfirmationDialog } from '@/lib/_components/ui/confirmation-dialog';
 import { formatAmount } from '@/lib/_utils/money';
-import { notify } from '@/lib/_utils/notify';
 import { PAYMENT_METHOD_LABELS, formatDate } from '@/lib/_utils/title-labels';
 import type { BankMovement, MovementPaymentMethod } from '@/lib/api/schemas/bank-movement';
 import { Link2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useMovementDecision } from '../_hooks/use-movement-decision';
 import { CreateTitleDialog } from './create-title-dialog';
 import { RegisterTransferDialog } from './register-transfer-dialog';
 
@@ -27,8 +26,7 @@ const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]
 
 /** Ações que o dono pode tomar sobre uma movimentação pendente. */
 export function MovementActions({ movement }: { movement: BankMovement }) {
-    const router = useRouter();
-    const [busy, setBusy] = useState(false);
+    const { busy, decide } = useMovementDecision();
     const [confirm, setConfirm] = useState<'ignore' | 'fee' | 'create' | 'transfer' | null>(null);
     const [linking, setLinking] = useState<string | null>(null);
     const [method, setMethod] = useState('');
@@ -36,15 +34,7 @@ export function MovementActions({ movement }: { movement: BankMovement }) {
     const titles = refund ? [] : (movement.suggestions?.titles ?? []);
 
     const run = async (task: () => Promise<MovementActionResult>, success: string) => {
-        setBusy(true);
-        try {
-            const result = await task();
-            if (result.ok) notify('success', success);
-            else notify('error', result.message);
-            if (result.ok || result.reload) router.refresh();
-        } finally {
-            setBusy(false);
-        }
+        await decide(task, success);
     };
 
     const link = (titleId: string) =>

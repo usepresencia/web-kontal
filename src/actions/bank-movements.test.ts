@@ -117,7 +117,7 @@ describe('decisões sobre a movimentação', () => {
     });
 
     it.each([
-        [400, 'ASAAS_ACCOUNT_INVALID', 'Configure a conta de tarifas antes de registrar tarifas.'],
+        [400, 'BANK_ACCOUNT_INVALID', 'Configure a conta de tarifas antes de registrar tarifas.'],
         [409, 'PERIOD_CLOSED', 'O período contábil está fechado.'],
         [400, 'VALIDATION_ERROR', 'O banco não informou o meio de pagamento; escolha um.'],
     ])('%s %s mostra a mensagem da API sem recarregar', async (status, code, message) => {

@@ -79,7 +79,7 @@ export type PartyOption = {
     label: string;
     defaultPresetId: string | null;
     /** CPF ou CNPJ só com dígitos, para achar a parte pelo documento do banco. */
-    document?: string;
+    document: string;
 };
 
 /** Clientes ou fornecedores ativos que podem ter títulos do tipo (a pagar: fornecedores; a receber: clientes). */
