@@ -24,6 +24,20 @@ describe('notificationPageSchema', () => {
         expect(notificationPageSchema.safeParse(page('SETTLEMENT_PENDING')).success).toBe(true);
     });
 
+    it('aceita o aviso de movimentação do banco pendente', () => {
+        expect(notificationPageSchema.safeParse(page('MOVEMENT_PENDING')).success).toBe(true);
+    });
+
+    it.each([
+        'RECEIVABLE_DUE',
+        'RECEIVABLE_OVERDUE',
+        'RECEIVABLE_CREATED',
+        'RECEIVABLE_RECEIVED',
+        'CONSENT_REQUEST',
+    ])('aceita o tipo %s que a API envia na lista', type => {
+        expect(notificationPageSchema.safeParse(page(type)).success).toBe(true);
+    });
+
     it('continua recusando tipo desconhecido', () => {
         expect(notificationPageSchema.safeParse(page('OUTRO')).success).toBe(false);
     });
