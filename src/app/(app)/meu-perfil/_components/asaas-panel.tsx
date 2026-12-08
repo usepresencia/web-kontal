@@ -24,11 +24,13 @@ type Option = { value: string; label: string };
 export function AsaasPanel({
     integration,
     accounts,
+    feeAccounts,
     readiness,
     pending,
 }: {
     integration: AsaasIntegration | null;
     accounts: Option[];
+    feeAccounts: Option[];
     readiness: PresetReadiness[];
     pending: PendingSettlement[];
 }) {
@@ -81,6 +83,7 @@ export function AsaasPanel({
                     key={current.id + current.apiKeyLast4}
                     integration={current}
                     accounts={accounts}
+                    feeAccounts={feeAccounts}
                     busy={busy}
                     webhook={webhook}
                     onTest={() => run(testAsaasAction, data => setCurrent(data))}

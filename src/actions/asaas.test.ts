@@ -83,3 +83,49 @@ describe('pendências sem correção por conta', () => {
         expect(apiFetch).not.toHaveBeenCalled();
     });
 });
+
+describe('conta de tarifas da integração', () => {
+    const FEE = '44444444-4444-4444-8444-444444444444';
+
+    it('atualiza com a conta de tarifas ou com null para limpar', async () => {
+        apiFetch.mockResolvedValue({});
+        await actions.updateAsaasAction({ feeAccountId: FEE });
+        await actions.updateAsaasAction({ feeAccountId: null });
+        expect(apiFetch.mock.calls[0][2]).toEqual({
+            method: 'PATCH',
+            body: { feeAccountId: FEE },
+        });
+        expect(apiFetch.mock.calls[1][2]).toEqual({
+            method: 'PATCH',
+            body: { feeAccountId: null },
+        });
+    });
+
+    it('recusa conta que não é UUID sem chamar a API', async () => {
+        await expect(actions.updateAsaasAction({ feeAccountId: 'x' })).resolves.toMatchObject({
+            ok: false,
+        });
+        expect(apiFetch).not.toHaveBeenCalled();
+    });
+
+    it('as opções são só contas analíticas, ativas e de despesa', async () => {
+        const account = (id: string, patch: Record<string, unknown>) => ({
+            id,
+            code: '4.1',
+            name: 'Conta',
+            accountType: 'ANALYTIC',
+            isActive: true,
+            nature: 'EXPENSE',
+            ...patch,
+        });
+        apiFetchAllPages.mockResolvedValue([
+            account('a1', { name: 'Tarifas' }),
+            account('a2', { nature: 'ASSET' }),
+            account('a3', { accountType: 'SYNTHETIC' }),
+            account('a4', { isActive: false }),
+        ]);
+        await expect(actions.loadAsaasFeeAccountOptionsAction()).resolves.toEqual([
+            { value: 'a1', label: '4.1 Tarifas' },
+        ]);
+    });
+});

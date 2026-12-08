@@ -25,6 +25,10 @@ const accounts = [
     { value: '11111111-1111-4111-8111-111111111111', label: '1.1.01 Banco Asaas' },
     { value: '22222222-2222-4222-8222-222222222222', label: '1.1.02 Caixa' },
 ];
+const feeAccounts = [
+    { value: '44444444-4444-4444-8444-444444444444', label: '4.1.05 Tarifas bancárias' },
+    { value: '55555555-5555-4555-8555-555555555555', label: '4.1.06 Despesas financeiras' },
+];
 const SECRET = '$aact_hmlg_chave-muito-secreta-1234';
 
 const connected = (overrides: Partial<AsaasIntegration> = {}): AsaasIntegration => ({
@@ -37,6 +41,7 @@ const connected = (overrides: Partial<AsaasIntegration> = {}): AsaasIntegration 
     status: 'CONNECTED',
     webhookStatus: 'OK',
     simulated: false,
+    feeAccountId: null,
     ...overrides,
 });
 
@@ -50,7 +55,15 @@ async function pickAccount(label: string) {
 
 describe('AsaasPanel sem integração', () => {
     it('explica o que a integração faz e não traz dica sobre a chave de API', () => {
-        render(<AsaasPanel integration={null} accounts={accounts} readiness={[]} pending={[]} />);
+        render(
+            <AsaasPanel
+                integration={null}
+                accounts={accounts}
+                feeAccounts={feeAccounts}
+                readiness={[]}
+                pending={[]}
+            />,
+        );
         expect(
             screen.getByText(/Conecte a sua conta do Asaas para cobrar seus clientes/),
         ).toBeDefined();
@@ -62,7 +75,15 @@ describe('AsaasPanel sem integração', () => {
 
     it('só conecta com chave, meio e conta; depois mostra só os 4 últimos caracteres', async () => {
         vi.mocked(connectAsaasAction).mockResolvedValue({ ok: true, data: connected() });
-        render(<AsaasPanel integration={null} accounts={accounts} readiness={[]} pending={[]} />);
+        render(
+            <AsaasPanel
+                integration={null}
+                accounts={accounts}
+                feeAccounts={feeAccounts}
+                readiness={[]}
+                pending={[]}
+            />,
+        );
         const connect = screen.getByRole('button', { name: 'Conectar Asaas' });
         expect((connect as HTMLButtonElement).disabled).toBe(true);
         fireEvent.change(screen.getByLabelText('Chave de API'), { target: { value: SECRET } });
@@ -92,7 +113,15 @@ describe('AsaasPanel sem integração', () => {
                 webhook: { url: 'https://api.kontal.test/hook', token: 'token-manual-123' },
             }),
         });
-        render(<AsaasPanel integration={null} accounts={accounts} readiness={[]} pending={[]} />);
+        render(
+            <AsaasPanel
+                integration={null}
+                accounts={accounts}
+                feeAccounts={feeAccounts}
+                readiness={[]}
+                pending={[]}
+            />,
+        );
         fireEvent.change(screen.getByLabelText('Chave de API'), { target: { value: SECRET } });
         fireEvent.click(screen.getByRole('checkbox', { name: /Boleto/ }));
         await pickAccount('1.1.02 Caixa');
@@ -110,7 +139,13 @@ describe('AsaasPanel sem integração', () => {
             }),
         });
         const { rerender } = render(
-            <AsaasPanel integration={null} accounts={accounts} readiness={[]} pending={[]} />,
+            <AsaasPanel
+                integration={null}
+                accounts={accounts}
+                feeAccounts={feeAccounts}
+                readiness={[]}
+                pending={[]}
+            />,
         );
         fireEvent.change(screen.getByLabelText('Chave de API'), { target: { value: SECRET } });
         fireEvent.click(screen.getByRole('checkbox', { name: /PIX/ }));
@@ -122,6 +157,7 @@ describe('AsaasPanel sem integração', () => {
             <AsaasPanel
                 integration={connected({ webhookStatus: 'MANUAL' })}
                 accounts={accounts}
+                feeAccounts={feeAccounts}
                 readiness={[]}
                 pending={[]}
             />,
@@ -135,7 +171,15 @@ describe('AsaasPanel sem integração', () => {
             ok: false,
             message: 'Chave do Asaas inválida.',
         });
-        render(<AsaasPanel integration={null} accounts={accounts} readiness={[]} pending={[]} />);
+        render(
+            <AsaasPanel
+                integration={null}
+                accounts={accounts}
+                feeAccounts={feeAccounts}
+                readiness={[]}
+                pending={[]}
+            />,
+        );
         fireEvent.change(screen.getByLabelText('Chave de API'), { target: { value: SECRET } });
         fireEvent.click(screen.getByRole('checkbox', { name: /PIX/ }));
         await pickAccount('1.1.01 Banco Asaas');
@@ -155,6 +199,7 @@ describe('AsaasPanel conectado', () => {
             <AsaasPanel
                 integration={connected()}
                 accounts={accounts}
+                feeAccounts={feeAccounts}
                 readiness={[]}
                 pending={[]}
             />,
@@ -172,6 +217,7 @@ describe('AsaasPanel conectado', () => {
             <AsaasPanel
                 integration={connected()}
                 accounts={accounts}
+                feeAccounts={feeAccounts}
                 readiness={[]}
                 pending={[]}
             />,
@@ -195,6 +241,7 @@ describe('AsaasPanel conectado', () => {
             <AsaasPanel
                 integration={connected()}
                 accounts={accounts}
+                feeAccounts={feeAccounts}
                 readiness={[]}
                 pending={[]}
             />,
@@ -209,6 +256,7 @@ describe('AsaasPanel conectado', () => {
             <AsaasPanel
                 integration={connected()}
                 accounts={accounts}
+                feeAccounts={feeAccounts}
                 readiness={[]}
                 pending={[]}
             />,
@@ -226,6 +274,7 @@ describe('AsaasPanel conectado', () => {
             <AsaasPanel
                 integration={connected()}
                 accounts={accounts}
+                feeAccounts={feeAccounts}
                 readiness={[
                     {
                         presetId: '44444444-4444-4444-8444-444444444444',
@@ -265,6 +314,7 @@ describe('AsaasPanel conectado', () => {
             <AsaasPanel
                 integration={connected()}
                 accounts={accounts}
+                feeAccounts={feeAccounts}
                 readiness={[]}
                 pending={pending}
             />,
@@ -281,10 +331,66 @@ describe('AsaasPanel conectado', () => {
             <AsaasPanel
                 integration={connected({ simulated: true })}
                 accounts={accounts}
+                feeAccounts={feeAccounts}
                 readiness={[]}
                 pending={[]}
             />,
         );
         expect(screen.getByText(/Simulação ativa/)).toBeDefined();
+    });
+
+    describe('conta de tarifas', () => {
+        const FEE = feeAccounts[0].value;
+        const panel = (integration = connected()) =>
+            render(
+                <AsaasPanel
+                    integration={integration}
+                    accounts={accounts}
+                    feeAccounts={feeAccounts}
+                    readiness={[]}
+                    pending={[]}
+                />,
+            );
+        const pickFee = async (label: string) => {
+            fireEvent.click(screen.getByRole('button', { name: 'Conta de tarifas do banco' }));
+            fireEvent.click(await screen.findByRole('option', { name: label }));
+        };
+
+        it('sem conta configurada mostra "Nenhuma" e explica o efeito', () => {
+            panel();
+            expect(
+                screen.getByRole('button', { name: 'Conta de tarifas do banco' }).textContent,
+            ).toContain('Nenhuma');
+            expect(screen.getByText(/lança sozinho as tarifas do Asaas/)).toBeDefined();
+        });
+
+        it('mostra a conta atual e só habilita salvar ao trocar', () => {
+            panel(connected({ feeAccountId: FEE }));
+            expect(
+                screen.getByRole('button', { name: 'Conta de tarifas do banco' }).textContent,
+            ).toContain('4.1.05 Tarifas bancárias');
+            const save = screen.getByRole('button', { name: 'Salvar alterações' });
+            expect((save as HTMLButtonElement).disabled).toBe(true);
+        });
+
+        it('escolher a conta envia só o campo alterado', async () => {
+            vi.mocked(updateAsaasAction).mockResolvedValue({ ok: true, data: connected() });
+            panel();
+            await pickFee('4.1.05 Tarifas bancárias');
+            fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+            await waitFor(() =>
+                expect(updateAsaasAction).toHaveBeenCalledWith({ feeAccountId: FEE }),
+            );
+        });
+
+        it('limpar a conta envia null', async () => {
+            vi.mocked(updateAsaasAction).mockResolvedValue({ ok: true, data: connected() });
+            panel(connected({ feeAccountId: FEE }));
+            await pickFee('Nenhuma');
+            fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+            await waitFor(() =>
+                expect(updateAsaasAction).toHaveBeenCalledWith({ feeAccountId: null }),
+            );
+        });
     });
 });
