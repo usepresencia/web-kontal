@@ -32,7 +32,6 @@ const suggestionsSchema = z.object({
     presets: z.array(z.object({ id: z.uuid(), name: z.string(), usedByPayer: z.boolean() })),
     accounts: z.array(z.object({ id: z.uuid(), name: z.string(), code: z.string() })),
 });
-export type MovementSuggestions = z.infer<typeof suggestionsSchema>;
 
 /** Movimentação do banco pendente de decisão do dono. */
 export const bankMovementsSchema = z.array(
