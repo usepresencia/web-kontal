@@ -13,6 +13,12 @@ describe('NAV_SECTIONS', () => {
         ]);
     });
 
+    it('lista as movimentações do banco em Operações', () => {
+        expect(section('Operações')?.items.map(item => item.href)).toContain(
+            '/operacoes/movimentacoes',
+        );
+    });
+
     it('usa rotas semânticas, sem as antigas', () => {
         const hrefs = NAV_SECTIONS.flatMap(item => item.items.map(entry => entry.href));
         expect(hrefs).toContain('/operacoes/transacoes');
