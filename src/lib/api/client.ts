@@ -78,7 +78,8 @@ export async function apiFetch<S extends z.ZodType>(
         throw new ApiError(response.status, code, message, fieldErrors);
     }
 
-    const payload = response.status === 204 ? undefined : await response.json();
+    const text = response.status === 204 ? '' : await response.text();
+    const payload = text === '' ? undefined : (JSON.parse(text) as unknown);
     const parsed = schema.safeParse(payload);
     if (!parsed.success) {
         throw new ApiError(502, 'INVALID_RESPONSE', `Resposta inesperada de ${path}`);
