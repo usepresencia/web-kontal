@@ -4,6 +4,7 @@ import { formatDate } from '@/lib/_utils/title-labels';
 import type { BankMovement } from '@/lib/api/schemas/bank-movement';
 import { ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
 import { reasonLabel } from '../_utils/reason-labels';
+import { MovementActions } from './movement-actions';
 
 /** Movimentação pendente: valor, data, pagador ou favorecido, descrição e o motivo da pendência. */
 export function MovementCard({ movement }: { movement: BankMovement }) {
@@ -48,6 +49,7 @@ export function MovementCard({ movement }: { movement: BankMovement }) {
             {reason && (
                 <p className="bg-muted text-foreground rounded-xl px-3 py-2 text-sm">{reason}</p>
             )}
+            <MovementActions movement={movement} />
         </li>
     );
 }
