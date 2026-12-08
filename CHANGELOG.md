@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.30](https://github.com/usepresencia/web-kontal/compare/v0.1.29...v0.1.30) (2026-12-08)
+
+### Features
+
+- **banking:** ações e contrato das movimentações pendentes ([#168](https://github.com/usepresencia/web-kontal/issues/168)) ([e2d1823](https://github.com/usepresencia/web-kontal/commit/e2d18232cf4d47fe58e1f6eea9181a315d78d12f))
+- **banking:** configurar a conta de tarifas do Asaas na integração ([#172](https://github.com/usepresencia/web-kontal/issues/172)) ([80362c5](https://github.com/usepresencia/web-kontal/commit/80362c5b678803952eb1a87f7175685319211526))
+- **banking:** criar título e registrar transferência na tela ([#171](https://github.com/usepresencia/web-kontal/issues/171)) ([eb9b586](https://github.com/usepresencia/web-kontal/commit/eb9b586e302dc23e929da9fd1db6e1f5199ffde7))
+- **banking:** tela das movimentações pendentes do banco ([#169](https://github.com/usepresencia/web-kontal/issues/169)) ([b21a079](https://github.com/usepresencia/web-kontal/commit/b21a079c3fcb0390e40c9a4db7590274b8ccc579))
+- **banking:** vincular a título, registrar tarifa e ignorar na tela ([#170](https://github.com/usepresencia/web-kontal/issues/170)) ([8b0ae05](https://github.com/usepresencia/web-kontal/commit/8b0ae05cad64702f148e8247f2155aeb9d666d3b))
+- **templates:** mostrar o uso do aviso de movimentação pendente ([#166](https://github.com/usepresencia/web-kontal/issues/166)) ([5fcb1bc](https://github.com/usepresencia/web-kontal/commit/5fcb1bc4edb309ae5c2ab49e1a3dee346fb1260e))
+- **templates:** mostrar os usos por público e a prévia com formato do WhatsApp ([#163](https://github.com/usepresencia/web-kontal/issues/163)) ([4b4a640](https://github.com/usepresencia/web-kontal/commit/4b4a64073a15245a73a8911c6a24579df13d6412))
+- **web:** tela de empresa sem ambiente e empresa escolhida no auth via ?empresa= ([83c9634](https://github.com/usepresencia/web-kontal/commit/83c96340b1956d3bd43818aa760a45e21969c192))
+
 ### [0.1.29](https://github.com/usepresencia/web-kontal/compare/v0.1.28...v0.1.29) (2026-12-04)
 
 ### Features
