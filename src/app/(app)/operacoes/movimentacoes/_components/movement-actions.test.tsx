@@ -14,7 +14,11 @@ vi.mock('@/actions/bank-movements', () => ({
     ignoreMovementAction: vi.fn(),
     linkMovementTitleAction: vi.fn(),
     registerMovementFeeAction: vi.fn(),
+    createMovementTitleAction: vi.fn(),
+    registerMovementTransferAction: vi.fn(),
+    loadTransferAccountsAction: vi.fn(async () => []),
 }));
+vi.mock('../../_hooks/use-title-form-options', () => ({ useTitleFormOptions: () => null }));
 const refresh = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 vi.mock('@/lib/_utils/notify', () => ({ notify: vi.fn() }));
@@ -170,5 +174,26 @@ describe('MovementActions', () => {
                 (screen.getByRole('button', { name: 'Ignorar' }) as HTMLButtonElement).disabled,
             ).toBe(false),
         );
+    });
+
+    it('oferece criar título e registrar como transferência, menos no estorno e em transferência sem conta', () => {
+        const names = (patch: Partial<BankMovement>) => {
+            const { unmount } = render(<MovementActions movement={movement(patch)} />);
+            const labels = screen.getAllByRole('button').map(button => button.textContent);
+            unmount();
+            return labels;
+        };
+        expect(names({ suggestions: null })).toEqual([
+            'Criar título',
+            'Registrar como transferência',
+            'Ignorar',
+        ]);
+        expect(names({ suggestions: null, pendingReason: 'TRANSFER_ACCOUNT_NEEDED' })).toEqual([
+            'Registrar como transferência',
+            'Ignorar',
+        ]);
+        expect(names({ kind: 'REFUND', pendingReason: 'REFUND', suggestions: null })).toEqual([
+            'Ignorar',
+        ]);
     });
 });

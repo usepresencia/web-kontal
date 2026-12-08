@@ -17,6 +17,8 @@ import type { BankMovement, MovementPaymentMethod } from '@/lib/api/schemas/bank
 import { Link2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { CreateTitleDialog } from './create-title-dialog';
+import { RegisterTransferDialog } from './register-transfer-dialog';
 
 const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => ({
     value,
@@ -27,7 +29,7 @@ const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]
 export function MovementActions({ movement }: { movement: BankMovement }) {
     const router = useRouter();
     const [busy, setBusy] = useState(false);
-    const [confirm, setConfirm] = useState<'ignore' | 'fee' | null>(null);
+    const [confirm, setConfirm] = useState<'ignore' | 'fee' | 'create' | 'transfer' | null>(null);
     const [linking, setLinking] = useState<string | null>(null);
     const [method, setMethod] = useState('');
     const refund = movement.kind === 'REFUND' || movement.pendingReason === 'REFUND';
@@ -110,6 +112,28 @@ export function MovementActions({ movement }: { movement: BankMovement }) {
                 </div>
             )}
             <div className="flex flex-wrap items-center gap-2">
+                {!refund && movement.pendingReason !== 'TRANSFER_ACCOUNT_NEEDED' && (
+                    <Button
+                        type="button"
+                        variant="cancel"
+                        size="action"
+                        disabled={busy}
+                        onClick={() => setConfirm('create')}
+                    >
+                        Criar título
+                    </Button>
+                )}
+                {!refund && (
+                    <Button
+                        type="button"
+                        variant="cancel"
+                        size="action"
+                        disabled={busy}
+                        onClick={() => setConfirm('transfer')}
+                    >
+                        Registrar como transferência
+                    </Button>
+                )}
                 {!refund && movement.direction === 'OUT' && (
                     <Button
                         type="button"
@@ -131,6 +155,16 @@ export function MovementActions({ movement }: { movement: BankMovement }) {
                     Ignorar
                 </Button>
             </div>
+            <CreateTitleDialog
+                movement={movement}
+                open={confirm === 'create'}
+                onClose={() => setConfirm(null)}
+            />
+            <RegisterTransferDialog
+                movement={movement}
+                open={confirm === 'transfer'}
+                onClose={() => setConfirm(null)}
+            />
             <ConfirmationDialog
                 open={confirm === 'fee'}
                 onOpenChange={open => !open && setConfirm(null)}

@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 const apiFetch = vi.fn();
 vi.mock('@/lib/api/client', () => ({ apiFetch }));
+const loadAsaasAccountOptionsAction = vi.fn();
+vi.mock('@/actions/asaas', () => ({ loadAsaasAccountOptionsAction }));
 const revalidatePath = vi.fn();
 vi.mock('next/cache', () => ({ revalidatePath }));
 
@@ -139,5 +141,14 @@ describe('decisões sobre a movimentação', () => {
     it('erro que não é da API sobe, para o redirecionamento de sessão não ser engolido', async () => {
         apiFetch.mockRejectedValue(new Error('NEXT_REDIRECT'));
         await expect(actions.ignoreMovementAction(ID)).rejects.toThrow('NEXT_REDIRECT');
+    });
+});
+
+describe('loadTransferAccountsAction', () => {
+    it('devolve as contas analíticas, ativas e de ativo', async () => {
+        loadAsaasAccountOptionsAction.mockResolvedValue([{ value: OTHER, label: '1.3 Poupança' }]);
+        await expect(actions.loadTransferAccountsAction()).resolves.toEqual([
+            { value: OTHER, label: '1.3 Poupança' },
+        ]);
     });
 });
