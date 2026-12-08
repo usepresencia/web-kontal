@@ -15,10 +15,9 @@ import {
     DialogTitle,
     MODAL_CLASS,
 } from '@/lib/_components/ui/dialog';
-import { notify } from '@/lib/_utils/notify';
 import type { BankMovement } from '@/lib/api/schemas/bank-movement';
-import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { useMovementDecision } from '../_hooks/use-movement-decision';
 
 type Option = { value: string; label: string };
 
@@ -42,10 +41,9 @@ export function RegisterTransferDialog({
     open: boolean;
     onClose: () => void;
 }) {
-    const router = useRouter();
     const [accounts, setAccounts] = useState<Option[] | null>(null);
     const [accountId, setAccountId] = useState('');
-    const [busy, setBusy] = useState(false);
+    const { busy, decide } = useMovementDecision();
 
     useEffect(() => {
         if (!open) return;
@@ -67,16 +65,11 @@ export function RegisterTransferDialog({
     const outgoing = movement.direction === 'OUT';
 
     const submit = async () => {
-        setBusy(true);
-        try {
-            const result = await registerMovementTransferAction(movement.id, accountId);
-            if (result.ok) notify('success', 'Transferência registrada.');
-            else notify('error', result.message);
-            if (result.ok || result.reload) router.refresh();
-            if (result.ok || result.reload) onClose();
-        } finally {
-            setBusy(false);
-        }
+        const settled = await decide(
+            () => registerMovementTransferAction(movement.id, accountId),
+            'Transferência registrada.',
+        );
+        if (settled) onClose();
     };
 
     return (

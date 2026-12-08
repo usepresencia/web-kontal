@@ -12,12 +12,11 @@ import {
     DialogTitle,
     MODAL_CLASS,
 } from '@/lib/_components/ui/dialog';
-import { notify } from '@/lib/_utils/notify';
 import { PAYMENT_METHOD_LABELS } from '@/lib/_utils/title-labels';
 import type { BankMovement, MovementPaymentMethod } from '@/lib/api/schemas/bank-movement';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTitleFormOptions } from '../../_hooks/use-title-form-options';
+import { useMovementDecision } from '../_hooks/use-movement-decision';
 
 const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => ({
     value,
@@ -34,13 +33,12 @@ export function CreateTitleDialog({
     open: boolean;
     onClose: () => void;
 }) {
-    const router = useRouter();
     const incoming = movement.direction === 'IN';
     const options = useTitleFormOptions(open, incoming ? 'INCOME' : 'EXPENSE');
     const [partyId, setPartyId] = useState('');
     const [presetId, setPresetId] = useState('');
     const [method, setMethod] = useState('');
-    const [busy, setBusy] = useState(false);
+    const { busy, decide } = useMovementDecision();
 
     useEffect(() => {
         if (!options) return;
@@ -56,20 +54,16 @@ export function CreateTitleDialog({
     const ready = partyId !== '' && presetId !== '' && (!needsMethod || method !== '');
 
     const submit = async () => {
-        setBusy(true);
-        try {
-            const result = await createMovementTitleAction(movement.id, {
-                partyId,
-                presetId,
-                ...(needsMethod ? { paymentMethod: method as MovementPaymentMethod } : {}),
-            });
-            if (result.ok) notify('success', 'Título criado e baixado.');
-            else notify('error', result.message);
-            if (result.ok || result.reload) router.refresh();
-            if (result.ok || result.reload) onClose();
-        } finally {
-            setBusy(false);
-        }
+        const settled = await decide(
+            () =>
+                createMovementTitleAction(movement.id, {
+                    partyId,
+                    presetId,
+                    ...(needsMethod ? { paymentMethod: method as MovementPaymentMethod } : {}),
+                }),
+            'Título criado e baixado.',
+        );
+        if (settled) onClose();
     };
 
     return (
