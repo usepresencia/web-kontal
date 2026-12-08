@@ -1,5 +1,6 @@
 import {
     ArrowDownCircle,
+    ArrowLeftRight,
     ArrowUpCircle,
     BookOpen,
     BookPlus,
@@ -42,6 +43,7 @@ export const NAV_SECTIONS: NavSection[] = [
         items: [
             { title: 'Contas a pagar', href: '/operacoes/pagar', icon: ArrowUpCircle },
             { title: 'Contas a receber', href: '/operacoes/receber', icon: ArrowDownCircle },
+            { title: 'Movimentações', href: '/operacoes/movimentacoes', icon: ArrowLeftRight },
             { title: 'Transações', href: '/operacoes/transacoes', icon: Receipt },
             { title: 'Parcelamentos', href: '/operacoes/parcelamentos', icon: Repeat },
         ],
