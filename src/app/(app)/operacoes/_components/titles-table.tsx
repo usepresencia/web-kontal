@@ -1,6 +1,7 @@
 'use client';
 
 import { Pagination } from '@/lib/_components/pagination';
+import { DeleteTitleRowButton } from '@/lib/_components/transactions/delete-title-row-button';
 import {
     TransactionList,
     type TransactionRow,
@@ -19,7 +20,10 @@ export function TitlesTable({ rows, page }: TitlesTableProps) {
 
     return (
         <section className="bg-card space-y-4 rounded-2xl p-5 shadow-sm">
-            <TransactionList rows={rows} deletable />
+            <TransactionList
+                rows={rows}
+                rowAction={title => <DeleteTitleRowButton title={title} />}
+            />
             <Pagination
                 page={page.page}
                 pageSize={page.pageSize}

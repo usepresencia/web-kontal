@@ -6,10 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 // O diálogo de detalhes chama uma Server Action; aqui só a marcação da lista importa.
-vi.mock('@/actions/titles', () => ({
-    getTitleEntriesAction: vi.fn(),
-    removeTitleAction: vi.fn(),
-}));
+vi.mock('@/actions/titles', () => ({ getTitleEntriesAction: vi.fn() }));
 
 const { TransactionList } = await import('./transaction-list');
 type TransactionRow = Parameters<typeof TransactionList>[0]['rows'][number];
@@ -139,21 +136,24 @@ describe('TransactionList', () => {
     });
 });
 
-describe('TransactionList com exclusão', () => {
-    const html = (deletable?: boolean) =>
+describe('TransactionList com ação por linha', () => {
+    const html = (withAction: boolean) =>
         renderToStaticMarkup(
             <BusyProvider>
-                <TransactionList rows={rows(2)} deletable={deletable} />
+                <TransactionList
+                    rows={rows(2)}
+                    rowAction={withAction ? item => <i>Ação {item.description}</i> : undefined}
+                />
             </BusyProvider>,
         );
 
-    it('com deletable, cada linha tem o botão de excluir o título', () => {
+    it('com rowAction, cada linha mostra a ação do próprio título', () => {
         const markup = html(true);
-        expect(markup).toContain('aria-label="Excluir Conta 0"');
-        expect(markup).toContain('aria-label="Excluir Conta 1"');
+        expect(markup).toContain('Ação Conta 0');
+        expect(markup).toContain('Ação Conta 1');
     });
 
-    it('sem deletable, a lista não mostra o botão', () => {
-        expect(html()).not.toContain('Excluir Conta');
+    it('sem rowAction, a lista não mostra ação', () => {
+        expect(html(false)).not.toContain('Ação Conta');
     });
 });
