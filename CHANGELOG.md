@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.32](https://github.com/usepresencia/web-kontal/compare/v0.1.31...v0.1.32) (2026-12-21)
+
+### Features
+
+- **movimentacoes:** mostrar o banco de origem de cada movimentação ([9864254](https://github.com/usepresencia/web-kontal/commit/9864254225ed247afe324011895557c033b55362))
+- **titulos:** excluir o título pela lista de contas a pagar e a receber ([ac450e1](https://github.com/usepresencia/web-kontal/commit/ac450e1170bbf5f3e4d1a69d1545caf6cde40b85))
+
+### Bug Fixes
+
+- **titulos:** formatar a lista de transações com o botão de excluir ([8ea52ce](https://github.com/usepresencia/web-kontal/commit/8ea52ce34941a6b8d3f29543f815ee1dd1dc52f2))
+- **titulos:** ligar o botão de excluir pela ação da linha, sem tocar a home ([2d1f5b0](https://github.com/usepresencia/web-kontal/commit/2d1f5b0abb41ec8405dd0cae4d7c7f8ea6d576aa))
+
 ### [0.1.31](https://github.com/usepresencia/web-kontal/compare/v0.1.30...v0.1.31) (2026-12-08)
 
 ### Bug Fixes
