@@ -37,6 +37,8 @@ const suggestionsSchema = z.object({
 export const bankMovementsSchema = z.array(
     z.object({
         id: z.uuid(),
+        /** Banco de origem, como `ASAAS`; ausente enquanto a api não o informar. */
+        provider: z.string().optional(),
         occurredAt: z.iso.datetime(),
         /** Valor em reais ("150.00"). */
         amount: z.string(),
