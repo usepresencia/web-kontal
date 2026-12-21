@@ -135,3 +135,25 @@ describe('TransactionList', () => {
         expect(html).not.toContain('A receber');
     });
 });
+
+describe('TransactionList com ação por linha', () => {
+    const html = (withAction: boolean) =>
+        renderToStaticMarkup(
+            <BusyProvider>
+                <TransactionList
+                    rows={rows(2)}
+                    rowAction={withAction ? item => <i>Ação {item.description}</i> : undefined}
+                />
+            </BusyProvider>,
+        );
+
+    it('com rowAction, cada linha mostra a ação do próprio título', () => {
+        const markup = html(true);
+        expect(markup).toContain('Ação Conta 0');
+        expect(markup).toContain('Ação Conta 1');
+    });
+
+    it('sem rowAction, a lista não mostra ação', () => {
+        expect(html(false)).not.toContain('Ação Conta');
+    });
+});
