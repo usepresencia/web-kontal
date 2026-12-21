@@ -1,8 +1,10 @@
+import { Badge } from '@/lib/_components/ui/badge';
 import { cn } from '@/lib/_utils/cn';
 import { formatAmount } from '@/lib/_utils/money';
 import { formatDate } from '@/lib/_utils/title-labels';
 import type { BankMovement } from '@/lib/api/schemas/bank-movement';
 import { ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
+import { providerLabel } from '../_utils/provider-labels';
 import { reasonLabel } from '../_utils/reason-labels';
 import { MovementActions } from './movement-actions';
 
@@ -24,9 +26,16 @@ export function MovementCard({ movement }: { movement: BankMovement }) {
                     <Icon className="size-5" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">
-                        {role}: {movement.counterparty.name ?? `${role} não identificado`}
-                    </p>
+                    <div className="flex items-center gap-2">
+                        <p className="truncate font-semibold">
+                            {role}: {movement.counterparty.name ?? `${role} não identificado`}
+                        </p>
+                        {movement.provider && (
+                            <Badge variant="outline" className="shrink-0">
+                                {providerLabel(movement.provider)}
+                            </Badge>
+                        )}
+                    </div>
                     <p className="text-muted-foreground text-sm">
                         {formatDate(movement.occurredAt.slice(0, 10))}
                         {movement.counterparty.document && ` · ${movement.counterparty.document}`}
