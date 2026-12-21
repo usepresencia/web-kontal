@@ -19,7 +19,7 @@ export function TitlesTable({ rows, page }: TitlesTableProps) {
 
     return (
         <section className="bg-card space-y-4 rounded-2xl p-5 shadow-sm">
-            <TransactionList rows={rows} />
+            <TransactionList rows={rows} deletable />
             <Pagination
                 page={page.page}
                 pageSize={page.pageSize}

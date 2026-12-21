@@ -7,6 +7,7 @@ import { TITLE_STATUS_LABELS, TITLE_TYPE_LABELS } from '@/lib/_utils/title-label
 import type { Title } from '@/lib/api/schemas/title';
 import { ChevronRight, Clock, CreditCard } from 'lucide-react';
 import { useState } from 'react';
+import { DeleteTitleRowButton } from './delete-title-row-button';
 import { TransactionDialog } from './transaction-dialog';
 
 /** Linha da lista: o título, há quanto tempo foi a transação e o texto de apoio à direita (padrão: o mesmo tempo). */
@@ -18,8 +19,17 @@ function rowCaption(title: Title): string {
     return [title.partyName, kind].filter(Boolean).join(' · ');
 }
 
-/** Lista das transações; cada linha abre o modal de detalhes e mostra o chevron ao passar o mouse. */
-export function TransactionList({ rows }: { rows: TransactionRow[] }) {
+/**
+ * Lista das transações; cada linha abre o modal de detalhes e mostra o chevron ao passar o mouse.
+ * Com `deletable`, cada linha ganha o botão de excluir o título.
+ */
+export function TransactionList({
+    rows,
+    deletable = false,
+}: {
+    rows: TransactionRow[];
+    deletable?: boolean;
+}) {
     const [selected, setSelected] = useState<TransactionRow | null>(null);
 
     return (
@@ -29,13 +39,16 @@ export function TransactionList({ rows }: { rows: TransactionRow[] }) {
                     const { title } = row;
                     const income = title.type === 'INCOME';
                     return (
-                        <li key={title.id}>
+                        <li key={title.id} className={deletable ? 'flex items-center gap-1' : undefined}>
                             {index > 0 && <Divider className="my-1 mr-3 ml-12" />}
                             <button
                                 type="button"
                                 onClick={() => setSelected(row)}
                                 aria-haspopup="dialog"
-                                className="group hover:bg-muted/50 focus-visible:ring-ring -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3 rounded-xl px-3 py-2 text-left focus-visible:ring-2 focus-visible:outline-none"
+                                className={cn(
+                                    'group hover:bg-muted/50 focus-visible:ring-ring -mx-3 flex items-center gap-3 rounded-xl px-3 py-2 text-left focus-visible:ring-2 focus-visible:outline-none',
+                                    deletable ? 'min-w-0 flex-1' : 'w-[calc(100%+1.5rem)]',
+                                )}
                             >
                                 <div
                                     className={cn(
@@ -78,6 +91,7 @@ export function TransactionList({ rows }: { rows: TransactionRow[] }) {
                                     aria-hidden="true"
                                 />
                             </button>
+                            {deletable && <DeleteTitleRowButton title={title} />}
                         </li>
                     );
                 })}

@@ -168,6 +168,18 @@ export async function deleteTitleAction(
     redirect(LIST_PATHS[type]);
 }
 
+/** Exclui um título pela lista, que continua aberta com os mesmos filtros. */
+export async function removeTitleAction(titleId: string): Promise<FormState> {
+    if (!isUuid(titleId)) return INVALID_ID;
+    try {
+        await apiFetch(`/titles/${titleId}`, z.undefined(), { method: 'DELETE' });
+    } catch (error) {
+        return stateFromApiError(error);
+    }
+    revalidateTitleViews(titleId);
+    return { ok: true };
+}
+
 /** Registra uma baixa (pagamento ou recebimento) no título. */
 export async function createEntryAction(
     titleId: string,
