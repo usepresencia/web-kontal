@@ -39,59 +39,61 @@ export function TransactionList({
                     const { title } = row;
                     const income = title.type === 'INCOME';
                     return (
-                        <li key={title.id} className={deletable ? 'flex items-center gap-1' : undefined}>
+                        <li key={title.id}>
                             {index > 0 && <Divider className="my-1 mr-3 ml-12" />}
-                            <button
-                                type="button"
-                                onClick={() => setSelected(row)}
-                                aria-haspopup="dialog"
-                                className={cn(
-                                    'group hover:bg-muted/50 focus-visible:ring-ring -mx-3 flex items-center gap-3 rounded-xl px-3 py-2 text-left focus-visible:ring-2 focus-visible:outline-none',
-                                    deletable ? 'min-w-0 flex-1' : 'w-[calc(100%+1.5rem)]',
-                                )}
-                            >
-                                <div
+                            <div className={deletable ? 'flex items-center gap-1' : undefined}>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelected(row)}
+                                    aria-haspopup="dialog"
                                     className={cn(
-                                        'flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                                        income
-                                            ? 'bg-positive/10 text-positive'
-                                            : 'bg-negative/10 text-negative',
+                                        'group hover:bg-muted/50 focus-visible:ring-ring -mx-3 flex items-center gap-3 rounded-xl px-3 py-2 text-left focus-visible:ring-2 focus-visible:outline-none',
+                                        deletable ? 'min-w-0 flex-1' : 'w-[calc(100%+1.5rem)]',
                                     )}
                                 >
-                                    <CreditCard className="size-4" aria-hidden="true" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-foreground truncate text-sm font-medium">
-                                        {title.description}
-                                    </p>
-                                    <p className="text-muted-foreground flex items-center gap-2 text-xs">
-                                        {rowCaption(title)}
-                                        <span className="bg-muted rounded-full px-2 py-0.5 text-[11px]">
-                                            {TITLE_STATUS_LABELS[title.status]}
-                                        </span>
-                                    </p>
-                                </div>
-                                <div className="flex flex-col items-end gap-0.5">
-                                    <span
+                                    <div
                                         className={cn(
-                                            'text-sm font-semibold',
-                                            income ? 'text-positive' : 'text-negative',
+                                            'flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+                                            income
+                                                ? 'bg-positive/10 text-positive'
+                                                : 'bg-negative/10 text-negative',
                                         )}
                                     >
-                                        {income ? '+' : '-'}
-                                        {formatAmount(title.amount)}
-                                    </span>
-                                    <span className="text-muted-foreground flex items-center gap-1 text-xs">
-                                        <Clock className="size-3" aria-hidden="true" />
-                                        {row.caption ?? row.ago}
-                                    </span>
-                                </div>
-                                <ChevronRight
-                                    className="text-muted-foreground size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                                    aria-hidden="true"
-                                />
-                            </button>
-                            {deletable && <DeleteTitleRowButton title={title} />}
+                                        <CreditCard className="size-4" aria-hidden="true" />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-foreground truncate text-sm font-medium">
+                                            {title.description}
+                                        </p>
+                                        <p className="text-muted-foreground flex items-center gap-2 text-xs">
+                                            {rowCaption(title)}
+                                            <span className="bg-muted rounded-full px-2 py-0.5 text-[11px]">
+                                                {TITLE_STATUS_LABELS[title.status]}
+                                            </span>
+                                        </p>
+                                    </div>
+                                    <div className="flex flex-col items-end gap-0.5">
+                                        <span
+                                            className={cn(
+                                                'text-sm font-semibold',
+                                                income ? 'text-positive' : 'text-negative',
+                                            )}
+                                        >
+                                            {income ? '+' : '-'}
+                                            {formatAmount(title.amount)}
+                                        </span>
+                                        <span className="text-muted-foreground flex items-center gap-1 text-xs">
+                                            <Clock className="size-3" aria-hidden="true" />
+                                            {row.caption ?? row.ago}
+                                        </span>
+                                    </div>
+                                    <ChevronRight
+                                        className="text-muted-foreground size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                                {deletable && <DeleteTitleRowButton title={title} />}
+                            </div>
                         </li>
                     );
                 })}
